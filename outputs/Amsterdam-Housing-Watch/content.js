@@ -1,0 +1,53 @@
+(() => {
+  "use strict";
+  const adapter = Object.values(HousingProviders).find(p => p.matches(location.href));
+  if (!adapter) return;
+  const site = adapter.id;
+  let timer,authorized=false,sampleTask=null,cached=null,cacheKey=null,cacheAt=0;
+  async function sample(){
+    const raw=HousingParser.parse(document,site);
+    if(!authorized||!adapter.enrich)return raw;
+    const key=JSON.stringify(raw);
+    if(cached&&cacheKey===key&&Date.now()-cacheAt<15000)return cached;
+    if(sampleTask)return sampleTask;
+    sampleTask=adapter.enrich(document,raw).then(result=>{cached=result;cacheAt=Date.now();cacheKey=key;return result;}).finally(()=>{sampleTask=null;});
+    return sampleTask;
+  }
+  const openedAt=Date.now();
+  async function report() {
+    try {
+      const result=await sample();
+      // Xior's initial DOM is a template until the official query returns.
+      if(adapter.prepare && !result.error && result.plans.every(p=>p.status==='unknown') && Date.now()-openedAt<20000)return;
+      await chrome.runtime.sendMessage({type:"report",site,result});
+    }
+    catch { /* Extension disabled/reloaded; background watchdog owns health. */ }
+  }
+  // Wait briefly for RentCafe's initial rendering, then observe its list updates.
+  // Background messages also sample the DOM before reloading a dedicated tab.
+  setTimeout(async () => {
+    try{const permission=await chrome.runtime.sendMessage({type:'monitor-ready',site});authorized=permission?.authorized===true;if(authorized&&adapter.prepare)await adapter.prepare(document);}catch{}
+    await report();
+  }, 1800);
+  const observer = new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(report, 700);
+  });
+  observer.observe(document.getElementById("floorPlanDataContainer") || document.body, {childList:true, subtree:true, characterData:true,attributes:true,attributeFilter:["disabled","style"]});
+  chrome.runtime.onMessage.addListener((message, sender, respond) => {
+    if (message?.type === "sample") {
+      sample().then(respond,()=>respond({error:"network",message:"Sampling failed",plans:[]}));return true;
+    }
+  });
+  setTimeout(report, 10000);
+  if(adapter.prepare)setTimeout(report,21000);
+  // Optional focus for a NEW application tab opened after a real availability
+  // event. This never runs on arbitrary tabs or clicks an application button.
+  setTimeout(async () => {
+    try {
+      const task=await chrome.runtime.sendMessage({type:'booking-ready',site});
+      if(!task?.plan)return;
+      adapter.focus(document, task.plan);
+    }catch{}
+  },2200);
+})();

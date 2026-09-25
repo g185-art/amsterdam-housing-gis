@@ -1,0 +1,16 @@
+{
+  "response": {
+    "docs": [
+      {
+        "type": "adres",
+        "postcode": "1112XJ",
+        "huis_nlt": "6002",
+        "straatnaam": "Dalsteindreef",
+        "woonplaatsnaam": "Diemen",
+        "centroide_ll": "POINT(4.95737819 52.32943687)",
+        "id": "adr-e068222fa3706ab8ca02f1b891f4430f",
+        "weergavenaam": "Dalsteindreef 6002, 1112XJ Diemen"
+      }
+    ]
+  }
+}

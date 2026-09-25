@@ -1,0 +1,30 @@
+{
+  "name": "housing-watch",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node scripts/test.mjs",
+    "check": "node scripts/check.mjs",
+    "preview:gis": "node scripts/serve-gis.mjs",
+    "gis:export": "python3 scripts/export_student_housing.py",
+    "gis:check": "python3 scripts/export_student_housing.py --check",
+    "test:gis": "python3 -m unittest discover -s tests -p 'test_gis_*.py' -v",
+    "cloud:api": "node --env-file-if-exists=.env cloud/api.js",
+    "cloud:worker": "node --env-file-if-exists=.env cloud/worker.js",
+    "test:cloud": "node --test tests/cloud.test.mjs",
+    "test:cloud:postgres": "node tests/cloud-postgres.mjs",
+    "dev": "node scripts/serve-gis.mjs"
+  },
+  "devDependencies": {
+    "embedded-postgres": "18.4.0-beta.17"
+  },
+  "dependencies": {
+    "pg": "^8.23.0",
+    "playwright": "^1.63.0",
+    "linkedom": "0.18.13"
+  }
+}

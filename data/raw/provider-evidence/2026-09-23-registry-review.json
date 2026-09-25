@@ -1,0 +1,366 @@
+{
+  "checked_at": "2026-09-23",
+  "method": "Official provider pages and official indexed content reviewed; PDOK responses retrieved directly. Date is review date, not a guarantee of live inventory or page publication date.",
+  "entries": [
+    {
+      "building_id": "se-amstel",
+      "checked_at": "2026-09-23",
+      "official_url": "https://studentexperience.com/faq/amsterdam-amstel",
+      "address_source": "https://studentexperience.com/nl/contact",
+      "eligibility_source": "https://studentexperience.com/faq/amsterdam-amstel",
+      "status_source": "https://studentexperience.com/faq/amsterdam-amstel",
+      "facts": {
+        "name": "Student Experience Amsterdam Amstel",
+        "address": "Joan Muyskenweg 15-16-17, 1096 CJ Amsterdam",
+        "student_only": true,
+        "audience": "学生",
+        "eligibility": "须在荷兰全日制或非全日制就读，提供在读证明；年龄等条件见官方 FAQ。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/se-amstel-2026-09-23.json",
+      "coordinate_record_id": "adr-9b9733754ea91223a7c30138e4f43dea",
+      "coordinate_matched_address": "Joan Muyskenweg 15A-1, 1096CJ Amsterdam",
+      "limitations": "官方地址为复合楼宇；使用该地址范围内的 BAG 地址点作参考，不是大堂或楼宇中心。"
+    },
+    {
+      "building_id": "se-minervahaven",
+      "checked_at": "2026-09-23",
+      "official_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+      "address_source": "https://studentexperience.com/nl/contact",
+      "eligibility_source": "https://studentexperience.com/faq/amsterdam-minervahaven",
+      "status_source": "https://studentexperience.com/faq/amsterdam-minervahaven",
+      "facts": {
+        "name": "Student Experience Amsterdam Minervahaven",
+        "address": "Moermanskkade 71a, 1013 BC Amsterdam",
+        "student_only": true,
+        "audience": "学生",
+        "eligibility": "须提供在读证明；合同期限和年龄要求见官方 FAQ。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/se-minervahaven-2026-09-23.json",
+      "coordinate_record_id": "adr-579d434bf4493e59b64385629f82884c",
+      "coordinate_matched_address": "Moermanskkade 71A, 1013BC Amsterdam",
+      "limitations": "官方接待地址参考点。"
+    },
+    {
+      "building_id": "se-ndsm",
+      "checked_at": "2026-09-23",
+      "official_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+      "address_source": "https://studentexperience.com/nl/contact",
+      "eligibility_source": "https://studentexperience.com/faq/amsterdam-ndsm",
+      "status_source": "https://studentexperience.com/faq/amsterdam-ndsm",
+      "facts": {
+        "name": "Student Experience Amsterdam NDSM",
+        "address": "Tt. Vasumweg 61-63, 1033 SE Amsterdam",
+        "student_only": true,
+        "audience": "学生",
+        "eligibility": "须在荷兰全日制或非全日制就读并提供在读证明；其他条件见官方 FAQ。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/se-ndsm-2026-09-23.json",
+      "coordinate_record_id": "adr-47261f496a4152a3ee72bbd9a36e5e48",
+      "coordinate_matched_address": "tt. Vasumweg 61B-1, 1033SE Amsterdam",
+      "limitations": "官方地址为复合楼宇；使用该地址范围内的 BAG 地址点作参考，不是大堂或楼宇中心。"
+    },
+    {
+      "building_id": "se-zuidas",
+      "checked_at": "2026-09-23",
+      "official_url": "https://studentexperience.com/faq/amsterdam-zuidas",
+      "address_source": "https://studentexperience.com/nl/contact",
+      "eligibility_source": "https://studentexperience.com/faq/amsterdam-zuidas",
+      "status_source": "https://studentexperience.com/faq/amsterdam-zuidas",
+      "facts": {
+        "name": "Student Experience Amsterdam Zuidas",
+        "address": "Antonio Vivaldistraat 5-7-9, 1083 HP Amsterdam",
+        "student_only": true,
+        "audience": "学生",
+        "eligibility": "须在 Amsterdam 全日制就读并提供在读证明；官方年龄段落误写 Amstel，不据此单独推断年龄。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/se-zuidas-2026-09-23.json",
+      "coordinate_record_id": "adr-0ce3b25675285f38a451108d7430de0a",
+      "coordinate_matched_address": "Antonio Vivaldistraat 5A-1, 1083HP Amsterdam",
+      "limitations": "官方地址为复合楼宇；使用该地址范围内的 BAG 地址点作参考，不是大堂或楼宇中心。"
+    },
+    {
+      "building_id": "domain-south-east",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.thisisourdomain.nl/amsterdam-south-east/home",
+      "address_source": "https://www.thisisourdomain.nl/amsterdam-south-east/contact",
+      "eligibility_source": "https://www.thisisourdomain.nl/amsterdam-south-east/home",
+      "status_source": "https://www.thisisourdomain.nl/amsterdam-south-east/home",
+      "facts": {
+        "name": "OurDomain Amsterdam South East",
+        "address": "Markelerbergpad 5, 1105 AW Amsterdam",
+        "student_only": false,
+        "audience": "学生、年轻职业人士、情侣和家庭",
+        "eligibility": "不同房型适用不同入住条件；不是学生专属。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/domain-south-east-2026-09-23.json",
+      "coordinate_record_id": "adr-5498f5e49a872d38927b2e597b8e9cc1",
+      "coordinate_matched_address": "Markelerbergpad 5, 1105AW Amsterdam",
+      "limitations": "物业接待地址；OD Diemen 与 OC 共用接待地址，保留两个独立项目标识。"
+    },
+    {
+      "building_id": "campus-diemen",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.ourcampus.nl/en/faq",
+      "address_source": "https://www.ourcampus.nl/en/contact",
+      "eligibility_source": "https://www.ourcampus.nl/en/faq",
+      "status_source": "https://www.ourcampus.nl/en/faq",
+      "facts": {
+        "name": "OurCampus Amsterdam Diemen",
+        "address": "Dalsteindreef 6002, 1112 XJ Diemen",
+        "student_only": true,
+        "audience": "学生",
+        "eligibility": "须有效在读并按要求提供在读证明；具体条件见官方 FAQ。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/campus-diemen-2026-09-23.json",
+      "coordinate_record_id": "adr-e068222fa3706ab8ca02f1b891f4430f",
+      "coordinate_matched_address": "Dalsteindreef 6002, 1112XJ Diemen",
+      "limitations": "物业接待地址；OD Diemen 与 OC 共用接待地址，保留两个独立项目标识。"
+    },
+    {
+      "building_id": "domain-diemen",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.thisisourdomain.nl/amsterdam-diemen/faq",
+      "address_source": "https://www.thisisourdomain.nl/amsterdam-diemen/contact",
+      "eligibility_source": "https://www.thisisourdomain.nl/amsterdam-diemen/faq",
+      "status_source": "https://www.thisisourdomain.nl/amsterdam-diemen/faq",
+      "facts": {
+        "name": "OurDomain Amsterdam Diemen",
+        "address": "Dalsteindreef 6002, 1112 XJ Diemen",
+        "student_only": false,
+        "audience": "年轻职业人士、博士",
+        "eligibility": "主要承租人面向符合条件的年轻职业人士与博士；普通学生转至 OurCampus，合住者可能是学生。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/campus-diemen-2026-09-23.json",
+      "coordinate_record_id": "adr-e068222fa3706ab8ca02f1b891f4430f",
+      "coordinate_matched_address": "Dalsteindreef 6002, 1112XJ Diemen",
+      "limitations": "物业接待地址；OD Diemen 与 OC 共用接待地址，保留两个独立项目标识。"
+    },
+    {
+      "building_id": "social-city",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.thesocialhub.co/amsterdam-city/",
+      "address_source": "https://www.thesocialhub.co/amsterdam-city/",
+      "eligibility_source": "https://www.thesocialhub.co/amsterdam-city/",
+      "status_source": "https://www.thesocialhub.co/amsterdam-city/",
+      "facts": {
+        "name": "The Social Hub Amsterdam City",
+        "address": "Wibautstraat 129, 1091 GL Amsterdam",
+        "student_only": false,
+        "audience": "学生、旅客、职业人士",
+        "eligibility": "物业同时提供酒店和学生住宿；学生套餐具体资格与期限需在官方预订流程确认。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/social-city-2026-09-23.json",
+      "coordinate_record_id": "adr-b4b64f29edd44688474e691aa9b451f4",
+      "coordinate_matched_address": "Wibautstraat 129, 1091GL Amsterdam",
+      "limitations": "混合酒店、学生住宿及共享办公物业；无已核实关闭日期。"
+    },
+    {
+      "building_id": "social-west",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.thesocialhub.co/amsterdam-west/",
+      "address_source": "https://www.thesocialhub.co/4b0fc8/globalassets/03.-property-pages/amsterdam-west/pdf/me-factsheet/fact-sheet_amsterdam-west_meetings--events.pdf",
+      "eligibility_source": "https://www.thesocialhub.co/4b0fc8/globalassets/03.-property-pages/amsterdam-west/pdf/me-factsheet/fact-sheet_amsterdam-west_meetings--events.pdf",
+      "status_source": "https://www.thesocialhub.co/amsterdam-west/",
+      "facts": {
+        "name": "The Social Hub Amsterdam West",
+        "address": "Van de Sande Bakhuijzenstraat 4, 1061 AZ Amsterdam",
+        "student_only": false,
+        "audience": "学生、旅客、职业人士",
+        "eligibility": "物业同时提供酒店和学生住宿；学生套餐具体资格与期限需在官方预订流程确认。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/social-west-2026-09-23.json",
+      "coordinate_record_id": "adr-c8744ad7dcd17e09e0fb1175d2113c24",
+      "coordinate_matched_address": "Van de Sande Bakhuijzenstraat 4, 1061AG Amsterdam",
+      "limitations": "混合酒店、学生住宿及共享办公物业；无已核实关闭日期。"
+    },
+    {
+      "building_id": "h2s-7even",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.holland2stay.com/building/7even",
+      "address_source": "https://www.holland2stay.com/residences/overschiestraat-170-b6",
+      "eligibility_source": "https://www.holland2stay.com/building/7even",
+      "status_source": "https://www.holland2stay.com/building/7even",
+      "facts": {
+        "name": "7EVEN",
+        "address": "Overschiestraat 170 B6, Amsterdam",
+        "student_only": false,
+        "audience": "情侣及家庭",
+        "eligibility": "按具体房源核验收入、合住、注册和学生资格条件；不将单套房的条件推广到全楼。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/h2s-7even-2026-09-23.json",
+      "coordinate_record_id": "adr-873f8437457e433bd93c550036ec5d1f",
+      "coordinate_matched_address": "Overschiestraat 170B-6, 1062XK Amsterdam",
+      "limitations": "以官网公开的一套房源地址经 BAG 定位，作为项目参考点，不表示该套房当前可租；多栋项目不代表全部楼栋。"
+    },
+    {
+      "building_id": "h2s-europahuis",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.holland2stay.com/building/europahuis",
+      "address_source": "https://www.holland2stay.com/residences/james-wattstraat-77-79-4.html",
+      "eligibility_source": "https://www.holland2stay.com/building/europahuis",
+      "status_source": "https://www.holland2stay.com/building/europahuis",
+      "facts": {
+        "name": "Europahuis",
+        "address": "James Wattstraat 77-S4, Amsterdam",
+        "student_only": false,
+        "audience": "单人、情侣及在职人士",
+        "eligibility": "按具体房源核验收入、合住、注册和学生资格条件；不将单套房的条件推广到全楼。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/h2s-europahuis-2026-09-23.json",
+      "coordinate_record_id": "adr-a184e057462732496f000db44b12ae0b",
+      "coordinate_matched_address": "James Wattstraat 77S-4, 1097DL Amsterdam",
+      "limitations": "以官网公开的一套房源地址经 BAG 定位，作为项目参考点，不表示该套房当前可租；多栋项目不代表全部楼栋。"
+    },
+    {
+      "building_id": "h2s-twin",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.holland2stay.com/building/twin",
+      "address_source": "https://www.holland2stay.com/residences/jan-van-zutphenstraat-369.html?available_since=2026-05-14+00%3A00%3A00",
+      "eligibility_source": "https://www.holland2stay.com/building/twin",
+      "status_source": "https://www.holland2stay.com/building/twin",
+      "facts": {
+        "name": "Twin",
+        "address": "Jan van Zutphenstraat 369, Amsterdam",
+        "student_only": false,
+        "audience": "在职人士与家庭",
+        "eligibility": "按具体房源核验收入、合住、注册和学生资格条件；不将单套房的条件推广到全楼。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/h2s-twin-2026-09-23.json",
+      "coordinate_record_id": "adr-116de8bf0d0c54372e52d98d8d091096",
+      "coordinate_matched_address": "Jan van Zutphenstraat 369, 1069RR Amsterdam",
+      "limitations": "以官网公开的一套房源地址经 BAG 定位，作为项目参考点，不表示该套房当前可租；多栋项目不代表全部楼栋。"
+    },
+    {
+      "building_id": "h2s-wfc",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.holland2stay.com/building/wfclofts",
+      "address_source": "https://www.holland2stay.com/residences/kon-wilhelminaplein-29-f19.html",
+      "eligibility_source": "https://www.holland2stay.com/building/wfclofts",
+      "status_source": "https://www.holland2stay.com/building/wfclofts",
+      "facts": {
+        "name": "WFC Lofts",
+        "address": "Koningin Wilhelminaplein 29 F19, Amsterdam",
+        "student_only": false,
+        "audience": "学生及在职人士",
+        "eligibility": "按具体房源核验收入、合住、注册和学生资格条件；不将单套房的条件推广到全楼。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/h2s-wfc-2026-09-23.json",
+      "coordinate_record_id": "adr-7e1143ed9dfba6a431e439854690ad90",
+      "coordinate_matched_address": "Koningin Wilhelminaplein 29F-19, 1062HJ Amsterdam",
+      "limitations": "以官网公开的一套房源地址经 BAG 定位，作为项目参考点，不表示该套房当前可租；多栋项目不代表全部楼栋。"
+    },
+    {
+      "building_id": "h2s-java",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.holland2stay.com/building/java",
+      "address_source": "https://www.holland2stay.com/building/java",
+      "eligibility_source": null,
+      "status_source": "https://www.holland2stay.com/city/amsterdam",
+      "facts": {
+        "name": "Java Eiland / Sumatrakade",
+        "address": "Sumatrakade / Lamonggracht, Amsterdam",
+        "student_only": null,
+        "audience": null,
+        "eligibility": null,
+        "status": "active"
+      },
+      "coordinate_evidence_file": null,
+      "coordinate_record_id": null,
+      "coordinate_matched_address": null,
+      "limitations": "官方城市名录确认项目，但未核实具体门牌范围与代表楼栋；坐标留空，不采用街道中心点。"
+    },
+    {
+      "building_id": "h2s-sloten",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.holland2stay.com/building/sloten",
+      "address_source": "https://www.holland2stay.com/city/amsterdam",
+      "eligibility_source": null,
+      "status_source": "https://www.holland2stay.com/city/amsterdam",
+      "facts": {
+        "name": "Sloten / Leuvenstraat",
+        "address": "Leuvenstraat, Amsterdam",
+        "student_only": null,
+        "audience": null,
+        "eligibility": null,
+        "status": "active"
+      },
+      "coordinate_evidence_file": null,
+      "coordinate_record_id": null,
+      "coordinate_matched_address": null,
+      "limitations": "官方城市名录确认项目，但未核实具体门牌范围与代表楼栋；坐标留空，不采用街道中心点。"
+    },
+    {
+      "building_id": "xior-karspeldreef",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
+      "address_source": "https://xior.prezly.com/xior-ontwikkelt-verder-op-bestaande-site-karspeldreef-amsterdam-met-een-duurzame-woontoren",
+      "eligibility_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
+      "status_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
+      "facts": {
+        "name": "Xior Karspeldreef",
+        "address": "Karspeldreef 15, Amsterdam",
+        "student_only": null,
+        "audience": "学生（官网定位）",
+        "eligibility": "官方定位为学生住宿；每栋是否仅限学生尚未核实，请查看官网具体申请条件。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/xior-karspeldreef-2026-09-23.json",
+      "coordinate_record_id": "adr-f1aa973a996a71be98d4c142a7324d68",
+      "coordinate_matched_address": "Karspeldreef 15, Amsterdam",
+      "limitations": "使用官方地址中的一个 BAG 地址点；官网不提供完整可比较租金区间。"
+    },
+    {
+      "building_id": "xior-naritaweg",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
+      "address_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
+      "eligibility_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
+      "status_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
+      "facts": {
+        "name": "Xior Naritaweg",
+        "address": "Naritaweg 139-157 / Barajasweg 60-66, Amsterdam",
+        "student_only": null,
+        "audience": "学生（官网定位）",
+        "eligibility": "官方定位为学生住宿；每栋是否仅限学生尚未核实，请查看官网具体申请条件。",
+        "status": "active"
+      },
+      "coordinate_evidence_file": "data/raw/pdok/xior-naritaweg-2026-09-23.json",
+      "coordinate_record_id": "adr-f9d1bcc83b3682c0a2280396239ce922",
+      "coordinate_matched_address": "Naritaweg 139, Amsterdam",
+      "limitations": "使用官方地址中的一个 BAG 地址点；官网不提供完整可比较租金区间。"
+    },
+    {
+      "building_id": "xior-brinktoren",
+      "checked_at": "2026-09-23",
+      "official_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+      "address_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+      "eligibility_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+      "status_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+      "facts": {
+        "name": "Xior Brinktoren",
+        "address": null,
+        "student_only": null,
+        "audience": "学生（官网定位）",
+        "eligibility": "官方定位为学生住宿；每栋是否仅限学生尚未核实，请查看官网具体申请条件。",
+        "status": "coming_soon"
+      },
+      "coordinate_evidence_file": null,
+      "coordinate_record_id": null,
+      "coordinate_matched_address": null,
+      "limitations": "Brinktoren 页面标为 Coming soon，未核实门牌及确切开放日期，暂不定位。"
+    }
+  ]
+}

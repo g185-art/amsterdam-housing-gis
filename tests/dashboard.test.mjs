@@ -1,0 +1,31 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {parseHTML} from 'linkedom';
+import {providers} from '../outputs/Amsterdam-Housing-Watch/providers/index.js';
+import {emptyHistory,reduceObservation} from '../outputs/Amsterdam-Housing-Watch/history/reducer.js';
+test('history page renders real event data safely, marks stale data and exposes export',async()=>{
+ const {document}=parseHTML(fs.readFileSync('outputs/Amsterdam-Housing-Watch/history.html','utf8'));
+ globalThis.document=document;
+ const at=new Date().toISOString(), listing=providers.domain.normalize({name:'<script>bad()</script>',status:'available',rent:'€ 498'},at);
+ const h=reduceObservation(emptyHistory('domain'),{provider:'domain',observed_at:at,listings:[listing]}).state;
+ const state={enabled:false,settings:{interval:60},sites:{domain:{lastGood:Date.now()}}};
+ globalThis.chrome={runtime:{sendMessage:async m=>m.type==='get-state'?state:h}};
+ const {renderHistory}=await import('../outputs/Amsterdam-Housing-Watch/history-page.js');
+ renderHistory(h,state,'domain');
+ assert.ok(document.getElementById('listings').textContent.includes('<script>bad()</script>'));
+ assert.equal(document.querySelectorAll('#listings script').length,0);
+ assert.match(document.getElementById('listings').textContent,/Historical result/);
+ assert.match(document.getElementById('history-events').textContent,/Availability first observed/);
+ assert.equal(document.querySelectorAll('#provider option').length,7);
+ assert.equal(typeof document.getElementById('export').onclick,'function');
+ state.enabled=true;state.sites.domain.historyError='quota';renderHistory(h,state,'domain');assert.equal(document.getElementById('error').hidden,false);
+ renderHistory(emptyHistory('domain'),state,'domain');assert.match(document.getElementById('listings').textContent,/No history/);
+});
+test('history renderer supports building partitions with a shared provider ID',async()=>{
+ const {document}=parseHTML(fs.readFileSync('outputs/Amsterdam-Housing-Watch/history.html','utf8'));globalThis.document=document;
+ const at=new Date().toISOString(),key='xior-naritaweg';
+ const l=providers[key].normalize({sourceId:'29892',name:'Sample type',status:'unavailable',rent:'€ 1000'},at);
+ const h=reduceObservation(emptyHistory(key),{provider:key,observed_at:at,listings:[l]}).state;
+ const {renderHistory}=await import('../outputs/Amsterdam-Housing-Watch/history-page.js');
+ renderHistory(h,{enabled:true,settings:{interval:60},sites:{[key]:{lastGood:Date.now()}}},key);
+ assert.match(document.getElementById('listings').textContent,/Naritaweg/);
+});

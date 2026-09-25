@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "阿姆斯特丹房源提醒",
+  "version": "1.4.2",
+  "description": "Housing monitoring, official application navigation, observation history and GIS intelligence.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://southeast-thisisourdomain.securerc.co.uk/*",
+    "https://new-ourcampus-amsterdam-diemen-rentcafewebsiteuk.securerc.co.uk/*",
+    "https://api.pdok.nl/*",
+    "https://thisisourdomain.securerc.co.uk/*",
+    "https://studentexperience.com/*",
+    "https://www.xiorstudenthousing.eu/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Amsterdam Housing Monitor",
+    "default_icon": "icon.png",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "options_page": "dashboard.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx*",
+        "https://new-ourcampus-amsterdam-diemen-rentcafewebsiteuk.securerc.co.uk/onlineleasing/new-ourcampus-amsterdam-diemen/floorplans.aspx*",
+        "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx*",
+        "https://studentexperience.com/studios*",
+        "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/*",
+        "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/*",
+        "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/*"
+      ],
+      "js": [
+        "model/listing.js",
+        "providers/rentcafe.js",
+        "providers/our-domain.js",
+        "providers/our-campus.js",
+        "providers/our-domain-diemen.js",
+        "providers/student-experience.js",
+        "providers/xior.js",
+        "parser.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "local-bridge-content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

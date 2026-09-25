@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "dataset": "Amsterdam Student Housing Intelligence",
+  "crs": "EPSG:4326",
+  "geojson_coordinate_order": [
+    "longitude",
+    "latitude"
+  ],
+  "feature_count": 18,
+  "located_count": 15,
+  "unlocated_count": 3,
+  "sample_count": 0,
+  "missing_rent_count": 13,
+  "source_sha256": "70bb403fda95b4c050cca5bf805a5cbcd07883677794f73751aa3ae9f0b05031",
+  "output_sha256": {
+    "student_housing.geojson": "b13e75051ac7aaf1119c1af6f4603b574b5ed2c1bb4a38c076b026116aea36ea",
+    "student_housing.csv": "a963a85b816965e2b9fad8df40fc575f42aea9f51d5ab4e4f4d2a1bbe2461854",
+    "student_housing.csvt": "6943cd21f8b147313508a1a36de30de49ea366d7b0ed97057a2acef4a4f1e2e3"
+  },
+  "notes": [
+    "Static property/contact points; not unit inventory or current availability.",
+    "No network queries or current-price claims during generation.",
+    "Null coordinates keep a non-spatial feature; null prices are not zero."
+  ]
+}

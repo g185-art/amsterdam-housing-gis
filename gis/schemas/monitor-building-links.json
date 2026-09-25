@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "reference_contract_runtime_binding_in_canonical_building_dataset",
+  "links": [
+    {
+      "building_id": "domain-south-east",
+      "provider": "domain",
+      "listing_building_name": "OurDomain Amsterdam South East"
+    },
+    {
+      "building_id": "campus-diemen",
+      "provider": "campus",
+      "listing_building_name": "OurCampus Amsterdam Diemen"
+    }
+  ],
+  "note": "Runtime uses monitor_supported + monitor_building_name in canonical building GeoJSON; this file documents the two legacy bindings and is not a second configuration."
+}

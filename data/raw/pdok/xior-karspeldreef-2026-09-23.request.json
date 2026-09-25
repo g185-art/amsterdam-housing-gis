@@ -1,0 +1,4 @@
+{
+  "source_url": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Karspeldreef+15+Amsterdam&fq=type%3Aadres&fq=woonplaatsnaam%3AAmsterdam&fq=straatnaam%3A%22Karspeldreef%22&fq=huis_nlt%3A%2215%22&rows=10",
+  "checked_at": "2026-09-23"
+}

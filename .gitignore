@@ -1,0 +1,54 @@
+.DS_Store
+node_modules/
+work/pnpm-store/
+work/testing/node_modules/
+work/report/
+outputs/*.zip
+.env
+.env.*
+!.env.example
+coverage/
+
+__pycache__/
+*.pyc
+
+# Local verification artifacts; keep source fixtures and generated GIS datasets.
+work/**/*.log
+playwright-report/
+test-results/
+npm-debug.log*
+
+# Local secrets, keys and authentication state (sanitized examples stay tracked).
+credentials/
+secrets/
+credentials.json
+credentials.*.json
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.netrc
+
+# Runtime databases and browser profiles.
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.log
+*.log.*
+browser-profile/
+user-data-dir/
+playwright/.auth/
+storage-state*.json
+storageState*.json
+
+# Research workspace: required fixtures already live in tests/ and data/.
+/work/
+/tmp/
+/temp/
+/tmp-exports/
+/temporary-exports/
+*.zip

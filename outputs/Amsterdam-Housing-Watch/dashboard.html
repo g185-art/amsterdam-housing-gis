@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amsterdam Housing Monitor</title><link rel="stylesheet" href="dashboard.css"></head><body><main>
+<header><div class="eyebrow">AMSTERDAM STUDENT HOUSING INTELLIGENCE</div><h1 data-i18n="title">Amsterdam Housing Monitor</h1><p data-i18n="intro"></p></header>
+<nav class="panel-nav"><a href="#monitor" data-i18n="monitor"></a><a href="history.html" data-i18n="history"></a><a href="gis.html" data-i18n="gis"></a><a href="#alerts" data-i18n="alerts"></a></nav>
+<section class="control" id="monitor"><div><span id="running" class="pill">—</span><p id="summary"></p></div><div class="actions"><button id="start" class="primary" data-i18n="start" disabled></button><button id="stop" data-i18n="stop" disabled></button><button id="test" data-i18n="test" disabled></button></div></section>
+<p id="connection" role="status"></p><p class="important" data-i18n="requirements"></p><div id="error" role="alert" hidden></div>
+<section><h2 data-i18n="latest"></h2><p id="latest-detection"></p><div id="latest"></div></section>
+<section><h2 data-i18n="targets"></h2><div id="cards" class="cards"></div><div id="pending"></div></section>
+<section class="settings"><h2 data-i18n="settings"></h2><form id="settings"><label><span data-i18n="interval"></span><select id="interval"><option value="60">1</option><option value="120">2</option><option value="300">5</option></select></label><label class="check"><input id="sound" type="checkbox"><span data-i18n="sound"></span></label><button id="save" data-i18n="save"></button></form></section>
+<section id="alerts"><h2 data-i18n="alerts"></h2><p id="browser-status"></p><p>Email · <span data-i18n="notConfigured"></span></p><p>WhatsApp · <span data-i18n="notConfigured"></span></p></section>
+<section><h2 data-i18n="prepare"></h2><p data-i18n="checklist"></p><p data-i18n="privacy"></p><button id="clear-profile" data-i18n="clearProfile" disabled></button></section>
+<section><h2 data-i18n="gis"></h2><p data-i18n="mapIntro"></p><a href="gis.html" data-i18n="gis"></a></section>
+<section><h2 data-i18n="records"></h2><div id="events" class="events"></div></section>
+</main><script type="module" src="dashboard.js"></script></body></html>

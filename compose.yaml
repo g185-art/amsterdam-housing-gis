@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: housing
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: housing
+    volumes:
+      - housing_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U housing -d housing"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      dockerfile: cloud/Dockerfile
+    command: ["node", "cloud/api.js"]
+    environment:
+      DATABASE_URL: postgresql://housing:${POSTGRES_PASSWORD}@db:5432/housing
+      PORT: 3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  worker:
+    build:
+      context: .
+      dockerfile: cloud/Dockerfile
+    command: ["node", "cloud/worker.js"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://housing:${POSTGRES_PASSWORD}@db:5432/housing
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+    shm_size: 512mb
+    stop_grace_period: 30s
+    restart: unless-stopped
+volumes:
+  housing_pg:

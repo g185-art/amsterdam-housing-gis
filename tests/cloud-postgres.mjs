@@ -1,0 +1,36 @@
+// Isolated real PostgreSQL integration, never connects to an existing user database.
+import EmbeddedPostgres from 'embedded-postgres';import {randomBytes} from 'node:crypto';import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import {spawn} from 'node:child_process';
+import {configuration} from '../cloud/config.js';import {poolFor,migrate,seed} from '../cloud/database.js';import {runTarget} from '../cloud/store.js';import {createAPI} from '../cloud/api.js';import {setTimeout as sleep} from 'node:timers/promises';
+const directory=await fs.mkdtemp(path.join(os.tmpdir(),'housing-pg-test-')),password=randomBytes(18).toString('hex'),port=Number(process.env.TEST_PG_PORT || 55439);
+const pg=new EmbeddedPostgres({databaseDir:directory,user:'housingtest',password,port,persistent:false,postgresFlags:['-h','127.0.0.1'],onLog:()=>{},onError:()=>{}});
+let pool,server,liveServer,child;const report={chrome_api_present:typeof globalThis.chrome!=='undefined',checks:[]};
+try{await pg.initialise();await pg.start();await pg.createDatabase('housingtest');const url=`postgresql://housingtest:${password}@127.0.0.1:${port}/housingtest`;pool=poolFor(url);await migrate(pool);await seed(pool,configuration({MONITOR_TARGETS:'domain-diemen'}).targets);
+ const target=configuration({}).targets.find(t=>t.id==='domain-diemen'),plan={sourceId:'unit_123',entityType:'unit',providerListingId:'123',roomTypeId:'1106316',name:'Synthetic test unit',status:'available',rent:'€ 1399',availableDate:'2026-10-01'};
+ let result={plans:[plan],complete_unit_types:['1106316']};const collector={check:async()=>structuredClone(result)};
+ await runTarget(pool,target,collector,{force:true});const count=async table=>Number((await pool.query('SELECT count(*) AS n FROM '+table)).rows[0].n);
+ assert.equal(await count('listings'),1);const events=await count('availability_events');
+ await pool.end();pool=poolFor(url);await runTarget(pool,target,collector,{force:true});assert.equal(await count('listings'),1);assert.equal(await count('availability_events'),events);report.checks.push('restart_stable_identity_and_event_dedup');
+ const locked=await pool.connect();await locked.query('SELECT pg_advisory_lock(hashtext($1))',['housing-monitor:'+target.id]);assert.equal((await runTarget(pool,target,collector,{force:true})).skipped,'locked');await locked.query('SELECT pg_advisory_unlock(hashtext($1))',['housing-monitor:'+target.id]);locked.release();report.checks.push('duplicate_worker_lock');
+ server=createAPI(pool);await new Promise(r=>server.listen(0,'127.0.0.1',r));const api='http://127.0.0.1:'+server.address().port;
+ let response=await (await fetch(api+'/api/availability')).json();assert.equal(response.listings.length,1);assert.equal(response.coverage_verified,true);
+ for(const error of ['network','structure']){result={error,plans:[]};await runTarget(pool,target,collector,{force:true});response=await (await fetch(api+'/api/availability')).json();assert.equal(response.coverage_verified,false);assert.equal(response.targets.find(t=>t.target_id===target.id).status,error==='network'?'network_error':'parser_error');assert.equal(await count('listings'),1);}
+ report.checks.push('API_failure_is_not_zero_inventory');
+ result={plans:[{...plan,rent:'€ 1400',availableDate:'2026-10-02'}],complete_unit_types:['1106316']};await runTarget(pool,target,collector,{force:true});
+ const types=(await pool.query('SELECT type FROM availability_events')).rows.map(r=>r.type);assert.ok(types.includes('PRICE_CHANGED'));assert.ok(types.includes('AVAILABILITY_DATE_CHANGED'));
+ result={plans:[{sourceId:'1106316',name:'Synthetic type',status:'unavailable',rent:''}],complete_unit_types:['1106316']};await runTarget(pool,target,collector,{force:true});assert.ok((await pool.query("SELECT 1 FROM availability_events WHERE type='BECAME_UNAVAILABLE'")).rowCount);report.checks.push('price_date_and_removal_events');
+ assert.equal((await fetch(api+'/api/buildings')).status,200);assert.equal((await fetch(api+'/api/buildings/domain-diemen')).status,200);assert.equal((await fetch(api+'/api/health')).status,200);report.checks.push('PostgreSQL_API_routes');
+ if(process.env.CLOUD_LIVE_SMOKE==='1'){
+ await pg.createDatabase('housinglive');const liveAddress=new URL(url);liveAddress.pathname='/housinglive';const liveURL=liveAddress.href,livePool=poolFor(liveURL);
+ try{for(let round=0;round<2;round++){
+ const baseline=round?(await livePool.query('SELECT count(*)::int AS n FROM monitor_runs')).rows[0].n:0;
+ child=spawn(process.execPath,['cloud/worker.js'],{env:{...process.env,DATABASE_URL:liveURL,MONITOR_TARGETS:'student-experience'},stdio:['ignore','pipe','pipe']});let output='';child.stdout.on('data',d=>output+=d);child.stderr.on('data',d=>output+=d);
+ let run;for(let i=0;i<70;i++){await sleep(1000);try{const r=await livePool.query('SELECT status FROM monitor_runs ORDER BY checked_at DESC LIMIT 1');if(r.rowCount&&(await livePool.query('SELECT count(*)::int AS n FROM monitor_runs')).rows[0].n>baseline){run=r.rows[0];break;}}catch{}if(child.exitCode!==null)break;}
+ assert.ok(run,'Worker did not persist a live check: '+output);assert.equal(child.exitCode,null);if(!liveServer){liveServer=createAPI(livePool);await new Promise(r=>liveServer.listen(0,'127.0.0.1',r));}const liveStatus=await (await fetch('http://127.0.0.1:'+liveServer.address().port+'/api/monitor/status')).json();assert.equal(liveStatus.targets.find(t=>t.target_id==='student-experience').status,run.status);report.checks.push('independent_live_worker_round_'+round+':'+run.status);
+ child.kill('SIGTERM');await new Promise(r=>child.once('exit',r));child=null;
+ if(round===0)await livePool.query('UPDATE monitor_state SET next_check_at=now()');
+ }
+ report.live_runs=(await livePool.query('SELECT target_id,status,checked_at FROM monitor_runs ORDER BY checked_at')).rows;
+ }finally{if(liveServer)await new Promise(r=>liveServer.close(r));liveServer=null;await livePool.end();}
+ }
+ console.log(JSON.stringify(report,null,2));
+}finally{child?.kill('SIGTERM');if(server)await new Promise(r=>server.close(r));await pool?.end();await pg.stop();}

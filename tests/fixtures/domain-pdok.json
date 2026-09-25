@@ -1,0 +1,16 @@
+{
+  "response": {
+    "docs": [
+      {
+        "type": "adres",
+        "postcode": "1105AW",
+        "huis_nlt": "5",
+        "straatnaam": "Markelerbergpad",
+        "woonplaatsnaam": "Amsterdam",
+        "centroide_ll": "POINT(4.9578199 52.2977721)",
+        "id": "adr-5498f5e49a872d38927b2e597b8e9cc1",
+        "weergavenaam": "Markelerbergpad 5, 1105AW Amsterdam"
+      }
+    ]
+  }
+}

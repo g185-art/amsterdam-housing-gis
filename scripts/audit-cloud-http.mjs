@@ -1,0 +1,4 @@
+import {configuration} from '../cloud/config.js';import {transport} from '../cloud/transport.js';import {classify} from '../cloud/store.js';import fs from 'node:fs/promises';
+const collector=transport(),checks=[];
+for(const t of configuration({}).targets){const started=new Date().toISOString(),r=await collector.check({...t,mode:'http'});checks.push({target:t.id,source:t.adapter.url,at:started,transport:'direct_http',status:classify(r),error:r.message || null,room_types:r.plans?.filter(p=>p.entityType!=='unit').length ?? null,units:r.plans?.filter(p=>p.entityType==='unit').length ?? null,requests:r.requests});}
+await collector.close();await fs.mkdir('work/cloud',{recursive:true});await fs.writeFile('work/cloud/http-audit.json',JSON.stringify(checks,null,2));console.log(checks.map(({target,status,room_types,units})=>({target,status,room_types,units})));

@@ -1,0 +1,10 @@
+**/node_modules
+work
+.git
+.env
+.env.*
+**/*.zip
+.codex
+.agents
+data/raw
+tests

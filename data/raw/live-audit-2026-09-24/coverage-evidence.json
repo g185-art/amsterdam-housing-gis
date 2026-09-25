@@ -1,0 +1,57 @@
+[
+  {
+    "building_id": "domain-south-east",
+    "source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
+    "captured_at": "2026-09-24T15:07:30.800Z",
+    "room_types_published": 10,
+    "available_room_types": 0,
+    "evidence_file": "data/raw/live-audit-2026-09-24/domain-dom.html",
+    "http_status": null,
+    "transport": "browser DOM after official page flow",
+    "unit_available_state": "NOT_EXPOSED_IN_CAPTURE"
+  },
+  {
+    "building_id": "domain-diemen",
+    "source_url": "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx",
+    "captured_at": "2026-09-24T15:07:17.435Z",
+    "room_types_published": 6,
+    "available_room_types": 1,
+    "evidence_file": "data/raw/live-audit-2026-09-24/domain-diemen-dom.html",
+    "http_status": null,
+    "transport": "browser DOM after official page flow",
+    "unit_available_state": "VERIFIED"
+  },
+  {
+    "building_id": "se-minervahaven",
+    "source_url": "https://studentexperience.com/studios?locationId=2&los=shortstay",
+    "captured_at": "2026-09-24T15:08:26.469Z",
+    "room_types_published": 1,
+    "available_room_types": 1,
+    "evidence_file": "data/raw/live-audit-2026-09-24/student-experience-dom.html",
+    "http_status": null,
+    "transport": "browser DOM after official page flow",
+    "unit_available_state": "NOT_EXPOSED_IN_CAPTURE"
+  },
+  {
+    "building_id": "xior-karspeldreef",
+    "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
+    "captured_at": "2026-09-24T15:05:39.522Z",
+    "room_types_published": 3,
+    "available_room_types": 0,
+    "evidence_file": "data/raw/live-audit-2026-09-24/xior-karspeldreef-dom.html",
+    "http_status": null,
+    "transport": "browser DOM after official page flow",
+    "unit_available_state": "UNVERIFIED"
+  },
+  {
+    "building_id": "xior-naritaweg",
+    "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
+    "captured_at": "2026-09-24T15:06:46.897Z",
+    "room_types_published": 4,
+    "available_room_types": 0,
+    "evidence_file": "data/raw/live-audit-2026-09-24/xior-naritaweg-dom.html",
+    "http_status": null,
+    "transport": "browser DOM after official page flow",
+    "unit_available_state": "UNVERIFIED"
+  }
+]

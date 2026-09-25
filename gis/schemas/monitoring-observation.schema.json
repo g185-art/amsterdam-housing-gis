@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Future building monitoring observation v1",
+  "description": "Design contract only; Phase 1 does not populate or ingest these observations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "observation_id", "building_id", "provider", "timestamp", "granularity", "availability_status", "availability_count", "rent", "currency", "source_url"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "observation_id": {"type": "string", "minLength": 1},
+    "building_id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+    "provider": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+    "timestamp": {"type": "string", "format": "date-time", "pattern": "Z$", "description": "Actual observation time in UTC, not export time"},
+    "granularity": {"enum": ["floorplan", "unit", "building"]},
+    "listing_id": {"type": ["string", "null"]},
+    "availability_status": {"enum": ["available", "unavailable", "unknown"]},
+    "availability_count": {"type": ["integer", "null"], "minimum": 0, "description": "Known unit count only; never inferred from floorplan buttons"},
+    "available_floorplan_count": {"type": ["integer", "null"], "minimum": 0},
+    "rent": {"type": ["number", "null"], "minimum": 0},
+    "rent_basis": {"enum": ["base_monthly", "total_monthly", "advertised_floorplan", "unknown"]},
+    "currency": {"const": "EUR"},
+    "source_url": {"type": "string", "format": "uri", "pattern": "^https://"},
+    "source_event_id": {"type": ["string", "null"]}
+  },
+  "allOf": [
+    {"if": {"properties": {"granularity": {"const": "floorplan"}}}, "then": {"properties": {"availability_count": {"type": "null"}}}},
+    {"if": {"properties": {"availability_status": {"const": "unknown"}}}, "then": {"properties": {"availability_count": {"type": "null"}}}}
+  ]
+}
