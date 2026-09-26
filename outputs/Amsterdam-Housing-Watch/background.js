@@ -1,3 +1,4 @@
+import {readV0Service} from './model/v0-service.js';
 import {isLocalMonitorSender,publicMonitorState} from './monitoring/local-access.js';
 import {controllerStatus} from './monitoring/controller.js';
 import {diagnostics} from './monitoring/diagnostics.js';
@@ -249,10 +250,16 @@ async function command(message) {
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.target === "offscreen") return false;
+  if(message?.type==='housing-data-v0'){
+    const allowed=['gis.html','dashboard.html','history.html'].some(page=>sender.url===chrome.runtime.getURL(page));
+    if(!allowed||(sender.frameId!==undefined&&sender.frameId!==0)){respond({error:'V0 access denied'});return false;}
+    serialized(()=>readV0Service()).then(respond,()=>respond({error:'V0 snapshot unavailable; inspect stored schema/source identities'}));return true;
+  }
   if(message?.type==='local-monitor'){
-    if(!isLocalMonitorSender(sender)||!['get-state','gis-data','start','stop','resume'].includes(message.action)){respond({error:'Local monitor access denied'});return false;}
+    if(!isLocalMonitorSender(sender)||!['get-state','gis-data','read-v0','start','stop','resume'].includes(message.action)){respond({error:'Local monitor access denied'});return false;}
     const task=message.action==='gis-data'?getGISData():serialized(async()=>{
       if(message.action==='get-state')return publicMonitorState(await load());
+      if(message.action==='read-v0')return readV0Service();
       return command({type:message.action,site:message.site});
     });task.then(respond,()=>respond({error:'Local monitor request failed'}));return true;
   }

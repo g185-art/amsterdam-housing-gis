@@ -88,6 +88,14 @@ work/                            旧研究记录与本地测试缓存
 
 云端迁移准备（未部署）：参见 [cloud architecture](docs/cloud-architecture.md)。API、常驻 Worker 和 PostgreSQL 可通过根目录 compose.yaml 启动；Chrome 扩展保留为本地调试/备份工具。当前官方数据访问限制与验证边界见文档。
 
+### Consumer data contract
+
+See [Housing Data Contract V0](docs/data-contract-v0.md) for the five frozen
+consumer entities, identity rules, machine-readable definitions and migration
+register. V0 is frozen for one retained local history stream. Use `model/v0-client.js`
+and its read-only `readV0()` interface; see [Wang’s handoff](docs/wang-v0-handoff.md).
+Do not infer new frontend data structures from provider or monitor internals.
+
 ### Local website connected to Chrome monitoring
 
 Run `npm run dev` (or `./dev`) and open `http://127.0.0.1:8765/gis.html`
