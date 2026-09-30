@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Housing email subscriptions</title>
+<body><main>
+<h1>Housing email subscriptions</h1>
+<p>No password needed. Verify your email, then select your housing targets.</p>
+<form id="verify-request"><label>Email <input type="email" name="email" required autocomplete="email" maxlength="254"></label> <button>Send verification link</button></form>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="management" hidden>
+<h2>Select a target</h2>
+<form id="subscribe"><label>Target <select id="target" required></select></label> <button>Subscribe</button></form>
+<h2>Your subscriptions</h2><ul id="subscriptions"></ul>
+<button id="forget" type="button">End this management session</button>
+</section>
+<p>Earlier subscriptions are dispatched first for each target. Inbox arrival order is not guaranteed. Disabling preserves your place; unsubscribing and subscribing again puts you at the end.</p>
+<p>This local V0 service requires the relay and monitoring extension to stay running. No room is reserved by an alert.</p>
+</main><script src="/subscriptions.js" defer></script></body></html>

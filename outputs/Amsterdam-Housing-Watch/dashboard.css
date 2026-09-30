@@ -3,3 +3,6 @@
 
 /* Monitor-first layout; retain shared history styles. */
 #cards{display:block;border-top:1px solid #dbe1d6}#cards .card{border:0;border-bottom:1px solid #dbe1d6;background:transparent;border-radius:0;padding:20px 0}#cards .card h2{margin-bottom:8px}#cards .card>a{display:inline-block;margin-right:16px;color:#176952}#cards .card>button{font-size:13px;padding:8px 12px}#events{padding:0 14px}.pill[data-state=DEGRADED]{color:#984b1c}.pill[data-state=RUNNING]{color:#176952}button:disabled{cursor:not-allowed}#language{float:right}header:after{content:"";display:block;clear:both}
+
+/* Email preferences share the existing Alerts section. */
+#email-alerts fieldset{margin:14px 0;border:1px solid #dbe1d6;padding:12px}#email-target-options{display:flex;flex-direction:column;gap:8px}#email-target-options input{width:auto;margin-right:6px}#email-subscriptions li{margin:10px 0}#email-subscriptions button{margin:4px;font-size:13px;padding:8px 12px}

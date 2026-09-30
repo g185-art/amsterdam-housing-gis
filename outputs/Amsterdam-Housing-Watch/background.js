@@ -1,8 +1,9 @@
+import {notifyHistory,LocalEmailTransport} from './notifications/history.js';
 import {readV0Service} from './model/v0-service.js';
 import {isLocalMonitorSender,publicMonitorState} from './monitoring/local-access.js';
 import {controllerStatus} from './monitoring/controller.js';
 import {diagnostics} from './monitoring/diagnostics.js';
-import {notifications,availabilityEvent,formatAvailability} from './notifications/service.js';
+import {notifications,availabilityEvent,formatAvailability,EmailChannel,NotificationService} from './notifications/service.js';
 import {monitorSnapshot} from './monitoring/status.js';
 import {getGISData,geocodeProperties} from './gis/service.js';
 import {recordReport,readHistory} from './history/service.js';
@@ -41,6 +42,11 @@ async function archiveReport(s, key, result) {
     const recorded=await recordReport(key,result,Date.now(),s.settings.interval,!!r.historyError);
     if(recorded.events.length)r.lastMeaningfulChange=Date.now();
     r.historyError=null;
+    const wanted=SITES[key].discoverAll ? null : targetNames(key,s.settings);
+    const complete=!result.error && (!wanted || wanted.every(name=>result.plans.some(p=>p.name===name)));
+    if(complete)s.externalAlertStatus=await notifyHistory(recorded,key,new NotificationService([
+      new EmailChannel({enabled:s.settings.emailEnabled===true,transport:new LocalEmailTransport()})
+    ]),{...s.settings.matchingRules,roomTypes:wanted});
   } catch(error) {
     const message=String(error.message || error);
     if(r.historyError!==message) log(s,'history-error',key,message);
@@ -86,7 +92,6 @@ async function acceptReport(s, key, result) {
     r.plans[planKey] = {...next, checkedAt:Date.now()};
     if(event==='available'){
       const eventData=availabilityEvent(SITES[key].normalize(plan,Date.now()),key);
-      s.externalAlertStatus=await notifications.dispatch(eventData,s.settings.matchingRules || {});
       await notify(s,key,event,formatAvailability(eventData),eventData.applicationUrl);
     }
     if (event && event!=='available') await notify(s, key, event, `${SITES[key].name}\n${plan.name}\n${event === "unknown" ? "状态无法识别，请人工查看：" : ""}${plan.evidence}${plan.rent ? " · " + plan.rent : ""}\n${plan.availableDate || "入住日期未知"}\n${plan.bookingUrl || SITES[key].url}\n${new Date(Date.now()).toISOString()}`, plan.bookingUrl || SITES[key].url);

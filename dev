@@ -1,12 +1,14 @@
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+entry=scripts/serve-gis.mjs
+if [ "${1:-}" = "--all" ]; then entry=scripts/dev-all.mjs; fi
 if command -v node >/dev/null 2>&1; then
-  exec node scripts/serve-gis.mjs
+  exec node "$entry"
 fi
 runtime="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
 if [ -x "$runtime" ]; then
-  exec "$runtime" scripts/serve-gis.mjs
+  exec "$runtime" "$entry"
 fi
 printf '%s\n' 'Node.js is required. Install Node.js, then run npm run dev.' >&2
 exit 1

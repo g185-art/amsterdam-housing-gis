@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "阿姆斯特丹房源提醒",
+  "name": "\u963f\u59c6\u65af\u7279\u4e39\u623f\u6e90\u63d0\u9192",
   "version": "1.4.2",
   "description": "Housing monitoring, official application navigation, observation history and GIS intelligence.",
   "minimum_chrome_version": "116",
@@ -16,7 +16,8 @@
     "https://api.pdok.nl/*",
     "https://thisisourdomain.securerc.co.uk/*",
     "https://studentexperience.com/*",
-    "https://www.xiorstudenthousing.eu/*"
+    "https://www.xiorstudenthousing.eu/*",
+    "http://127.0.0.1/*"
   ],
   "background": {
     "service_worker": "background.js",
