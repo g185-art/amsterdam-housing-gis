@@ -1,5 +1,6 @@
 import {notifyHistory,LocalEmailTransport} from './notifications/history.js';
 import {readV0Service} from './model/v0-service.js';
+import {loadRegistry} from './gis/registry.js';
 import {isLocalMonitorSender,publicMonitorState} from './monitoring/local-access.js';
 import {controllerStatus} from './monitoring/controller.js';
 import {diagnostics} from './monitoring/diagnostics.js';
@@ -36,6 +37,23 @@ async function badge(s) {
   await chrome.action.setBadgeText({text});
   await chrome.action.setBadgeBackgroundColor({color:bad ? "#b84a25" : "#126f61"});
 }
+async function validationSnapshot(s) {
+  const properties=await loadRegistry();
+  return {enabled:s.enabled,settings:{interval:s.settings?.interval},validationRun:s.validationRun||null,sites:s.sites,
+    targets:properties.filter(p=>p.monitor_supported).map(p=>{
+      const target=Object.values(ACTIVE_SITES).find(t=>t.building_id===p.id||t.building_ids?.includes(p.id));
+      const observed=Object.values(s.sites?.[target?.id]?.plans||{}).map(plan=>({provider_room_type_id:plan.entityType==='unit'?(plan.providerListingId||plan.sourceId):plan.roomTypeId||plan.sourceId||null,name:plan.entityType==='unit'?(plan.name||plan.roomTypeName):plan.roomTypeName||plan.name,source_url:plan.bookingUrl||target?.url,verification_status:plan.status}));
+      const registered=(p.room_types||[]).map(r=>({provider_room_type_id:r.provider_room_type_id,name:r.name,source_url:r.source_url,verification_status:r.verification_status}));
+      const types=[...registered],key=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      for(const live of observed){const index=types.findIndex(row=>live.provider_room_type_id!=null&&row.provider_room_type_id===live.provider_room_type_id||key(row.name)===key(live.name));if(index>=0)types[index]={...types[index],...live};else types.push(live);}
+      if(!types.length)types.push({provider_room_type_id:null,name:'Official room-type inventory',source_url:target?.url,verification_status:'unknown'});
+      return {building_id:p.id,monitor_id:target?.id||null,name:p.name,provider:p.provider,source_url:p.room_types?.[0]?.source_url||target?.url||null,room_types:types};
+    })};
+}
+function updateValidationRun(s){
+  const run=s.validationRun;if(!run||run.status!=='running')return;
+  if(run.targetIds.every(key=>{const site=s.sites?.[key];return Number(site?.lastChecked)>=run.startedAt||Number(site?.errorAt)>=run.startedAt;})){run.status='completed';run.completedAt=Date.now();}
+}
 async function archiveReport(s, key, result) {
   const r=siteState(s,key);
   try {
@@ -59,15 +77,18 @@ async function markError(s, key, type, message, pause = false) {
   const first = r.failures === 0 || r.errorType !== type;
   r.failures++;
   r.errorType = type;
+  r.errorAt = Date.now();
   r.diagnostics=diagnostics({error:type,message,plans:[]});
   r.status = message;
   r.paused = pause;
   r.nextAt = Date.now() + Math.min(900, 60 * 2 ** Math.min(r.failures, 4)) * 1000;
+  updateValidationRun(s);
   if (first) await notify(s, key, "error", SITES[key].name + "：" + message);
 }
 async function acceptReport(s, key, result) {
   const r = siteState(s, key);
   r.lastChecked = Date.now();
+  r.sourceEvidence=result?.sourceEvidence||null;
   r.diagnostics=diagnostics(result,r.lastChecked);
   if (!result || !Array.isArray(result.plans)) return markError(s, key, "structure", "返回的数据无效，不能判断空房。");
   if (result.error) return markError(s, key, result.error, result.message || "无法读取房源", result.error === "verification");
@@ -107,6 +128,7 @@ async function acceptReport(s, key, result) {
   if (recovered) r.nextAt = 0;
   r.status = Object.values(r.plans).some(p => p.status === "unknown") ? "房型状态待人工确认" : "检查成功";
   if (recovered) log(s, "recovered", key, "页面已恢复，重新读取到全部目标房型。");
+  updateValidationRun(s);
 }
 async function setupAlarm(s) {
   if (!s.enabled) { await chrome.alarms.clear(POLL); return; }
@@ -123,7 +145,7 @@ async function newMonitor(s, key) {
   // Prevent Chrome Memory Saver from voluntarily discarding these two tabs.
   await chrome.tabs.update(tab.id, {autoDiscardable:false});
 }
-async function tick(force = false) {
+async function tick(force = false, sampleExisting = false) {
   const s = await load();
   if (!s.enabled) return;
   const now = Date.now();
@@ -149,7 +171,7 @@ async function tick(force = false) {
       if (tab.status === "loading") {
         if (now - (r.pendingSince || now) <= 45000) continue;
         await markError(s, key, "network", "页面加载超时，正在延长重试间隔。");
-      } else if (!r.lastChecked || r.lastChecked < (r.pendingSince || 0)) {
+      } else if (sampleExisting || !r.lastChecked || r.lastChecked < (r.pendingSince || 0)) {
         const result = await chrome.tabs.sendMessage(tab.id, {type:"sample"});
         await acceptReport(s, key, result);
         if (r.paused) continue;
@@ -164,12 +186,22 @@ async function tick(force = false) {
       if (!r.failures) r.nextAt = Date.now() + s.settings.interval * 1000;
     } catch { await markError(s, key, "network", "页面刷新失败，将延后重试。"); }
   }
+  updateValidationRun(s);
   await save(s); await badge(s);
 }
 async function command(message) {
   const s = await load();
   switch (message.type) {
     case "get-state": return s;
+    case "validation-snapshot": return validationSnapshot(s);
+    case "validate-now": {
+      const startedAt=Date.now(),targetIds=Object.keys(ACTIVE_SITES);s.enabled=true;
+      s.validationRun={id:crypto.randomUUID(),startedAt,status:'running',completedAt:null,targetIds};
+      for(const key of targetIds){const r=siteState(s,key);let tab;try{tab=await chrome.tabs.get(r.tabId);}catch{}
+        if(!tab||!(expectedURL(tab.url,key)||expectedURL(tab.pendingUrl,key)))try{await newMonitor(s,key);}catch{await markError(s,key,'open','监测页暂时无法打开，请重试。',false);}
+        else{r.paused=false;r.nextAt=0;}}
+      log(s,'validation-run','system','已开始对全部监测目标进行即时验证。');break;
+    }
     case "monitoring-status": return controllerStatus(s);
     case "get-history": {
       if(!SITES[message.site]) throw new Error('未知站点');
@@ -184,7 +216,7 @@ async function command(message) {
     case 'open-register': await openRegistration(message.site); return {ok:true};
     case 'launch-login': throw Error('Login assistance has been retired. Log in on the official website.');
     case "start":
-      if(s.enabled){await setupAlarm(s);return {ok:true};}
+      if(s.enabled){await setupAlarm(s);await tick(true,true);return {ok:true};}
       s.enabled = true;
       for (const key of Object.keys(ACTIVE_SITES)) {
         const r = siteState(s, key);
@@ -250,22 +282,25 @@ async function command(message) {
     default: throw new Error("未知操作");
   }
   await save(s); await setupAlarm(s); await badge(s);
-  if (["start","resume"].includes(message.type)) await tick(true);
+  if (message.type==="start") await tick(true,true);
+  if (message.type==="resume") await tick(true);
+  if(message.type==='validate-now') await tick(true,true);
   return {ok:true};
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.target === "offscreen") return false;
   if(message?.type==='housing-data-v0'){
-    const allowed=['gis.html','dashboard.html','history.html'].some(page=>sender.url===chrome.runtime.getURL(page));
+    const allowed=['gis.html','dashboard.html','history.html','validation.html'].some(page=>sender.url===chrome.runtime.getURL(page));
     if(!allowed||(sender.frameId!==undefined&&sender.frameId!==0)){respond({error:'V0 access denied'});return false;}
     serialized(()=>readV0Service()).then(respond,()=>respond({error:'V0 snapshot unavailable; inspect stored schema/source identities'}));return true;
   }
   if(message?.type==='local-monitor'){
-    if(!isLocalMonitorSender(sender)||!['get-state','gis-data','read-v0','start','stop','resume'].includes(message.action)){respond({error:'Local monitor access denied'});return false;}
+    if(!isLocalMonitorSender(sender)||!['get-state','gis-data','read-v0','validation-snapshot','validate-now','start','stop','resume'].includes(message.action)){respond({error:'Local monitor access denied'});return false;}
     const task=message.action==='gis-data'?getGISData():serialized(async()=>{
       if(message.action==='get-state')return publicMonitorState(await load());
+      if(message.action==='validation-snapshot')return validationSnapshot(await load());
       if(message.action==='read-v0')return readV0Service();
-      return command({type:message.action,site:message.site});
+      return command({type:message.action==='validate-now'?'validate-now':message.action,site:message.site});
     });task.then(respond,()=>respond({error:'Local monitor request failed'}));return true;
   }
   if (['gis-data','gis-geocode'].includes(message?.type)) {
@@ -291,6 +326,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       if (!s.enabled || !ACTIVE_SITES[key] || sender.frameId !== 0 || sender.tab?.id !== s.sites[key]?.tabId || !expectedURL(sender.url, key)) return {ignored:true};
       // A human may finish verification in a paused tab; its valid DOM resumes it.
       await acceptReport(s, key, message.result);
+      updateValidationRun(s);
       await save(s); await badge(s);
       return {ok:true};
     }

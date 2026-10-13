@@ -26,8 +26,11 @@ export function renderHistory(history,state,provider) {
   cell.append(details);tr.append(cell);return tr;
  }));
  if(!records.length){const tr=node('tr'),td=node('td',t('ui.112'));td.colSpan=7;tr.append(td);$('listings').append(tr);}
- $('history-events').replaceChildren(...history.events.slice().reverse().map(e=>{const row=node('div');row.className='event';row.append(node('time',fmt(e.observed_at)),node('span',`${labels()[e.type] || e.type} · ${history.listings[e.listing_id]?.listing.room_type || e.listing_id}`));return row;}));
- if(!history.events.length)$('history-events').append(node('p',t('ui.113')));
+ // This panel is for confirmed availability detections. Catalog discovery,
+ // missing-source, price, and metadata events are not a newly available home.
+ const availabilityEvents=history.events.filter(e=>['NEW_LISTING','LISTING_RETURNED','LISTING_REMOVED'].includes(e.type));
+ $('history-events').replaceChildren(...availabilityEvents.slice(-100).reverse().map(e=>{const row=node('div');row.className='event';row.append(node('time',fmt(e.observed_at)),node('span',`${labels()[e.type] || e.type} · ${history.listings[e.listing_id]?.listing.room_type || e.listing_id}`));return row;}));
+ if(!availabilityEvents.length)$('history-events').append(node('p',t('ui.113')));
 }
 let requestId=0;
 async function refresh() {
