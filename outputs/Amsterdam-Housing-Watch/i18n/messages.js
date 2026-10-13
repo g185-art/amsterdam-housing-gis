@@ -899,9 +899,9 @@ export const messages={
     "nl": "Historische wijzigingen"
   },
   "ui.95": {
-    "en": "Latest 100 changes",
-    "zh-CN": "最近 100 条房源变化",
-    "nl": "Laatste 100 wijzigingen"
+    "en": "Latest 100 confirmed availability detections",
+    "zh-CN": "最近 100 条已确认可用房源检测",
+    "nl": "Laatste 100 bevestigde beschikbaarheidsdetecties"
   },
   "ui.96": {
     "en": "Exports contain stored events and observation periods, without tenant data. Data stays local and is lost if the extension is uninstalled.",
@@ -989,9 +989,9 @@ export const messages={
     "nl": "Geen geschiedenis. Start monitoring en wacht op een geldige waarneming."
   },
   "ui.113": {
-    "en": "No availability changes. Persistent unavailability does not produce new-listing events.",
-    "zh-CN": "尚无房源变化事件。持续不可用不会产生“新房源”事件。",
-    "nl": "Geen beschikbaarheidswijzigingen. Voortdurende onbeschikbaarheid veroorzaakt geen nieuwe-woningmelding."
+    "en": "No confirmed available homes detected yet. Persistent unavailability and room-catalog entries do not create availability events.",
+    "zh-CN": "尚未检测到已确认可用的房源。持续不可用和房型目录记录不会生成可用房源历史。",
+    "nl": "Nog geen bevestigde beschikbare woningen gedetecteerd. Onbeschikbaarheid en catalogusitems maken geen beschikbaarheidsgebeurtenis aan."
   },
   "ui.114": {
     "en": "(archive)",
