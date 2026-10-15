@@ -1,5 +1,9 @@
 # V0 local Email subscriptions
 
+Optional WhatsApp delivery now reuses these subscriptions and the same relay. See
+[WhatsApp V0](whatsapp-v0.md) for phone proof, explicit consent, channel preferences and
+configuration. Legacy Email subscriptions keep their original FIFO and receipt keys.
+
 HistoryEvent → existing EmailChannel → local relay → verified subscribers → Email API.
 `readV0()` and monitoring/history storage are unchanged. The outgoing notification adds
 `monitor_id` from the existing target identity so the relay does not infer it from names.

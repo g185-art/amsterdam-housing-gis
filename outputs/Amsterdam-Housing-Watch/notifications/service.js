@@ -16,7 +16,7 @@ export class DeliveryChannel{
  constructor(name,{transport=null,enabled=false}={}){this.name=name;this.transport=transport;this.enabled=enabled;}
  get status(){return !this.transport?'not-configured':this.enabled?'enabled':'disabled';}
  async send(event){if(this.status!=='enabled')return {channel:this.name,status:this.status};
- try{const receipt=await this.transport.send(event);if(receipt?.accepted!==true)throw Error('Delivery was not acknowledged');return {channel:this.name,status:'accepted',receiptId:receipt.id || null};}
+ try{const receipt=await this.transport.send(event);if(receipt?.configured===false)return {channel:this.name,status:'not-configured'};if(receipt?.accepted!==true)throw Error('Delivery was not acknowledged');return {channel:this.name,status:'accepted',receiptId:receipt.id || null};}
  catch(error){return {channel:this.name,status:'failed',error:String(error.message || error)};}}
 }
 export class EmailChannel extends DeliveryChannel{constructor(config){super('email',config);}}

@@ -6,7 +6,7 @@
 - Brinktoren 无可用公开选择器，保留资料但不计入自动监测。OurCampus 退出主要界面，保留原适配器与历史兼容。
 - 18 条楼宇记录、15 个已定位参考点、3 条未定位记录均保留。地图名录不代表实时空房。
 - 首页显示真实监测状态和官方入口；不收集申请资料，不自动登录或提交申请。
-- EN / 简体中文 / Nederlands 可切换并记忆。Email / WhatsApp 接口已建立，尚未配置实际发送服务。
+- EN / 简体中文 / Nederlands 可切换并记忆。[Email 订阅](docs/email-v0.md)与 [WhatsApp 通道](docs/whatsapp-v0.md)复用通知流程；实际发送需要本机服务商配置，WhatsApp 须验证手机号并明确同意。
 - 产品能力统一由 `outputs/Amsterdam-Housing-Watch/providers/registry.js` 驱动；新改动遵循 [维护 Skill](skills/housing-platform-maintainer/SKILL.md)。
 
 ```sh

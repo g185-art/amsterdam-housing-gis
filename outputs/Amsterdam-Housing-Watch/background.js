@@ -1,9 +1,9 @@
-import {notifyHistory,LocalEmailTransport} from './notifications/history.js';
+import {notifyHistory,LocalEmailTransport,LocalWhatsAppTransport} from './notifications/history.js';
 import {readV0Service} from './model/v0-service.js';
 import {isLocalMonitorSender,publicMonitorState} from './monitoring/local-access.js';
 import {controllerStatus} from './monitoring/controller.js';
 import {diagnostics} from './monitoring/diagnostics.js';
-import {notifications,availabilityEvent,formatAvailability,EmailChannel,NotificationService} from './notifications/service.js';
+import {notifications,availabilityEvent,formatAvailability,EmailChannel,WhatsAppChannel,NotificationService} from './notifications/service.js';
 import {monitorSnapshot} from './monitoring/status.js';
 import {getGISData,geocodeProperties} from './gis/service.js';
 import {recordReport,readHistory} from './history/service.js';
@@ -45,7 +45,8 @@ async function archiveReport(s, key, result) {
     const wanted=SITES[key].discoverAll ? null : targetNames(key,s.settings);
     const complete=!result.error && (!wanted || wanted.every(name=>result.plans.some(p=>p.name===name)));
     if(complete)s.externalAlertStatus=await notifyHistory(recorded,key,new NotificationService([
-      new EmailChannel({enabled:s.settings.emailEnabled===true,transport:new LocalEmailTransport()})
+      new EmailChannel({enabled:s.settings.emailEnabled===true,transport:new LocalEmailTransport()}),
+      new WhatsAppChannel({enabled:s.settings.whatsappEnabled!==false,transport:new LocalWhatsAppTransport()})
     ]),{...s.settings.matchingRules,roomTypes:wanted});
   } catch(error) {
     const message=String(error.message || error);

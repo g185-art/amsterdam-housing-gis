@@ -16,9 +16,17 @@ export async function notifyHistory(recorded,targetId,service,rules={},now=Date.
  return receipts;
 }
 export class LocalEmailTransport {
+ constructor(path='/email'){this.path=path;}
  async send(event){
-  const response=await fetch('http://127.0.0.1:8767/email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(event),signal:AbortSignal.timeout(15000)});
-  if(!response.ok)throw Error(`Email relay HTTP ${response.status}`);
+  const response=await fetch('http://127.0.0.1:8767'+this.path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(event),signal:AbortSignal.timeout(15000)});
+  if(this.path==='/whatsapp'&&response.status===503){
+   const body=await response.json().catch(()=>({}));
+   if(body.error==='WhatsApp delivery is not configured')return {configured:false};
+  }
+  if(!response.ok)throw Error(`${this.path==='/email'?'Email':'WhatsApp'} relay HTTP ${response.status}`);
   return response.json();
  }
+}
+export class LocalWhatsAppTransport extends LocalEmailTransport{
+ constructor(){super('/whatsapp');}
 }

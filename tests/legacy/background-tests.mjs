@@ -13,6 +13,12 @@ let saved={}, nextId=10, now=1800000000000, permission='granted';
 Date.now=()=>now;
 const tabs=new Map(), alarms=new Map(), notifications=[], reloads=[];
 const handlers={};
+// The optional WhatsApp channel now forwards HistoryEvents. Keep fixtures entirely local.
+const externalEvents=[];
+globalThis.fetch=async(url,options)=>{
+ assert.equal(url,'http://127.0.0.1:8767/whatsapp');externalEvents.push(JSON.parse(options.body));
+ return {ok:true,json:async()=>({accepted:true,id:'fixture-whatsapp'})};
+};
 const event=name=>({addListener:fn=>{handlers[name]=fn;}});
 const extension='chrome-extension://test/';
 globalThis.chrome={
@@ -49,6 +55,8 @@ assert.equal(reloads.filter(r=>r.id===state().sites.domain.tabId && r.at===now).
 console.log('PASS successful content reports do not postpone the next reload');
 await report('domain',{error:null,plans:[available]});await report('domain',{error:null,plans:[available]});
 assert.equal(notifications.filter(n=>n.id==='housing:domain:available').length,1);
+assert.equal(externalEvents.length,1);assert.equal(externalEvents[0].monitor_id,'domain');
+assert.equal(externalEvents[0].type,'AVAILABILITY_DETECTED');
 console.log('PASS vacancy notification is deduplicated');
 await report('domain',{error:'verification',message:'manual verification',plans:[]});
 assert.equal(state().sites.domain.paused,true);assert.equal(state().sites.domain.plans['Standard Studio'].status,'available');
