@@ -1,5 +1,17 @@
 # Amsterdam Student Housing Intelligence
 
+## 独立网站前端
+
+运行 `npm run dev` 后，打开终端打印的根地址，进入新的住房网站。无需安装 Extension 即可浏览楼宇列表、地图和完整详情；实时监测与历史不可用时会明确提示。旧 GIS、监测和扩展页面仍保留。
+
+网站支持 EN / 简体中文 / Nederlands、手机列表／地图切换，以及可直接打开和刷新的楼宇详情链接。静态房型资料不代表当前有房。打开新网站只读取 V0，不启动监测。
+
+- `npm run build:website`：从现有 GIS / V0 数据生成目录，并输出静态部署目录 `work/website-dist/`。
+- `npm run check:website`：检查静态目录是否与源数据一致。
+- `npm run test:website:browser`：运行浏览器验收（需要 Playwright Chromium 或 `CHROMIUM_PATH`）。
+
+实现边界、V0 字段缺口、测试及部署说明见 [网站开发与交付说明](docs/website-development.md)。本次代码提供可部署的静态产物，不代表已经发布公网网站或启用云端监测。
+
 当前维护版：**房源监测为主，GIS 与历史分析提供支持**。[本次审计、架构变更与限制](docs/maintenance-audit.md)。
 
 - 自动调度 **5 个楼盘 / 3 个平台**：OD South East、OD Diemen、SE Minervahaven、Xior Karspeldreef 和 Naritaweg。Xior 标记实验性；有房响应尚待实站验证。

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore Amsterdam housing, compare documented room types and application criteria, and understand monitoring and observation history.">
+<title>Amsterdam Housing Intelligence</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="website/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="#/">AH<span>Amsterdam<br>Housing Intelligence</span></a>
+<nav aria-label="Main navigation" id="navigation"></nav>
+<label class="language"><span id="language-label">Language</span><select id="language"><option value="en">English</option><option value="zh-CN">简体中文</option><option value="nl">Nederlands</option></select></label>
+</header>
+<div id="connection" class="connection" role="status" aria-live="polite"></div>
+<main id="main" tabindex="-1"><p class="loading">Loading housing directory…</p></main>
+<footer id="footer"></footer>
+<noscript>This website needs JavaScript to display its housing directory. No browser extension is required for static information.</noscript>
+<script src="vendor/leaflet/leaflet.js"></script><script type="module" src="website/app.js"></script>
+</body></html>
