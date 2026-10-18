@@ -42,8 +42,9 @@ const date=value=>value?new Date(value).toLocaleString(): 'Not checked';
 function availabilityDecision(site,plans,type,snapshot,listing=null){
  const result=finding(site,plans,type,snapshot),matched=plans.filter(p=>planMatches(p,type)).sort((a,b)=>(Number(b.checkedAt)||0)-(Number(a.checkedAt)||0));
  const latest=matched[0],window=Math.max(180000,(snapshot?.settings?.interval||60)*2500);
- const checked=Number(latest?.checkedAt||site?.lastChecked||listing?.observed_at||0),fresh=!!checked&&Date.now()-checked<=window&&!site?.paused&&!site?.errorType;
- const a=listing?.observation_fresh&&listing.current_available?'available':listing?.observation_fresh&&listing.availability_status==='unavailable'?'unavailable':fresh?latest?.status||'unknown':'unknown';
+ const checked=Number(latest?.checkedAt||site?.lastChecked||Date.parse(listing?.observed_at)||0),fresh=!!checked&&Date.now()>=checked&&Date.now()-checked<=window&&!site?.paused&&!site?.errorType;
+ const age=Date.now()-Date.parse(listing?.observed_at),listingFresh=fresh&&listing?.observation_fresh&&Number.isFinite(age)&&age>=0&&age<=window;
+ const a=listingFresh&&listing.current_available?'available':listingFresh&&listing.availability_status==='unavailable'?'unavailable':fresh?latest?.status||'unknown':'unknown';
  const official=sourceRecord(site,type),b=fresh?official?.status||'unknown':'unknown';
  if(a==='available'&&b==='available')return {label:'AVAILABLE',a,b,official,monitor:latest,result};
  if(result.className==='partial'&&(a==='available'||b==='available'))return {label:'NEED EVIDENCE',a,b,official,monitor:latest,result};
@@ -118,9 +119,21 @@ function renderLive(snapshot){
  const run=snapshot.validationRun;
  $('run-status').textContent=run?`${run.status==='running'?'Verification in progress':'Last run completed'} · ${date(run.startedAt)}${run.completedAt?' – '+date(run.completedAt):''} · ${snapshot.enabled?'monitoring remains on':'monitoring stopped'}`:`${snapshot.enabled?'Monitoring is on':'Monitoring is off'} · no explicit validation run yet.`;
 }
-let v0Data=null,lastSnapshot=null;
-async function refreshLive(){try{const snapshot=await readValidationSnapshot();lastSnapshot=snapshot;renderLive(snapshot);if(v0Data)renderV0(v0Data,snapshot);return snapshot;}catch(error){$('run-status').textContent=`Live monitor connection unavailable: ${error.message}`;return null;}}
-async function refreshV0(){try{v0Data=await readV0();renderV0(v0Data,lastSnapshot);}catch(error){$('connection').textContent=`Could not read V0: ${error.message}. Use the same Chrome profile with the extension loaded, and open this page from the local preview.`;$('connection').className='notice error';}}
+let refreshing=null;
+function refreshLive(){
+ if(refreshing)return refreshing;
+ refreshing=(async()=>{
+  try{
+   const [data,snapshot]=await Promise.all([readV0(),readValidationSnapshot()]);
+   renderLive(snapshot);renderV0(data,snapshot);return snapshot;
+  }catch(error){
+   for(const id of ['monitors','buildings','room-types','integrity','live-room-types'])$(id).replaceChildren();
+   $('connection').textContent=`Live validation unavailable: ${error.message}`;$('connection').className='notice error';
+   $('run-status').textContent='Live monitor connection unavailable; availability is unknown.';return null;
+  }
+ })().finally(()=>{refreshing=null;});
+ return refreshing;
+}
 $('run-verification').addEventListener('click',async()=>{
  const button=$('run-verification');button.disabled=true;$('run-status').textContent='Starting an immediate validation cycle for all connected properties…';
  try{
@@ -132,4 +145,4 @@ $('run-verification').addEventListener('click',async()=>{
  }catch(error){$('run-status').textContent=`Could not run live validation: ${error.message}`;}
  finally{button.disabled=false;}
 });
-await Promise.all([refreshV0(),refreshLive()]);setInterval(refreshLive,5000);
+await refreshLive();setInterval(refreshLive,5000);

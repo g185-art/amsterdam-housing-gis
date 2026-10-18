@@ -18,7 +18,11 @@
     "test:cloud": "node --test tests/cloud.test.mjs",
     "test:cloud:postgres": "node tests/cloud-postgres.mjs",
     "dev": "node scripts/serve-gis.mjs",
-    "dev:all": "node scripts/dev-all.mjs"
+    "dev:all": "node scripts/dev-all.mjs",
+    "build:website": "node scripts/build-website.mjs",
+    "check:website": "node scripts/build-website.mjs --check",
+    "test:website": "node --test tests/website.test.mjs",
+    "test:website:browser": "node tests/website-browser.mjs"
   },
   "devDependencies": {
     "embedded-postgres": "18.4.0-beta.17"

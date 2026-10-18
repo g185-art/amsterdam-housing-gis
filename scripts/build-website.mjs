@@ -1,0 +1,31 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {projectV0} from '../outputs/Amsterdam-Housing-Watch/model/v0-projection.js';
+import {parseRegistry} from '../outputs/Amsterdam-Housing-Watch/gis/registry.js';
+import {PROVIDER_REGISTRY,TARGETS} from '../outputs/Amsterdam-Housing-Watch/providers/registry.js';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const source=path.join(root,'outputs/Amsterdam-Housing-Watch');
+const properties=parseRegistry(JSON.parse(await fs.readFile(path.join(source,'gis/exports/student_housing.geojson'),'utf8')));
+const pick=(row,keys)=>Object.fromEntries(keys.map(key=>[key,row[key]??null]));
+// Canonical projection runs at build time only. Website code never imports collectors.
+const buildings=projectV0({properties,targets:{},now:0}).buildings;
+const profileKeys=['source_checked_at','rent_source','rent_verified_at','rent_note','allocation_mode','allocation_source_url','housing_source_url','service_cost_min','service_cost_max','service_cost_note','eligibility_summary','room_type','status','opening_date','closing_date','location_note'];
+const roomKeys=['id','name','size_m2','size_min_m2','size_max_m2','capacity','furnished','private_bathroom','private_kitchen','rent_min','rent_max','rent_basis','source_url','source_checked_at'];
+const catalog={catalogVersion:'1',contractVersion:'0',buildings,providers:PROVIDER_REGISTRY.map(p=>pick(p,['id','name','color','showInPrimaryUI'])),profiles:Object.fromEntries(properties.map(p=>{
+ const target=Object.values(TARGETS).find(t=>t.building_id===p.id&&t.active&&t.monitoringSupported);
+ return [p.id,{...pick(p,profileKeys),monitorSupported:!!target,catalogRooms:(p.room_types||[]).map(r=>pick(r,roomKeys))}];
+}))};
+const text=JSON.stringify(catalog,null,2)+'\n',catalogFile=path.join(source,'website/catalog.json');
+if(process.argv.includes('--check')){
+ if(await fs.readFile(catalogFile,'utf8')!==text)throw Error('Website catalog drift: run npm run build:website');
+ console.log('PASS website catalog matches canonical GIS/V0 projection');
+}else{
+ await fs.writeFile(catalogFile,text);
+ const destination=path.join(root,'work/website-dist');
+ await fs.mkdir(destination,{recursive:true});
+ for(const file of ['index.html','website','vendor/leaflet','model/v0-client.js','model/website-client.js','model/data-contract-v0.js','local-bridge.js']){
+  const to=path.join(destination,file);await fs.mkdir(path.dirname(to),{recursive:true});await fs.cp(path.join(source,file),to,{recursive:true});
+ }
+ console.log('Built standalone static website in work/website-dist (no server credentials or extension runtime).');
+}
