@@ -6,11 +6,11 @@
   let timer,authorized=false,sampleTask=null,cached=null,cacheKey=null,cacheAt=0;
   async function sample(){
     const raw=HousingParser.parse(document,site);
-    if(!authorized||!adapter.enrich)return raw;
+    if(!authorized||!adapter.enrich)return {...raw,sourceEvidence:HousingSourceEvidence.inspect(document,site,raw)};
     const key=JSON.stringify(raw);
     if(cached&&cacheKey===key&&Date.now()-cacheAt<15000)return cached;
     if(sampleTask)return sampleTask;
-    sampleTask=adapter.enrich(document,raw).then(result=>{cached=result;cacheAt=Date.now();cacheKey=key;return result;}).finally(()=>{sampleTask=null;});
+    sampleTask=adapter.enrich(document,raw).then(result=>{result.sourceEvidence=HousingSourceEvidence.inspect(document,site,result);cached=result;cacheAt=Date.now();cacheKey=key;return result;}).finally(()=>{sampleTask=null;});
     return sampleTask;
   }
   const openedAt=Date.now();
