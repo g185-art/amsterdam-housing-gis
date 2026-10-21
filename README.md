@@ -1,5 +1,7 @@
 # Amsterdam Student Housing Intelligence
 
+Public Beta 基础与发布边界见 [交付说明](docs/public-beta-foundation.md)，团队后续任务见 [下一轮分工](docs/team-next-sprint.md)。
+
 ## 独立网站前端
 
 运行 `npm run dev` 后，打开终端打印的根地址，进入新的住房网站。无需安装 Extension 即可浏览楼宇列表、地图和完整详情；实时监测与历史不可用时会明确提示。旧 GIS、监测和扩展页面仍保留。

@@ -17,7 +17,7 @@ test('static website catalog is reproducible from canonical GIS and V0 without d
  assert.ok(catalog.profiles['domain-diemen'].catalogRooms.length>0);
 });
 test('static catalog remains readable when optional live reader rejects; no synthetic offline rows',async()=>{
- let calls=0;const client=createWebsiteClient({fetcher:async url=>({ok:true,json:async()=>String(url).endsWith('catalog.json')?catalog:{v0Endpoint:null}}),readLive:async()=>{calls++;throw Error('disconnected');}});
+ let calls=0;const client=createWebsiteClient({location:{origin:'http://127.0.0.1:8765',pathname:'/'},fetcher:async url=>({ok:true,json:async()=>String(url).endsWith('catalog.json')?catalog:{v0Endpoint:null}}),readLive:async()=>{calls++;throw Error('disconnected');}});
  assert.equal((await client.readCatalog()).buildings.length,18);await assert.rejects(client.readLive(),/disconnected/);assert.equal(calls,1);
  assert.equal(buildingAvailability(null,'domain-diemen',now).kind,'disconnected');
 });
@@ -51,4 +51,21 @@ test('configured deployment endpoint is validated through the same consumer boun
 test('website UI imports only public consumers and presentation modules; all copy has three translations',async()=>{
  for(const name of ['app.js','map.js','messages.js']){const content=await fs.readFile(new URL('../outputs/Amsterdam-Housing-Watch/website/'+name,import.meta.url),'utf8');assert.doesNotMatch(content,/from\s+['"][^'"]*(?:providers\/|config\.js|v0-service|v0-projection|history\/reducer|gis\/data)/);assert.doesNotMatch(content,/chrome\.(?:storage|runtime)|connectLocalMonitor/);}
  for(const [key,values] of Object.entries(messages)){assert.equal(values.length,languages.length,key);assert.ok(values.every(v=>typeof v==='string'&&v.length),key);}
+});
+
+test('public static mode never probes the visitor extension',async()=>{
+ let calls=0;const c=createWebsiteClient({location:{origin:'https://housing.example',pathname:'/'},fetcher:async()=>new Response(JSON.stringify({v0Endpoint:null})),readLive:async()=>{calls++;}});
+ await assert.rejects(c.readLive(),/no public V0 endpoint/);assert.equal(calls,0);
+});
+test('public build removes stale files and disables extension fallback even on localhost',async()=>{
+ const destination=new URL('../work/website-dist/',import.meta.url);
+ await fs.mkdir(destination,{recursive:true});await fs.writeFile(new URL('.env',destination),'synthetic secret sentinel');
+ const result=spawnSync(process.execPath,['scripts/build-website.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,WEBSITE_V0_ENDPOINT:'https://housing.example/api/v0'}});assert.equal(result.status,0,result.stderr);
+ await assert.rejects(fs.stat(new URL('.env',destination)));
+ const config=JSON.parse(await fs.readFile(new URL('website/config.json',destination),'utf8'));
+ assert.equal(config.allowLocalExtension,false);assert.equal(config.v0Endpoint,'https://housing.example/api/v0');
+ const files=await fs.readdir(destination);assert.deepEqual(files.sort(),['index.html','local-bridge.js','model','navigation.css','vendor','website']);
+ let probes=0;const client=createWebsiteClient({location:{origin:'http://127.0.0.1:8765',pathname:'/'},fetcher:async()=>new Response(JSON.stringify({...config,v0Endpoint:null})),readLive:async()=>probes++});
+ await assert.rejects(client.readLive(),/no public V0 endpoint/);assert.equal(probes,0);
+ const reset=spawnSync(process.execPath,['scripts/build-website.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,WEBSITE_V0_ENDPOINT:''}});assert.equal(reset.status,0,reset.stderr);
 });

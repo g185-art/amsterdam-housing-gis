@@ -23,9 +23,16 @@ if(process.argv.includes('--check')){
 }else{
  await fs.writeFile(catalogFile,text);
  const destination=path.join(root,'work/website-dist');
+ // This directory is generated only; clear stale/private files from earlier builds.
+ await fs.rm(destination,{recursive:true,force:true});
  await fs.mkdir(destination,{recursive:true});
  for(const file of ['index.html','navigation.css','website','vendor/leaflet','model/v0-client.js','model/website-client.js','model/data-contract-v0.js','local-bridge.js']){
   const to=path.join(destination,file);await fs.mkdir(path.dirname(to),{recursive:true});await fs.cp(path.join(source,file),to,{recursive:true});
  }
+ const endpoint=process.env.WEBSITE_V0_ENDPOINT||null;
+ if(endpoint){const relative=endpoint.startsWith('/')&&!endpoint.startsWith('//');const url=new URL(endpoint,'https://public.invalid');if((!relative&&url.protocol!=='https:')||url.username||url.password||url.search||url.hash)throw Error('Use a public HTTPS or same-origin V0 endpoint without credentials or query parameters');}
+ await fs.writeFile(path.join(destination,'website/config.json'),JSON.stringify({v0Endpoint:endpoint,allowLocalExtension:false})+'\n');
+ const index=await fs.readFile(path.join(destination,'index.html'),'utf8');
+ await fs.writeFile(path.join(destination,'index.html'),index.replace('<body>','<body data-public-site="true">'));
  console.log('Built standalone static website in work/website-dist (no server credentials or extension runtime).');
 }

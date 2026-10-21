@@ -20,7 +20,7 @@ export function validateSnapshot(data){
  for(const row of data.listings){const monitor=monitors.get(row.monitor_id);if(row.current_available&&!monitor)throw Error('Missing verified monitor');if(monitor)validateCurrentAvailabilityV0(row,monitor);}
  return data;
 }
-export function createWebsiteClient({fetcher=globalThis.fetch,readLive=readV0}={}){
+export function createWebsiteClient({fetcher=globalThis.fetch,readLive=readV0,location=globalThis.location}={}){
  const json=async url=>{const r=await fetcher(url,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Data request failed: '+r.status);return r.json();};
  return {
   async readCatalog(){
@@ -32,10 +32,11 @@ export function createWebsiteClient({fetcher=globalThis.fetch,readLive=readV0}={
    // Optional deployment-owned endpoint must supply V0, not the raw cloud API.
    const config=await json(new URL('../website/config.json',import.meta.url));
    if(config.v0Endpoint){
-    const url=new URL(config.v0Endpoint,globalThis.location?.href||import.meta.url);
-    if(url.protocol!=='https:'&&url.origin!==globalThis.location?.origin)throw Error('Remote V0 endpoint must use HTTPS');
+    const url=new URL(config.v0Endpoint,location?.href||import.meta.url);
+    if(url.protocol!=='https:'&&url.origin!==location?.origin)throw Error('Remote V0 endpoint must use HTTPS');
     return validateSnapshot(await json(url));
    }
+   if(config.allowLocalExtension===false||location?.origin!=='http://127.0.0.1:8765'||!['/','/gis.html','/dashboard.html'].includes(location?.pathname))throw Error('Live monitoring unavailable: no public V0 endpoint configured');
    return validateSnapshot(await readLive());
   }
  };
