@@ -1,7 +1,14 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+navHousing:["Housing Website", "住房网站", "Woningwebsite"],
+navMonitor:["Monitor Console", "监测控制台", "Monitorconsole"],
+navGis:["GIS", "GIS 地图", "GIS"],
+navHistory:["History", "历史记录", "Geschiedenis"],
+navValidation:["Validation", "数据验证", "Validatie"],
+navAlerts:["Alerts", "提醒订阅", "Meldingen"],
+
  archivedProviders:['Include archived providers','包含已归档的提供方','Gearchiveerde aanbieders tonen'],
- atlas:['Housing atlas','住房地图','Woningatlas'],monitoring:['Monitoring','监测状态','Monitoring'],history:['History','历史记录','Geschiedenis'],language:['Language','语言','Taal'],
+ atlas:['Housing atlas','住房地图','Woningatlas'],monitoring:['Live Status','实时状态摘要','Live status'],history:['History','历史记录','Geschiedenis'],language:['Language','语言','Taal'],
  eyebrow:['A clearer way to explore Amsterdam housing','更清晰地了解阿姆斯特丹住房','Ontdek wonen in Amsterdam'],
  title:['Find a place. Understand your options.','寻找住所，了解你的选择。','Vind een plek. Ken je mogelijkheden.'],
  intro:['Explore buildings, compare documented room types and check application criteria. Live availability is shown only when supported by verified observations.','浏览楼宇、比较已记录的房型并了解申请条件。实时空房仅在有可信监测记录时显示。','Bekijk gebouwen, gedocumenteerde kamertypes en toelatingseisen. Actuele beschikbaarheid tonen we alleen bij geverifieerde waarnemingen.'],

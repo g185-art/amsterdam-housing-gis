@@ -1,4 +1,11 @@
 export const messages={
+"navHousing":{"en": "Housing Website", "zh-CN": "住房网站", "nl": "Woningwebsite"},
+"navMonitor":{"en": "Monitor Console", "zh-CN": "监测控制台", "nl": "Monitorconsole"},
+"navGis":{"en": "GIS", "zh-CN": "GIS 地图", "nl": "GIS"},
+"navHistory":{"en": "History", "zh-CN": "历史记录", "nl": "Geschiedenis"},
+"navValidation":{"en": "Validation", "zh-CN": "数据验证", "nl": "Validatie"},
+"navAlerts":{"en": "Alerts", "zh-CN": "提醒订阅", "nl": "Meldingen"},
+
 "emailAlerts":{"en": "Email Alerts", "zh-CN": "邮件提醒", "nl": "E-mailmeldingen"},
 "emailAddress":{"en": "Email address", "zh-CN": "邮箱地址", "nl": "E-mailadres"},
 "emailTargets":{"en": "Choose buildings / monitor targets", "zh-CN": "选择楼宇／监测目标", "nl": "Kies gebouwen / monitordoelen"},

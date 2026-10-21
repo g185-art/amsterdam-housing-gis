@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>房源历史 · Housing Watch</title><link rel="stylesheet" href="dashboard.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>房源历史 · Housing Watch</title><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="navigation.css"></head>
 <body><main>
 <header><div class="eyebrow">HOUSING OBSERVATIONS</div><h1><span data-i18n="ui.82">房源历史</span></h1><p><span data-i18n="ui.83">记录我们实际观察到的变化，帮助你了解等待过程。</span></p></header>
-<nav class="panel-nav"><a href="gis.html"><span data-i18n="ui.84">GIS 地图</span></a><a href="dashboard.html"><span data-i18n="ui.85">返回监测面板</span></a><a href="validation.html">Validation</a></nav>
+<nav class="panel-nav product-nav" aria-label="Housing Intelligence"><a href="./" data-i18n="navHousing">Housing Website</a><a href="dashboard.html" data-i18n="navMonitor">Monitor Console</a><a href="gis.html" data-i18n="navGis">GIS</a><a href="history.html" data-i18n="navHistory" aria-current="page">History</a><a href="validation.html" data-i18n="navValidation">Validation</a><a href="dashboard.html#alerts" data-i18n="navAlerts">Alerts</a></nav>
 <div class="actions"><label><span data-i18n="ui.9">房源平台</span><select id="provider"></select></label><button id="refresh"><span data-i18n="ui.86">刷新记录</span></button><button id="export"><span data-i18n="ui.87">导出该平台完整历史</span></button></div>
 <p class="important"><span data-i18n="ui.88">当前是房型级记录，包含页面上识别到的房型；提醒范围仍由原监测设置决定。房型可选不等于某个房号可订，下架不代表已经出租。历史从本版本首次观察开始，不补造过去的数据。</span></p>
 <p id="history-status" role="status"></p><p id="error" role="alert" hidden></p>

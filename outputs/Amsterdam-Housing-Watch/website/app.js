@@ -22,6 +22,7 @@ function navigation(){
  document.getElementById('language').value=getLanguage();document.getElementById('language-label').textContent=t('language');
  const page=route().page;
  document.getElementById('navigation').innerHTML=[['atlas','#/'],['monitoring','#/monitoring'],['history','#/history']].map(([key,url])=>`<a href="${url}" ${page===key||page==='buildings'&&key==='atlas'?'aria-current="page"':''}>${esc(t(key))}</a>`).join('');
+ document.getElementById('product-navigation').innerHTML=[["navHousing", "./"], ["navMonitor", "dashboard.html"], ["navGis", "gis.html"], ["navHistory", "history.html"], ["navValidation", "validation.html"], ["navAlerts", "dashboard.html#alerts"]].map(([key,url])=>`<a href="${url}">${esc(t(key))}</a>`).join('');
  document.getElementById('footer').textContent=t('footer');
  const status=document.getElementById('connection');status.className='connection '+connection;
  status.innerHTML=`<span class="connection-dot" aria-hidden="true"></span><span>${esc(t(!catalog?(catalogFailed?'catalogError':'catalogLoading'):connection))}</span><button type="button" id="retry" ${loading||catalogBusy?'disabled':''}>${esc(t('retry'))}</button>`;

@@ -20,6 +20,7 @@ try{
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.stack||e.message));
  await page.goto(address+'/');await page.waitForSelector('.building-card');
  assert.equal(await page.locator('.building-card').count(),17);
+ for(const href of ['./','dashboard.html','gis.html','history.html','validation.html','dashboard.html#alerts'])assert.equal(await page.locator('#product-navigation a[href="'+href+'"]').count(),1);
  await page.locator('#include-archived').check();assert.equal(await page.locator('.building-card').count(),18);
  await page.waitForSelector('#connection.disconnected');
  assert.match(await page.locator('#connection').innerText(),/Live monitoring unavailable/);

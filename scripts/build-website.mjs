@@ -24,7 +24,7 @@ if(process.argv.includes('--check')){
  await fs.writeFile(catalogFile,text);
  const destination=path.join(root,'work/website-dist');
  await fs.mkdir(destination,{recursive:true});
- for(const file of ['index.html','website','vendor/leaflet','model/v0-client.js','model/website-client.js','model/data-contract-v0.js','local-bridge.js']){
+ for(const file of ['index.html','navigation.css','website','vendor/leaflet','model/v0-client.js','model/website-client.js','model/data-contract-v0.js','local-bridge.js']){
   const to=path.join(destination,file);await fs.mkdir(path.dirname(to),{recursive:true});await fs.cp(path.join(source,file),to,{recursive:true});
  }
  console.log('Built standalone static website in work/website-dist (no server credentials or extension runtime).');
