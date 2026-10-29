@@ -57,3 +57,11 @@ export function buildingAvailability(snapshot,buildingId,now=Date.now()){
  // V0 does not provide full-response coverage; an empty list cannot prove no inventory.
  return {kind:verified.length?'available':'noConfirmed',listings:verified};
 }
+
+// Keep catalog facts and their provenance together. Partial live streams must not
+// remove static buildings or replace their facts with differently dated values.
+export function websiteBuildings(catalog,snapshot){
+ const rows=new Map((catalog?.buildings||[]).map(b=>[b.building_id,b]));
+ for(const building of snapshot?.buildings||[])if(!rows.has(building.building_id))rows.set(building.building_id,building);
+ return [...rows.values()];
+}

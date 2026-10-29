@@ -52,3 +52,30 @@ test('website UI imports only public consumers and presentation modules; all cop
  for(const name of ['app.js','map.js','messages.js']){const content=await fs.readFile(new URL('../outputs/Amsterdam-Housing-Watch/website/'+name,import.meta.url),'utf8');assert.doesNotMatch(content,/from\s+['"][^'"]*(?:providers\/|config\.js|v0-service|v0-projection|history\/reducer|gis\/data)/);assert.doesNotMatch(content,/chrome\.(?:storage|runtime)|connectLocalMonitor/);}
  for(const [key,values] of Object.entries(messages)){assert.equal(values.length,languages.length,key);assert.ok(values.every(v=>typeof v==='string'&&v.length),key);}
 });
+
+test('partial or empty live responses keep static facts and all catalog buildings',async()=>{
+ const {websiteBuildings}=await import('../outputs/Amsterdam-Housing-Watch/model/website-client.js');
+ const changed={...catalog.buildings[0],name:'Different source revision',rent_min:123};
+ const extra={...catalog.buildings[0],building_id:'synthetic-extra'};
+ const before=structuredClone(catalog);
+ const rows=websiteBuildings(catalog,{buildings:[changed,extra]});
+ assert.equal(rows.length,catalog.buildings.length+1);
+ assert.deepEqual(rows.slice(0,catalog.buildings.length),catalog.buildings);
+ assert.deepEqual(rows.find(b=>b.building_id===changed.building_id),catalog.buildings[0]);
+ assert.deepEqual(rows.find(b=>b.building_id==='synthetic-extra'),extra);
+ assert.equal(websiteBuildings(catalog,{buildings:[]}).length,18);
+ assert.deepEqual(catalog,before);
+});
+test('rebuild removes obsolete output and excludes unlisted website files',async()=>{
+ const dist=new URL('../work/website-dist/',import.meta.url);
+ const extra=new URL('../outputs/Amsterdam-Housing-Watch/website/build-test-sentinel.txt',import.meta.url);
+ await fs.mkdir(dist,{recursive:true});
+ await fs.writeFile(new URL('obsolete-test-file.txt',dist),'obsolete');
+ await fs.writeFile(extra,'must not ship',{flag:'wx'});
+ try{
+  const result=spawnSync(process.execPath,['scripts/build-website.mjs'],{cwd:root,encoding:'utf8'});assert.equal(result.status,0,result.stderr);
+  await assert.rejects(fs.access(new URL('obsolete-test-file.txt',dist)),{code:'ENOENT'});
+  await assert.rejects(fs.access(new URL('website/build-test-sentinel.txt',dist)),{code:'ENOENT'});
+  await fs.access(new URL('website/app.js',dist));
+ }finally{await fs.unlink(extra);}
+});

@@ -1,5 +1,6 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+ missingMonitor:['The data source supplied no monitoring status for this building. Availability is unknown.','数据源未提供该楼宇的监测状态，空房情况未知。','De gegevensbron leverde geen monitorstatus voor dit gebouw. Beschikbaarheid is onbekend.'],
  archivedProviders:['Include archived providers','包含已归档的提供方','Gearchiveerde aanbieders tonen'],
  atlas:['Housing atlas','住房地图','Woningatlas'],monitoring:['Monitoring','监测状态','Monitoring'],history:['History','历史记录','Geschiedenis'],language:['Language','语言','Taal'],
  eyebrow:['A clearer way to explore Amsterdam housing','更清晰地了解阿姆斯特丹住房','Ontdek wonen in Amsterdam'],

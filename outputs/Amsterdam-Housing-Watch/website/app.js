@@ -1,4 +1,4 @@
-import {createWebsiteClient,buildingAvailability,freshMonitor} from '../model/website-client.js';
+import {createWebsiteClient,buildingAvailability,freshMonitor,websiteBuildings} from '../model/website-client.js';
 import {t,getLanguage,setLanguage,date,price,money} from './messages.js';
 import {createAtlasMap} from './map.js';
 const client=createWebsiteClient(),main=document.getElementById('main');
@@ -9,7 +9,7 @@ const value=v=>v===null||v===undefined||v===''?t('unknown'):String(v);
 const bool=v=>v===true?t('yes'):v===false?t('no'):t('unknown');
 const link=(url,label,css='source-link')=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return '';return `<a class="${css}" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span></a>`;}catch{return '';}};
 const routeFor=id=>'#/buildings/'+encodeURIComponent(id);
-const buildings=()=>snapshot?.buildings||catalog?.buildings||[];
+const buildings=()=>websiteBuildings(catalog,snapshot);
 const profile=id=>catalog?.profiles[id]||{};
 const providerName=id=>catalog?.providers.find(p=>p.id===id)?.name||id;
 const buildingName=id=>buildings().find(b=>b.building_id===id)?.name||t('unresolved');
@@ -56,9 +56,9 @@ function renderAtlas(){
 }
 function monitorCards(b){
  const rows=snapshot?.monitorStatus.filter(m=>m.building_id===b.building_id)||[];
- if(!rows.length)return `<div class="notice"><strong>${esc(t(snapshot?'noMonitor':'availabilityUnknown'))}</strong><p>${esc(t(snapshot?'staticOnly':'disconnected'))}</p></div>`;
+ if(!rows.length)return `<div class="notice"><strong>${esc(t(snapshot?'noMonitor':'availabilityUnknown'))}</strong><p>${esc(t(snapshot?'missingMonitor':'disconnected'))}</p></div>`;
  const help={VERIFIED:'verifiedHelp',EXPERIMENTAL:'experimentalHelp',ERROR:'errorHelp',OFFLINE:'offlineHelp'};
- return rows.map(m=>`<article class="monitor-card">${badge(m.status)}<p>${esc(t(help[m.status]))}</p>${!freshMonitor(m)&&m.status!=='OFFLINE'?`<p class="warning">${esc(t('stale'))}</p>`:''}<dl>${fact('lastCheck',date(m.last_checked))}${fact('lastSuccess',date(m.last_success))}</dl>${m.reason?`<details><summary>${esc(t('source'))}</summary><p>${esc(m.reason)}</p></details>`:''}${link(m.source_url,t('source'))}</article>`).join('');
+ return rows.map(m=>`<article class="monitor-card">${badge(m.status)}<p>${esc(t(help[m.status]))}</p>${!freshMonitor(m)&&m.status!=='OFFLINE'?`<p class="warning">${esc(t('stale'))}</p>`:''}<dl>${fact('lastCheck',date(m.last_checked))}${fact('lastSuccess',date(m.last_success))}</dl>${m.reason?`<details data-state="monitor-${esc(m.monitor_id)}"><summary>${esc(t('source'))}</summary><p>${esc(m.reason)}</p></details>`:''}${link(m.source_url,t('source'))}</article>`).join('');
 }
 function catalogRoom(room){return `<article class="room-card"><h3>${esc(room.name)}</h3><strong class="room-price">${esc(price(room.rent_min,room.rent_max))}</strong><dl>${fact('area',Number.isFinite(room.size_m2)?`${room.size_m2} m²`:Number.isFinite(room.size_min_m2)&&Number.isFinite(room.size_max_m2)?`${room.size_min_m2}–${room.size_max_m2} m²`:null)}${fact('furnished',bool(room.furnished))}${fact('capacity',room.capacity)}</dl><p class="small">${esc(t('recorded'))}: ${esc(date(room.source_checked_at))}</p>${link(room.source_url,t('source'))}</article>`;}
 function listingRows(b){
@@ -70,7 +70,7 @@ function historyHTML(id,limit=historyLimit){
  if(!snapshot)return `<div class="empty-state">${esc(t('historyUnavailable'))}</div>`;
  const rows=snapshot.history.filter(e=>!id||e.building_id===id).slice().sort((a,b)=>b.observed_at.localeCompare(a.observed_at)||b.sequence-a.sequence);
  if(!rows.length)return `<div class="empty-state">${esc(t('noHistory'))}</div>`;
- return `<p class="small">${esc(t('showing',{shown:Math.min(limit,rows.length),total:rows.length}))}</p><ol class="timeline">${rows.slice(0,limit).map(e=>`<li><div><time datetime="${esc(e.observed_at)}">${esc(date(e.observed_at))}</time><h3>${esc(t(e.type))}</h3>${e.building_id?`<a href="${routeFor(e.building_id)}">${esc(buildingName(e.building_id))}</a>`:`<span>${esc(t('unresolved'))}</span>`}<details><summary>${esc(t('eventDetails'))}</summary><div class="event-values"><div>${esc(t('before'))}<pre>${esc(JSON.stringify(e.before,null,2))}</pre></div><div>${esc(t('after'))}<pre>${esc(JSON.stringify(e.after,null,2))}</pre></div></div></details>${link(e.source_url,t('source'))}</div></li>`).join('')}</ol>${limit<rows.length?`<button type="button" id="load-more">${esc(t('more'))}</button>`:''}`;
+ return `<p class="small">${esc(t('showing',{shown:Math.min(limit,rows.length),total:rows.length}))}</p><ol class="timeline">${rows.slice(0,limit).map(e=>`<li><div><time datetime="${esc(e.observed_at)}">${esc(date(e.observed_at))}</time><h3>${esc(t(e.type))}</h3>${e.building_id?`<a href="${routeFor(e.building_id)}">${esc(buildingName(e.building_id))}</a>`:`<span>${esc(t('unresolved'))}</span>`}<details data-state="event-${esc(e.event_id)}"><summary>${esc(t('eventDetails'))}</summary><div class="event-values"><div>${esc(t('before'))}<pre>${esc(JSON.stringify(e.before,null,2))}</pre></div><div>${esc(t('after'))}<pre>${esc(JSON.stringify(e.after,null,2))}</pre></div></div></details>${link(e.source_url,t('source'))}</div></li>`).join('')}</ol>${limit<rows.length?`<button type="button" id="load-more">${esc(t('more'))}</button>`:''}`;
 }
 function wireHistory(id){const more=document.getElementById('load-more');if(more)more.onclick=()=>{historyLimit+=30;document.getElementById('history-results').innerHTML=historyHTML(id);wireHistory(id);};}
 function renderBuilding(id){
@@ -99,16 +99,31 @@ function render(){
  const {page,id}=route();if(page==='buildings')renderBuilding(id);else if(page==='monitoring')renderMonitoring();else if(page==='history')renderHistory();else renderAtlas();
 }
 async function loadCatalog(){if(catalogBusy)return;catalogBusy=true;catalogFailed=false;render();try{catalog=await client.readCatalog();}catch{catalogFailed=true;}finally{catalogBusy=false;}render();}
+// Background reads must not reset a user's map, expanded events or text cursor.
+function renderPreservingView(){
+ const active=document.activeElement,focusId=active?.id;
+ const selection=active?.tagName==='INPUT'&&active.type==='search'?[active.selectionStart,active.selectionEnd]:null;
+ const scroll={left:window.scrollX,top:window.scrollY};
+ const expanded=new Set([...document.querySelectorAll('details[data-state][open]')].map(n=>n.dataset.state));
+ let camera;try{camera=map?.getView();}catch{} // A map with no coordinates has no view yet.
+ render();map?.restoreView(camera);
+ for(const node of document.querySelectorAll('details[data-state]'))node.open=expanded.has(node.dataset.state);
+ const replacement=focusId?document.getElementById(focusId):null;
+ replacement?.focus({preventScroll:true});
+ if(selection&&replacement?.setSelectionRange)replacement.setSelectionRange(...selection);
+ window.scrollTo({...scroll,behavior:'instant'});
+}
 function scheduleExpiry(){
  clearTimeout(freshnessTimer);if(!snapshot)return;
  const now=Date.now(),deadlines=snapshot.monitorStatus.flatMap(m=>['last_checked','last_success','evaluated_at'].map(k=>Date.parse(m[k])+m.freshness_threshold_ms+1)).filter(time=>Number.isFinite(time)&&time>now);
- if(deadlines.length)freshnessTimer=setTimeout(()=>{render();scheduleExpiry();},Math.min(2147483647,Math.min(...deadlines)-now));
+ if(deadlines.length)freshnessTimer=setTimeout(()=>{renderPreservingView();scheduleExpiry();},Math.min(2147483647,Math.min(...deadlines)-now));
 }
 async function refreshLive(){
  if(loading)return;loading=true;connection='checking';navigation();
  try{snapshot=await client.readLive();connection='connected';}catch{snapshot=null;connection='disconnected';}
- finally{loading=false;scheduleExpiry();const focused=document.activeElement?.id;render();if(focused)document.getElementById(focused)?.focus({preventScroll:true});}
+ finally{loading=false;scheduleExpiry();renderPreservingView();}
 }
+document.querySelector('.skip-link').onclick=e=>{e.preventDefault();main.focus({preventScroll:true});main.scrollIntoView();};
 window.addEventListener('hashchange',()=>{historyLimit=30;render();main.focus({preventScroll:true});window.scrollTo(0,0);});
 window.addEventListener('resize',()=>map?.resize());
 document.getElementById('language').onchange=e=>{setLanguage(e.target.value);render();};
