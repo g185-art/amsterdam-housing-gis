@@ -22,4 +22,4 @@ export function createAPI(pool){return http.createServer(async(req,res)=>{
  reply(404,{error:'Not found'});
  }catch{reply(503,{error:'Data temporarily unavailable'});}
  });}
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const config=configuration(),pool=poolFor(config.databaseUrl);await migrate(pool);const server=createAPI(pool);server.listen(config.port,'0.0.0.0',()=>console.log(JSON.stringify({event:'api_started',port:config.port})));for(const name of ['SIGTERM','SIGINT'])process.once(name,()=>server.close(()=>pool.end()));}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const config=configuration(),pool=poolFor(config.databaseUrl);await migrate(pool);const server=createAPI(pool);server.listen(config.port,process.env.HOST || '0.0.0.0',()=>console.log(JSON.stringify({event:'api_started',port:config.port})));for(const name of ['SIGTERM','SIGINT'])process.once(name,()=>server.close(()=>pool.end()));}

@@ -22,11 +22,13 @@ try{await pg.initialise();await pg.start();await pg.createDatabase('housingtest'
  assert.equal((await fetch(api+'/api/buildings')).status,200);assert.equal((await fetch(api+'/api/buildings/domain-diemen')).status,200);assert.equal((await fetch(api+'/api/health')).status,200);report.checks.push('PostgreSQL_API_routes');
  // Start the real worker twice against the disposable DB with collection disabled.
  for(let round=0;round<2;round++){
-  child=spawn(process.execPath,['cloud/worker.js'],{env:{...process.env,DATABASE_URL:url,MONITOR_TARGETS:''},stdio:['ignore','pipe','pipe']});
+  const env={...process.env,DATABASE_URL:url,MONITOR_TARGETS:''};
+  if(round===1)delete env.MONITOR_TARGETS;
+  child=spawn(process.execPath,['cloud/worker.js'],{env,stdio:['ignore','pipe','pipe']});
   let output='';
   child.stdout.on('data',data=>{output+=data;});
   for(let attempt=0;attempt<100&&!output.includes('worker_started')&&child.exitCode===null;attempt++)await sleep(50);
-  assert.ok(output.includes('worker_started'),'Disabled worker did not start');
+  assert.match(output,/"enabled":\[\]/,'Worker must start with collection disabled');
   const exited=new Promise(resolve=>child.once('exit',(code,signal)=>resolve({code,signal})));
   child.kill('SIGTERM');
   const result=await Promise.race([exited,sleep(5000,null,{ref:false})]);

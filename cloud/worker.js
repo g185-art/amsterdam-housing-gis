@@ -1,7 +1,7 @@
 import {setTimeout as sleep} from 'node:timers/promises';
 import {configuration} from './config.js';import {poolFor,migrate,seed} from './database.js';
 import {transport} from './transport.js';import {runTarget} from './store.js';
-const config=configuration(),pool=poolFor(config.databaseUrl),collector=transport(),stop=new AbortController();
+const config=configuration({...process.env,MONITOR_TARGETS:process.env.MONITOR_TARGETS ?? ''}),pool=poolFor(config.databaseUrl),collector=transport(),stop=new AbortController();
 for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>stop.abort());
 try{await migrate(pool);await seed(pool,config.targets);
  console.log(JSON.stringify({event:'worker_started',enabled:config.targets.filter(t=>t.enabled).map(t=>t.id)}));

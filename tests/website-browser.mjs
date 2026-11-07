@@ -22,6 +22,8 @@ try{
  assert.equal(await page.locator('.building-card').count(),17);
  for(const href of ['./','dashboard.html','gis.html','#/history','validation.html','dashboard.html#alerts'])assert.equal(await page.locator('#product-navigation a[href="'+href+'"]').count(),1);
  await page.locator('#navigation a[href="#/map"]').click();
+ await page.waitForSelector(".atlas-map-route[data-view=map]");
+
  await page.waitForSelector('#atlas-map');
  assert.equal(await page.locator('#building-list').isVisible(),false);
  await page.locator('#navigation a[href="#/alerts"]').click();
@@ -126,7 +128,7 @@ try{
  assert.equal((await deployed.request.get(deployment+'manifest.json')).status(),404);
  assert.equal((await deployed.request.get(deployment+'providers/registry.js')).status(),404);
  await deployed.locator('#navigation a[href="#/alerts"]').click();
- await deployed.waitForSelector('main h1');
+ await deployed.waitForSelector('main h1:text-is("Alerts")');
  assert.equal(await deployed.locator('main h1').innerText(),'Alerts');
  assert.equal(await deployed.locator('main a[href="dashboard.html#alerts"]').count(),0);
  assert.equal((await deployed.request.get(deployment+'dashboard.html')).status(),404);
