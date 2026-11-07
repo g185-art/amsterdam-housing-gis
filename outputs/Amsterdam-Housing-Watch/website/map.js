@@ -19,6 +19,6 @@ export function createAtlasMap(element,onSelect){
     marker.on('click',()=>onSelect(b.building_id));
    }
    if(points.length)map.fitBounds(points,{animate:false,padding:[35,35],maxZoom:points.length===1?15:12});
-  },resize(){map.invalidateSize();},destroy(){map.stop();map.remove();}
+  },getView(){return {center:map.getCenter(),zoom:map.getZoom()};},restoreView(view){if(view)map.setView(view.center,view.zoom,{animate:false});},resize(){map.invalidateSize();},destroy(){map.stop();map.remove();}
  };
 }

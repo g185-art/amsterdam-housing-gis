@@ -1,5 +1,8 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+availabilityNav:['Availability','空房状态','Beschikbaarheid'],
+alertsHelp:['Email subscriptions are managed in the local Alerts console. Public subscriptions are not available yet.','邮件订阅由本地提醒控制台管理。公开订阅暂未开放。','E-mailabonnementen worden beheerd in de lokale meldingenconsole. Openbare abonnementen zijn nog niet beschikbaar.'],
+
 navHousing:["Housing Website", "住房网站", "Woningwebsite"],
 navMonitor:["Monitor Console", "监测控制台", "Monitorconsole"],
 navGis:["GIS", "GIS 地图", "GIS"],
@@ -7,8 +10,9 @@ navHistory:["History", "历史记录", "Geschiedenis"],
 navValidation:["Validation", "数据验证", "Validatie"],
 navAlerts:["Alerts", "提醒订阅", "Meldingen"],
 
+ missingMonitor:['The data source supplied no monitoring status for this building. Availability is unknown.','数据源未提供该楼宇的监测状态，空房情况未知。','De gegevensbron leverde geen monitorstatus voor dit gebouw. Beschikbaarheid is onbekend.'],
  archivedProviders:['Include archived providers','包含已归档的提供方','Gearchiveerde aanbieders tonen'],
- atlas:['Housing atlas','住房地图','Woningatlas'],monitoring:['Live Status','实时状态摘要','Live status'],history:['History','历史记录','Geschiedenis'],language:['Language','语言','Taal'],
+ atlas:['Explore Housing','住房地图','Woningatlas'],monitoring:['Live Status','实时状态摘要','Live status'],history:['History','历史记录','Geschiedenis'],language:['Language','语言','Taal'],
  eyebrow:['A clearer way to explore Amsterdam housing','更清晰地了解阿姆斯特丹住房','Ontdek wonen in Amsterdam'],
  title:['Find a place. Understand your options.','寻找住所，了解你的选择。','Vind een plek. Ken je mogelijkheden.'],
  intro:['Explore buildings, compare documented room types and check application criteria. Live availability is shown only when supported by verified observations.','浏览楼宇、比较已记录的房型并了解申请条件。实时空房仅在有可信监测记录时显示。','Bekijk gebouwen, gedocumenteerde kamertypes en toelatingseisen. Actuele beschikbaarheid tonen we alleen bij geverifieerde waarnemingen.'],

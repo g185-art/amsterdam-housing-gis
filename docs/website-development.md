@@ -142,3 +142,40 @@ machine, successful external basemap fetching in the restricted cloud environmen
 production V0 hosting, notification delivery and public deployment are not proven
 by these tests. In the development cloud, PDOK access returned a proxy 403;
 the failure presentation and marker/list behavior were verified.
+
+## Follow-up usability fixes (2026-10-29)
+
+Windows users can double-click the root `Start-Website.cmd`. It changes to its own
+folder (including a different drive or a path containing spaces), checks Node 22+,
+and runs the server with `--open`. The server attempts browser launch only after
+it is listening. Error messages stay visible; closing the terminal stops serving.
+The Windows shell/browser launch cannot be executed in our Linux test environment;
+confirm that step on a Windows machine. The ordinary `npm run dev` path remains.
+
+The directory now retains static catalog Building facts and their matching profile
+provenance when live data is empty or covers only some buildings. New live-only
+buildings may be added by their canonical IDs. Monitoring, listings and history
+remain sourced exclusively from live V0; no static values become live availability.
+A missing monitor row is explicitly unknown, not proof that monitoring is unsupported.
+
+Background rendering preserves map camera, search focus/selection, expanded history
+and scroll position. Expired data still loses its availability claim. Browser tests
+exercise these behaviors using an injected V0 endpoint and an empty live catalog.
+
+`work/website-dist` is disposable generated output: builds clear it before copying
+an explicit website file list. Do not store manual edits there. Deploy configuration
+belongs in source `website/config.json`, not in the output folder. Tests verify old
+output files and unlisted source files do not appear in a rebuilt artifact.
+
+## V1 unified navigation
+
+Explore Housing, Map, Availability, History and Alerts use the same website.
+History reads the V0 snapshot and distinguishes disconnected data from an
+empty history. The legacy extension history page remains available directly.
+Local dashboards link to the website History view. Alerts links to the local
+subscription console only in local development. Public builds explain that
+subscriptions are unavailable and exclude the Monitor Console and Validation.
+
+Keep internal tooling on a trusted local or authenticated deployment.
+Hiding links does not enforce access control. The static build uses the
+explicit file allowlist and has extension fallback disabled.

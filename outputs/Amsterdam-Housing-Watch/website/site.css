@@ -3,3 +3,6 @@
 .archive-filter{display:flex;align-items:center;gap:9px;margin-top:16px;color:var(--muted);font-size:.8rem;font-weight:400}.archive-filter input{width:17px;height:17px;min-height:0;accent-color:var(--green)}
 
 #product-navigation{padding:10px clamp(16px,4vw,64px);border-bottom:1px solid var(--line);background:var(--white)}
+
+.atlas-map-route[data-view="map"] { grid-template-columns: 1fr; }
+.atlas-map-route[data-view="map"] .building-list { display: none; }

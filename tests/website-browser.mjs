@@ -20,7 +20,20 @@ try{
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.stack||e.message));
  await page.goto(address+'/');await page.waitForSelector('.building-card');
  assert.equal(await page.locator('.building-card').count(),17);
- for(const href of ['./','dashboard.html','gis.html','history.html','validation.html','dashboard.html#alerts'])assert.equal(await page.locator('#product-navigation a[href="'+href+'"]').count(),1);
+ for(const href of ['./','dashboard.html','gis.html','#/history','validation.html','dashboard.html#alerts'])assert.equal(await page.locator('#product-navigation a[href="'+href+'"]').count(),1);
+ await page.locator('#navigation a[href="#/map"]').click();
+ await page.waitForSelector('#atlas-map');
+ assert.equal(await page.locator('#building-list').isVisible(),false);
+ await page.locator('#navigation a[href="#/alerts"]').click();
+ await page.waitForSelector('main a[href="dashboard.html#alerts"]');
+ for(const id of ['domain-south-east','domain-diemen','se-minervahaven','xior-karspeldreef','xior-naritaweg']){
+  await page.goto(address+'/#/buildings/'+id);
+  await page.waitForSelector('main .detail-nav');
+  assert.equal(await page.locator('main #history').count(),1);
+ }
+ await page.locator('#navigation a[href="#/"]').click();
+ await page.waitForSelector('.building-card');
+ report.push('Unified Map and Alerts navigation and all five building details');
  await page.locator('#include-archived').check();assert.equal(await page.locator('.building-card').count(),18);
  await page.waitForSelector('#connection.disconnected');
  assert.match(await page.locator('#connection').innerText(),/Live monitoring unavailable/);
@@ -32,6 +45,7 @@ try{
  await page.locator('#provider').selectOption('');
  const marker=page.locator('.leaflet-marker-icon[title="OurDomain Amsterdam Diemen"]');await marker.click();
  await page.waitForSelector('.room-card');assert.match(page.url(),/#\/buildings\/domain-diemen/);
+ await page.locator('.skip-link').evaluate(n=>n.click());assert.match(page.url(),/#\/buildings\/domain-diemen/);
  assert.equal(await page.locator('.room-card').count(),6);assert.equal(await page.locator('.detail-section').count(),6);
  assert.match(await page.locator('#history').innerText(),/History is unavailable/);
  const application=page.locator('.official-actions a').first();assert.match(await application.getAttribute('href'),/^https:/);
@@ -62,6 +76,26 @@ try{
  assert.match(await page.locator('.monitor-building').filter({hasText:'South East'}).innerText(),/1 confirmed available/);
  await page.goto(address+'/#/history');await page.waitForSelector('.timeline li');assert.equal(await page.locator('.timeline li').count(),30);await page.locator('#load-more').click();assert.equal(await page.locator('.timeline li').count(),60);await page.locator('#load-more').click();assert.equal(await page.locator('.timeline li').count(),65);assert.equal(await page.locator('#load-more').count(),0);
  const building=response.history[0].building_id;await page.locator('#history-building').selectOption(building);assert.equal(await page.locator('.timeline li').count(),30);
+ // A background read preserves expanded history and does not move the reader.
+ await page.locator('.timeline details').first().evaluate(n=>{n.open=true;n.scrollIntoView();});
+ const scroll=await page.evaluate(()=>window.scrollY);
+ await page.evaluate(()=>document.getElementById('retry').click());await page.waitForSelector('#connection.connected');
+ assert.equal(await page.locator('.timeline details').first().getAttribute('open'),'');
+ assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-scroll)<2);
+ // Partial live catalogs cannot erase the directory or its provenance.
+ response={contractVersion:'0',buildings:[],monitorStatus:[],roomTypes:[],listings:[],history:[]};
+ await page.goto(address+'/#/');await page.locator('#search').fill('Diemen');
+ await page.locator('#search').evaluate(n=>{n.focus();n.setSelectionRange(2,4);});
+ await page.evaluate(()=>document.getElementById('retry').click());await page.waitForSelector('#connection.connected');
+ assert.equal(await page.locator('.building-card').count(),1);
+ assert.deepEqual(await page.locator('#search').evaluate(n=>[n.value,n.selectionStart,n.selectionEnd,document.activeElement===n]),['Diemen',2,4,true]);
+ await page.locator('#search').fill('');
+ await page.locator('.leaflet-control-zoom-in').click();
+ const scale=await page.locator('.leaflet-control-scale-line').innerText();
+ await page.evaluate(()=>document.getElementById('retry').click());await page.waitForSelector('#connection.connected');
+ assert.equal(await page.locator('.building-card').count(),17);
+ assert.equal(await page.locator('.leaflet-control-scale-line').innerText(),scale);
+ report.push('Partial live catalog preserves static buildings; refresh preserves expanded history, scroll, search selection and map zoom');
  // A syntactically valid V0 snapshot may already be expired at the browser clock.
  response=websiteFixture(Date.now()-600000);await page.locator('#retry').click();await page.waitForSelector('#connection.connected');
  await page.goto(address+'/#/monitoring');await page.waitForSelector('.monitor-building');
@@ -91,6 +125,11 @@ try{
  await deployed.reload();await deployed.waitForSelector('#connection.disconnected');assert.equal(await deployed.locator('.room-card').count(),6);
  assert.equal((await deployed.request.get(deployment+'manifest.json')).status(),404);
  assert.equal((await deployed.request.get(deployment+'providers/registry.js')).status(),404);
+ await deployed.locator('#navigation a[href="#/alerts"]').click();
+ await deployed.waitForSelector('main h1');
+ assert.equal(await deployed.locator('main h1').innerText(),'Alerts');
+ assert.equal(await deployed.locator('main a[href="dashboard.html#alerts"]').count(),0);
+ assert.equal((await deployed.request.get(deployment+'dashboard.html')).status(),404);
  report.push('Built static artifact works under /housing/ with direct detail refresh and without extension/provider files');
  assert.deepEqual(errors,[],'No browser runtime exceptions');
  await fs.writeFile(root+'work/website-verification/results.json',JSON.stringify({passed:report,errors},null,2)+'\n');console.log(JSON.stringify({passed:report,errors},null,2));
