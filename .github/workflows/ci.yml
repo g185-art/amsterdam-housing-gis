@@ -2,7 +2,7 @@ name: V0 regression
 on:
   pull_request:
   push:
-    branches: [main, integration/v0-core-validation-website, feature/wg-public-beta-foundation]
+    branches: [main, integration/v0-core-validation-website, feature/wg-public-beta-foundation, 'feature/v1-*']
 permissions:
   contents: read
 jobs:

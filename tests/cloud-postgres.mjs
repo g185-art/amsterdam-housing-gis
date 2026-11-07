@@ -20,6 +20,21 @@ try{await pg.initialise();await pg.start();await pg.createDatabase('housingtest'
  const types=(await pool.query('SELECT type FROM availability_events')).rows.map(r=>r.type);assert.ok(types.includes('PRICE_CHANGED'));assert.ok(types.includes('AVAILABILITY_DATE_CHANGED'));
  result={plans:[{sourceId:'1106316',name:'Synthetic type',status:'unavailable',rent:''}],complete_unit_types:['1106316']};await runTarget(pool,target,collector,{force:true});assert.ok((await pool.query("SELECT 1 FROM availability_events WHERE type='BECAME_UNAVAILABLE'")).rowCount);report.checks.push('price_date_and_removal_events');
  assert.equal((await fetch(api+'/api/buildings')).status,200);assert.equal((await fetch(api+'/api/buildings/domain-diemen')).status,200);assert.equal((await fetch(api+'/api/health')).status,200);report.checks.push('PostgreSQL_API_routes');
+ // Start the real worker twice against the disposable DB with collection disabled.
+ for(let round=0;round<2;round++){
+  child=spawn(process.execPath,['cloud/worker.js'],{env:{...process.env,DATABASE_URL:url,MONITOR_TARGETS:''},stdio:['ignore','pipe','pipe']});
+  let output='';
+  child.stdout.on('data',data=>{output+=data;});
+  for(let attempt=0;attempt<100&&!output.includes('worker_started')&&child.exitCode===null;attempt++)await sleep(50);
+  assert.ok(output.includes('worker_started'),'Disabled worker did not start');
+  const exited=new Promise(resolve=>child.once('exit',(code,signal)=>resolve({code,signal})));
+  child.kill('SIGTERM');
+  const result=await Promise.race([exited,sleep(5000,null,{ref:false})]);
+  assert.deepEqual(result,{code:0,signal:null},'Worker did not shut down gracefully');
+  child=null;
+ }
+ assert.ok(await count('availability_events')>0);
+ report.checks.push('disabled_worker_start_restart_and_graceful_shutdown');
  if(process.env.CLOUD_LIVE_SMOKE==='1'){
  await pg.createDatabase('housinglive');const liveAddress=new URL(url);liveAddress.pathname='/housinglive';const liveURL=liveAddress.href,livePool=poolFor(liveURL);
  try{for(let round=0;round<2;round++){
