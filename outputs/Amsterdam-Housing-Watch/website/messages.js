@@ -1,5 +1,12 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+mainNavigation:['Main navigation','主导航','Hoofdnavigatie'],
+productNavigation:['Housing Intelligence sections','住房平台栏目','Onderdelen van Housing Intelligence'],
+assistantPaused:['progress kept','进度已保留','voortgang bewaard'],
+assistantDraftNote:['You can switch pages and return to this draft. Save before closing or reloading. Unchecking a building hides its checklist and keeps its progress.','可切换页面并返回草稿。关闭或刷新前请保存。取消勾选楼宇只隐藏清单，进度仍保留。','Je kunt van pagina wisselen en terugkeren naar dit concept. Sla op vóór sluiten of herladen. Als je een gebouw uitvinkt, wordt de lijst verborgen en blijft de voortgang bewaard.'],
+assistantResetQuestion:['Clear all local preferences and progress, including hidden buildings?','清除全部本机偏好与进度（含隐藏楼宇）？','Alle lokale voorkeuren en voortgang wissen, ook voor verborgen gebouwen?'],
+assistantResetConfirm:['Yes, clear all local data','确认清除全部本机数据','Ja, wis alle lokale gegevens'],
+assistantResetCancel:['Cancel','取消','Annuleren'],
 assistantTitle:["Application Assistant", "申请助手", "Aanvraagassistent"],
 assistantLocal:["Save preferences and progress on this browser only. They are not shared or synced. Complete applications yourself on the official provider website.", "偏好和进度仅保存在当前浏览器，不会共享或同步。请在运营方官网自行完成申请。", "Bewaar voorkeuren en voortgang alleen in deze browser. Ze worden niet gedeeld of gesynchroniseerd. Rond aanvragen zelf af op de officiële website."],
 assistantTargets:["Target buildings", "目标楼宇", "Gewenste gebouwen"],

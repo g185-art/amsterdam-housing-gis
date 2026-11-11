@@ -64,7 +64,8 @@ test('public build removes stale files and disables extension fallback even on l
  await assert.rejects(fs.stat(new URL('.env',destination)));
  const config=JSON.parse(await fs.readFile(new URL('website/config.json',destination),'utf8'));
  assert.equal(config.allowLocalExtension,false);assert.equal(config.v0Endpoint,'https://housing.example/api/v0');
- const files=await fs.readdir(destination);assert.deepEqual(files.sort(),['index.html','local-bridge.js','model','navigation.css','vendor','website']);
+ await assert.rejects(fs.stat(new URL('model/v0-client.js',destination)));
+ const files=await fs.readdir(destination);assert.deepEqual(files.sort(),['index.html','model','navigation.css','vendor','website']);
  let probes=0;const client=createWebsiteClient({location:{origin:'http://127.0.0.1:8765',pathname:'/'},fetcher:async()=>new Response(JSON.stringify({...config,v0Endpoint:null})),readLive:async()=>probes++});
  await assert.rejects(client.readLive(),/no public V0 endpoint/);assert.equal(probes,0);
  const reset=spawnSync(process.execPath,['scripts/build-website.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,WEBSITE_V0_ENDPOINT:''}});assert.equal(reset.status,0,reset.stderr);

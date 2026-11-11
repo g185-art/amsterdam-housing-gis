@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {defaults,emptyTarget,budget,moveInDate,loadPreferences,savePreferences,resetPreferences,roomOptions,storageKey,targetIds} from '../outputs/Amsterdam-Housing-Watch/website/assistant-state.js';
+import {defaults,emptyTarget,budget,moveInDate,loadPreferences,savePreferences,resetPreferences,roomOptions,storageKey,targetIds,selectedTarget,setTargetSelected} from '../outputs/Amsterdam-Housing-Watch/website/assistant-state.js';
 
 const catalog=JSON.parse(await fs.readFile(new URL('../outputs/Amsterdam-Housing-Watch/website/catalog.json',import.meta.url)));
 function memory(value=null){
@@ -47,6 +47,8 @@ test('invalid amounts and dates are rejected and do not overwrite prior preferen
  for(const d of ['2027-02-29','2028-02-30','0000-01-01','July 1','2028-04-01T00:00:00Z'])assert.equal(moveInDate(d),undefined);
  assert.equal(moveInDate(''),null);
  assert.equal(budget(10001,'maxFeeEur'),undefined);
+ assert.equal(budget('1200,50','maxRentEur'),1200.5);
+ assert.equal(budget('1,200','maxRentEur'),undefined);
  assert.equal(raw(),previous);
 });
 
@@ -65,4 +67,18 @@ test('corrupt storage recovers, a future version is preserved, and unavailable s
  const recovered=loadPreferences(memory(JSON.stringify(old)).storage,catalog);
  assert.equal(recovered.value.targets['domain-diemen'].roomTypeId,null);
  assert.equal(recovered.status,'recovered');
+});
+
+test('deselecting, saving and reselecting retains checklist, room and progress',()=>{
+ const {storage}=memory(),state=defaults(),id='domain-diemen';
+ setTargetSelected(state,id,true);
+ Object.assign(state.targets[id],{completed:['documents'],roomTypeId:roomOptions(catalog,id)[0].id,progress:'PREPARING'});
+ const progress={...state.targets[id]};
+ setTargetSelected(state,id,false);
+ assert.equal(selectedTarget(state,id),false);
+ assert.equal(savePreferences(storage,state,catalog),'saved');
+ const restored=loadPreferences(storage,catalog).value;
+ assert.equal(selectedTarget(restored,id),false);
+ setTargetSelected(restored,id,true);
+ assert.deepEqual(restored.targets[id],progress);
 });

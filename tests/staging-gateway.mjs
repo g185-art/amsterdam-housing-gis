@@ -20,14 +20,17 @@ let gateway;
 try {
   gateway = await createGateway('work/website-dist', await listen(api));
   const origin = await listen(gateway);
-  for (const url of ['/', '/website/catalog.json', '/website/config.json']) {
+  for (const url of ['/', '/website/catalog.json', '/website/config.json', '/website/application-info.js', '/website/assistant-state.js', '/website/assistant-view.js']) {
     assert.equal((await fetch(origin + url)).status, 200);
   }
+  const headers=(await fetch(origin+'/')).headers;
+  assert.match(headers.get('content-security-policy'),/connect-src 'self'.*frame-ancestors 'none'/);
+  assert.equal(headers.get('referrer-policy'),'no-referrer');
   const config = await (await fetch(origin + '/website/config.json')).json();
   assert.deepEqual(config, {v0Endpoint:'/api/v0',allowLocalExtension:false});
   for (const url of ['/api/health', '/api/monitor/status', '/api/v0?extra=1',
     '/dashboard.html', '/subscriptions', '/manifest.json', '/.env',
-    '/providers/registry.js', '/%2e%2e%2fpackage.json']) {
+    '/providers/registry.js', '/local-bridge.js', '/model/v0-client.js', '/%2e%2e%2fpackage.json']) {
     assert.equal((await fetch(origin + url)).status, 404, url);
   }
   for (const method of ['HEAD', 'POST']) {

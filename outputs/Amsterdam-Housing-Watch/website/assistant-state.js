@@ -9,13 +9,19 @@ export const checklist=Object.freeze({
 });
 export const limits=Object.freeze({maxRentEur:[1,20000],maxFeeEur:[0,10000]});
 export const emptyTarget=()=>({roomTypeId:null,completed:[],progress:'SAVED'});
+export const selectedTarget=(state,id)=>Object.hasOwn(state.targets,id)&&state.targets[id].paused!==true;
+export function setTargetSelected(state,id,selected){
+ if(!targetIds.includes(id))return;
+ if(selected){state.targets[id]??=emptyTarget();delete state.targets[id].paused;}
+ else if(Object.hasOwn(state.targets,id))state.targets[id].paused=true;
+}
 export const defaults=()=>({version:1,mode:'ASSISTED',maxRentEur:null,maxFeeEur:null,moveIn:null,targets:{}});
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 
 export function budget(value,key){
  if(value===null||value==='')return null;
- if(!limits[key]||!['number','string'].includes(typeof value)||!/^\d+(?:\.\d{1,2})?$/.test(String(value)))return undefined;
- const n=Number(value),[min,max]=limits[key];
+ if(!limits[key]||!['number','string'].includes(typeof value)||!/^\d+(?:[.,]\d{1,2})?$/.test(String(value)))return undefined;
+ const n=Number(String(value).replace(',','.')),[min,max]=limits[key];
  return n>=min&&n<=max?n:undefined;
 }
 export function moveInDate(value){
@@ -54,6 +60,8 @@ export function validatePreferences(raw,catalog){
  else for(const [id,entry] of Object.entries(raw.targets)){
   if(!targetIds.includes(id)||!object(entry)){errors.push('targets');continue;}
   const target=emptyTarget();
+  if(entry.paused===true)target.paused=true;
+  else if(entry.paused!==undefined&&entry.paused!==false)errors.push('targets');
   if(progressStates.includes(entry.progress))target.progress=entry.progress;else errors.push('progress');
   if(Array.isArray(entry.completed)){
    target.completed=Object.keys(checklist).filter(k=>entry.completed.includes(k));

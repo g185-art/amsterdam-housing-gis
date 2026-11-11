@@ -20,7 +20,9 @@ function route(){const parts=location.hash.slice(1).split('/').filter(Boolean);l
 function badge(status){return `<span class="badge ${esc(status?.toLowerCase()||'neutral')}">${esc(t(status||'noMonitor'))}</span>`;}
 function availability(b){const a=buildingAvailability(snapshot,b.building_id);return a.kind==='available'?t('available',{count:a.listings.length}):a.kind==='noConfirmed'?t('noConfirmed'):t('availabilityUnknown');}
 function navigation(){
- document.documentElement.lang=getLanguage();document.querySelector('.skip-link').textContent=t('skip');
+ document.documentElement.lang=getLanguage();
+ document.getElementById('navigation').setAttribute('aria-label',t('mainNavigation'));
+ document.getElementById('product-navigation').setAttribute('aria-label',t('productNavigation'));document.querySelector('.skip-link').textContent=t('skip');
  document.getElementById('language').value=getLanguage();document.getElementById('language-label').textContent=t('language');
  const page=route().page;
  document.getElementById('navigation').innerHTML=[['atlas','#/'],['map','#/map'],['availabilityNav','#/monitoring'],['history','#/history'],['navAlerts','#/alerts'],['assistantTitle','#/application']].map(([key,url])=>`<a href="${url}" ${page===key||page==='monitoring'&&key==='availabilityNav'||page==='alerts'&&key==='navAlerts'||page==='application'&&key==='assistantTitle'||page==='buildings'&&key==='atlas'?'aria-current="page"':''}>${esc(t(key))}</a>`).join('');

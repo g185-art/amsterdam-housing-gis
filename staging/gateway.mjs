@@ -20,6 +20,10 @@ export async function createGateway(directory, apiOrigin) {
 
   return http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    // Leaflet uses inline positioning styles and PDOK tiles. No inline scripts
+    // or cross-origin API requests are needed in the Railway build.
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://service.pdok.nl; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
     const reply = (status, body = '') => {
       res.writeHead(status, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'});
       res.end(body);
