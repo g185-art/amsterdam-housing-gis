@@ -32,7 +32,25 @@ try{
   await page.goto(address+'/#/buildings/'+id);
   await page.waitForSelector('main .detail-nav');
   assert.equal(await page.locator('main #history').count(),1);
+  assert.equal(await page.locator('#apply [data-application-field]').count(),10);
+  const booking=page.locator('#apply [data-application-field="application"] a').first();
+  assert.match(await booking.getAttribute('href'),/^https:\/\//);
+  assert.equal(await booking.getAttribute('rel'),'noopener noreferrer');
+  assert.ok(await page.locator('#apply [data-evidence-status="verified"] a').count());
+  if(id!=='se-minervahaven'){
+   const charges=page.locator('#apply [data-application-field="charges"]');
+   assert.equal(await charges.getAttribute('data-evidence-status'),'unknown');
+   assert.match(await charges.innerText(),/Unknown \/ not verified/);
+  }
+
  }
+ await page.setViewportSize({width:390,height:844});
+ for(const [lang,expected] of [['zh-CN','需准备的文件'],['nl','Voor te bereiden documenten'],['en','Documents to prepare']]){
+  await page.locator('#language').selectOption(lang);
+  assert.equal(await page.locator('#apply [data-application-field="documents"] dt').innerText(),expected);
+ }
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.setViewportSize({width:1440,height:1000});
  await page.locator('#navigation a[href="#/"]').click();
  await page.waitForSelector('.building-card');
  report.push('Unified Map and Alerts navigation and all five building details');

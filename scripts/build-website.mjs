@@ -28,7 +28,7 @@ if(process.argv.includes('--check')){
  if(stat?.isSymbolicLink())throw Error('Refusing to build into a symlink');
  await fs.rm(destination,{recursive:true,force:true});
  await fs.mkdir(destination,{recursive:true});
- for(const file of ['index.html','navigation.css',...['app.js','catalog.json','config.json','map.js','messages.js','site.css'].map(f=>'website/'+f),'vendor/leaflet','model/v0-client.js','model/website-client.js','model/data-contract-v0.js','local-bridge.js']){
+ for(const file of ['index.html','navigation.css',...['app.js','application-info.js','catalog.json','config.json','map.js','messages.js','site.css'].map(f=>'website/'+f),'vendor/leaflet','model/v0-client.js','model/website-client.js','model/data-contract-v0.js','local-bridge.js']){
   const to=path.join(destination,file);await fs.mkdir(path.dirname(to),{recursive:true});await fs.cp(path.join(source,file),to,{recursive:true});
  }
  const endpoint=process.env.WEBSITE_V0_ENDPOINT||null;

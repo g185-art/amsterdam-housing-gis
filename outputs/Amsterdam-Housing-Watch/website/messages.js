@@ -1,6 +1,23 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
 availabilityNav:['Availability','空房状态','Beschikbaarheid'],
+applicationGuidanceNote:['Official guidance can change. Verify the exact offer before paying or applying; submit documents only on the provider’s website.','官网规则可能变更。付款或申请前请核对具体房源；文件只在运营方官网提交。','Officiële informatie kan wijzigen. Controleer het specifieke aanbod vóór betaling of aanvraag; dien documenten alleen bij de aanbieder in.'],
+applicationField_website:['Official housing website','住房官网','Officiële woningwebsite'],
+applicationField_application:['Official booking or application entry','官方预订或申请入口','Officiële boekings- of aanvraagpagina'],
+applicationField_process:['Application steps','申请步骤','Aanvraagstappen'],
+applicationField_fee:['Application fee and refund','申请费用及退款','Aanvraagkosten en terugbetaling'],
+applicationField_deposit:['Deposit','押金','Borg'],
+applicationField_charges:['Other one-time charges','其他一次性费用','Overige eenmalige kosten'],
+applicationField_rent:['Advertised rent','公示租金','Geadverteerde huur'],
+applicationField_documents:['Documents to prepare','需准备的文件','Voor te bereiden documenten'],
+applicationField_eligibility:['Eligibility','申请资格','Toelatingseisen'],
+applicationField_allocation:['Allocation method','分配方式','Toewijzingsmethode'],
+applicationStatus_verified:['Verified official information','已核对官网信息','Officieel geverifieerd'],
+applicationStatus_review:['Manual review needed','需人工确认','Handmatige controle nodig'],
+applicationStatus_unknown:['Unknown / not verified','未知／未核实','Onbekend / niet geverifieerd'],
+applicationStatus_stale:['Outdated; verify again','信息可能过时，请重新核对','Verouderd; controleer opnieuw'],
+applicationChecked:['Checked {date}','核对日期：{date}','Gecontroleerd op {date}'],
+applicationEvidence:['Official source {number}','官方来源 {number}','Officiële bron {number}'],
 alertsHelp:['Email subscriptions are managed in the local Alerts console. Public subscriptions are not available yet.','邮件订阅由本地提醒控制台管理。公开订阅暂未开放。','E-mailabonnementen worden beheerd in de lokale meldingenconsole. Openbare abonnementen zijn nog niet beschikbaar.'],
 
 navHousing:["Housing Website", "住房网站", "Woningwebsite"],
