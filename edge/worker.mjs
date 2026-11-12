@@ -9,7 +9,7 @@ export default {
    if (url.search) return new Response(null, {status:404, headers});
    if (request.method !== 'GET') return new Response(null, {status:405, headers:{...headers, Allow:'GET'}});
    try {
-    const snapshot = await env.PUBLIC_SNAPSHOT.get('v0');
+    const snapshot = await env.PUBLIC_SNAPSHOT?.get('v0');
     if (snapshot) return new Response(snapshot, {headers});
    } catch {
     // The browser falls back to the static directory during snapshot outages.

@@ -40,3 +40,10 @@ test('scheduled HTTP acquisition stops on access denial without retry or redirec
  assert.equal(result.requests[0].http_status,403);
  assert.equal(requests,1);
 });
+
+test('E1 requires no snapshot binding and keeps unavailable data distinct from empty inventory', async () => {
+ const response = await edge.fetch(new Request('https://example.test/api/v0'), {});
+ assert.equal(response.status,503);
+ assert.equal(response.headers.get('Cache-Control'),'no-store');
+ assert.deepEqual(await response.json(),{error:'Snapshot unavailable'});
+});

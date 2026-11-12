@@ -1,0 +1,10 @@
+name = "amsterdam-housing-intelligence"
+main = "worker.mjs"
+compatibility_date = "2026-11-12"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "../work/website-dist"
+run_worker_first = ["/api/v0"]
+not_found_handling = "none"

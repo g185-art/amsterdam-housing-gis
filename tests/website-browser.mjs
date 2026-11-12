@@ -23,7 +23,8 @@ try{
  assert.equal(await page.locator('.building-card').count(),17);
  await page.locator('.hero-photo img').evaluate(image=>image.decode());
  assert.ok(await page.locator('.hero-photo img').evaluate(image=>image.naturalWidth>0));
- assert.equal(await page.locator('.building-card img').count(),1);
+ assert.equal(await page.locator('.building-card img').count(),3);
+ assert.equal(await page.locator('.building-card figcaption a[href*="creativecommons"]').count(),3);
 
  for(const href of ['./','dashboard.html','gis.html','#/history','validation.html','dashboard.html#alerts'])assert.equal(await page.locator('#product-navigation a[href="'+href+'"]').count(),1);
  await page.locator('#navigation a[href="#/map"]').click();

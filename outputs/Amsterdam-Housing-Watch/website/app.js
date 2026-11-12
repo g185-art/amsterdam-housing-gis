@@ -1,3 +1,4 @@
+import {propertyPhotos} from './property-photos.js';
 import {createAssistant} from './assistant-view.js';
 import {applicationFields,applicationInformation,applicationStatus} from './application-info.js';
 import {createWebsiteClient,buildingAvailability,freshMonitor,websiteBuildings} from '../model/website-client.js';
@@ -10,9 +11,11 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const value=v=>v===null||v===undefined||v===''?t('unknown'):String(v);
 const bool=v=>v===true?t('yes'):v===false?t('no'):t('unknown');
 const link=(url,label,css='source-link')=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return '';return `<a class="${css}" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span></a>`;}catch{return '';}};
-const photoPath='website/photos/ourdomain-north.jpg';
-const photoSource='https://commons.wikimedia.org/wiki/File:Amsterdam_OurDomain_North_House.jpg';
-const license='https://creativecommons.org/licenses/by-sa/4.0/';
+const photosFor=id=>Object.hasOwn(propertyPhotos,id)?propertyPhotos[id]:[];
+function propertyPhoto(photo,{className='',priority=false}={}){
+ const image=`<img src="website/photos/${esc(photo.file)}" alt="${esc(photo.subject)}" ${priority?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
+ return `<figure class="property-photo ${className}">${image}<figcaption>${esc(photo.subject)} · ${photo.year} · ${link(photo.source,photo.author)} · ${link(photo.licenseUrl,photo.license)} · ${esc(t('photoAdaptation'))}</figcaption></figure>`;
+}
 const routeFor=id=>'#/buildings/'+encodeURIComponent(id);
 const buildings=()=>websiteBuildings(catalog,snapshot);
 const profile=id=>catalog?.profiles[id]||{};
@@ -36,8 +39,8 @@ function navigation(){
  status.innerHTML=`<span class="connection-dot" aria-hidden="true"></span><span>${esc(t(!catalog?(catalogFailed?'catalogError':'catalogLoading'):connection==='connected'&&!snapshot?.monitorStatus.some(m=>m.status==='VERIFIED'&&freshMonitor(m))?'noVerifiedMonitoring':connection))}</span><button type="button" id="retry" ${loading||catalogBusy?'disabled':''}>${esc(t('retry'))}</button>`;
  document.getElementById('retry').onclick=()=>catalogFailed?loadCatalog():refreshLive();
 }
-function card(b){const p=profile(b.building_id),photo=b.building_id==='domain-south-east';return `<article class="building-card">
- <div class="card-media">${photo?`<img src="${photoPath}" alt="${esc(t('photoNorth'))}" loading="lazy" decoding="async">`:`<span>${esc(t('photoMissing'))}</span>`}</div><div class="card-content">
+function card(b){const p=profile(b.building_id),photo=photosFor(b.building_id)[0];return `<article class="building-card">
+ ${photo?propertyPhoto(photo,{className:'card-photo'}):`<div class="card-media"><span>${esc(t('photoMissing'))}</span></div>`}<div class="card-content">
  <div class="card-top"><span class="provider">${esc(providerName(b.provider))}</span><span class="mini-label">${esc(t(p.monitorSupported?'supported':'staticOnly'))}</span></div>
  <h3><a href="${routeFor(b.building_id)}">${esc(b.name)}</a></h3><p class="address">${esc(value(b.address))}</p>
  <div class="card-facts"><div><span>${esc(t('staticRent'))}</span><strong>${esc(price(b.rent_min,b.rent_max))}</strong></div><div><span>${esc(t('eligibility'))}</span><strong>${esc(b.student_only===true?t('studentOnly'):b.student_only===false?t('mixed'):t('unknown'))}</strong></div></div>
@@ -53,7 +56,7 @@ function renderResults(){
 }
 function renderAtlas(){
  main.innerHTML=`<section class="hero"><div class="hero-copy"><p class="eyebrow">${esc(t('eyebrow'))}</p><h1>${esc(t('title'))}</h1><p class="intro">${esc(t('intro'))}</p><div class="hero-links"><a href="#/map" class="button primary">${esc(t('map'))}</a><a href="#/monitoring" class="button">${esc(t('availabilityNav'))}</a></div><p class="hero-status">${esc(snapshot?t('activeCoverage',{count:snapshot.monitorStatus.filter(m=>m.status==='VERIFIED'&&freshMonitor(m)).length}):t('availabilityUnknown'))}</p></div>
- <figure class="hero-photo"><img src="${photoPath}" alt="${esc(t('photoNorth'))}" width="800" height="1200" fetchpriority="high"><figcaption>${esc(t('photoNorth'))} · ${link(photoSource,'Choinowski')} · ${link(license,'CC BY-SA 4.0')}</figcaption></figure></section>
+ ${propertyPhoto(photosFor('domain-south-east')[0],{className:'hero-photo',priority:true})}</section>
  <section class="atlas-section" aria-label="${esc(t('atlas'))}"><div class="filter-bar"><label class="search-field">${esc(t('search'))}<input id="search" type="search" value="${esc(query)}" autocomplete="off"></label>
  <label>${esc(t('provider'))}<select id="provider"><option value="">${esc(t('allProviders'))}</option>${catalog.providers.filter(p=>buildings().some(b=>b.provider===p.id)).map(p=>`<option value="${esc(p.id)}" ${provider===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
  <label>${esc(t('eligibility'))}<select id="eligibility"><option value="">${esc(t('allEligibility'))}</option><option value="students" ${eligibility==='students'?'selected':''}>${esc(t('studentOnly'))}</option><option value="mixed" ${eligibility==='mixed'?'selected':''}>${esc(t('mixed'))}</option></select></label></div>
@@ -99,6 +102,7 @@ function renderBuilding(id){
  document.title=b.name+' · Amsterdam Housing Intelligence';
  const p=profile(id),info=Object.hasOwn(applicationInformation,id)?applicationInformation[id]:null,section=(anchor,title,body)=>`<section class="detail-section" id="${anchor}"><h2>${esc(t(title))}</h2>${body}</section>`;
  main.innerHTML=`<div class="detail-wrap"><a class="back-link" href="#/">← ${esc(t('back'))}</a><header class="building-heading"><div><p class="eyebrow">${esc(providerName(b.provider))}</p><h1>${esc(b.name)}</h1><p>${esc(value(b.address))}</p><p class="availability">${esc(availability(b))}</p></div><div class="official-actions">${link(info?.application.url??b.application_url,t('application'),'button primary')}${link(info?.website.url??b.source_url,t('official'),'button')}</div></header>
+ ${photosFor(id).length?`<div class="detail-photos">${photosFor(id).map(photo=>propertyPhoto(photo)).join('')}</div>`:''}
  <nav class="detail-nav" aria-label="${esc(t('detail'))}">${[['about','overview'],['apply','apply'],['rooms','rooms'],['monitor','monitoring'],['history','history'],['sources','sources']].map(([anchor,title])=>`<a href="#${anchor}" data-section="${anchor}">${esc(t(title))}</a>`).join('')}</nav>
  <div class="detail-grid"><div class="detail-content">
  ${section('about','overview',`<dl class="facts-grid">${fact('staticRent',price(b.rent_min,b.rent_max))}${fact('eligibility',b.student_only===true?t('studentOnly'):b.student_only===false?t('mixed'):t('unknown'))}${fact('recorded',date(p.source_checked_at))}${fact('archive',p.status?t(p.status):null)}</dl><p class="small">${esc(t('rentNote'))}</p>${b.latitude===null?`<p>${esc(t('locationMissing'))}</p>`:''}`)}

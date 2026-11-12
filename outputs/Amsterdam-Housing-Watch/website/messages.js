@@ -1,6 +1,6 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
-photoNorth:['OurDomain South East · North House','OurDomain South East · North House','OurDomain South East · North House'],
+photoAdaptation:['Resized and cropped for display','已缩放，展示时裁切','Verkleind en bijgesneden voor weergave'],
 photoMissing:['Property photo unavailable','暂无楼宇照片','Geen gebouwfoto beschikbaar'],
 activeCoverage:['Fresh verified sources · {count}','{count} 个来源有新鲜且已验证的监测结果','{count} bronnen met actuele, geverifieerde monitoring'],
 noCheckRecorded:['No check recorded','尚无检查记录','Geen controle geregistreerd'],
@@ -89,7 +89,7 @@ navAlerts:["Alerts", "提醒订阅", "Meldingen"],
  atlas:['Explore Housing','住房地图','Woningatlas'],monitoring:['Live Status','实时状态摘要','Live status'],history:['History','历史记录','Geschiedenis'],language:['Language','语言','Taal'],
  eyebrow:['A clearer way to explore Amsterdam housing','更清晰地了解阿姆斯特丹住房','Ontdek wonen in Amsterdam'],
  title:['Student housing in Amsterdam','阿姆斯特丹学生住房','Studentenhuisvesting in Amsterdam'],
- intro:['Explore buildings, compare documented room types and check application criteria. Live availability is shown only when supported by verified observations.','浏览楼宇、比较已记录的房型并了解申请条件。实时空房仅在有可信监测记录时显示。','Bekijk gebouwen, gedocumenteerde kamertypes en toelatingseisen. Actuele beschikbaarheid tonen we alleen bij geverifieerde waarnemingen.'],
+ intro:['Explore student housing and check the latest verified availability.','浏览学生住房，查看最近一次已验证的空房状态。','Bekijk studentenwoningen en de laatst geverifieerde beschikbaarheid.'],
  catalogCount:['buildings in the directory','栋楼宇收录于目录','gebouwen in de gids'],located:['with recorded locations','栋楼宇有位置记录','met vastgelegde locatie'],
  catalogLoading:['Loading housing directory…','正在加载住房目录…','Woninggids laden…'],
  checking:['Checking live data… Static housing information is ready to browse.','正在连接实时数据… 静态住房资料可正常浏览。','Live gegevens controleren… De woninggids is beschikbaar.'],
