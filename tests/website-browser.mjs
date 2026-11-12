@@ -21,6 +21,10 @@ try{
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.stack||e.message));
  await page.goto(address+'/');await page.waitForSelector('.building-card');
  assert.equal(await page.locator('.building-card').count(),17);
+ await page.locator('.hero-photo img').evaluate(image=>image.decode());
+ assert.ok(await page.locator('.hero-photo img').evaluate(image=>image.naturalWidth>0));
+ assert.equal(await page.locator('.building-card img').count(),1);
+
  for(const href of ['./','dashboard.html','gis.html','#/history','validation.html','dashboard.html#alerts'])assert.equal(await page.locator('#product-navigation a[href="'+href+'"]').count(),1);
  await page.locator('#navigation a[href="#/map"]').click();
  await page.waitForSelector(".atlas-map-route[data-view=map]");
@@ -136,7 +140,7 @@ try{
  staticServer=http.createServer(async(req,res)=>{
   try{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(!pathname.startsWith('/housing/'))throw Error('Outside base');
    const file=path.resolve(dist,pathname.slice('/housing/'.length)||'index.html');if(!file.startsWith(dist+path.sep))throw Error('Outside root');
-   const content=await fs.readFile(file);res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png'})[path.extname(file)]||'application/octet-stream');res.end(content);
+   const content=await fs.readFile(file);res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg'})[path.extname(file)]||'application/octet-stream');res.end(content);
   }catch{res.writeHead(404).end();}
  });
  await new Promise(r=>staticServer.listen(0,'127.0.0.1',r));
@@ -146,7 +150,8 @@ try{
  await deployed.reload();await deployed.waitForSelector('#connection.disconnected');assert.equal(await deployed.locator('.room-card').count(),6);
  assert.equal((await deployed.request.get(deployment+'manifest.json')).status(),404);
  assert.equal((await deployed.request.get(deployment+'providers/registry.js')).status(),404);
- await deployed.locator('#navigation a[href="#/alerts"]').click();
+ assert.equal(await deployed.locator('#navigation a[href="#/application"]').count(),0);
+ await deployed.goto(deployment+'#/alerts');
  await deployed.waitForSelector('main h1:text-is("Alerts")');
  assert.equal(await deployed.locator('main h1').innerText(),'Alerts');
  assert.equal(await deployed.locator('main a[href="dashboard.html#alerts"]').count(),0);
@@ -182,7 +187,7 @@ try{
  const savedRoom=await room.inputValue();
  assert.ok(savedRoom.startsWith('domain-south-east:type:'));
  await deployed.locator('#navigation a[href="#/history"]').click();
- await deployed.locator('#navigation a[href="#/application"]').click();
+ await deployed.goto(deployment+'#/application');
  assert.equal(await deployed.locator('#assistant-maxRentEur').inputValue(),'1200.50');
  assert.equal(await southeast.locator('[data-progress]').inputValue(),'USER_REPORTED_SUBMITTED');
  assert.match(await deployed.locator('#assistant-feedback').innerText(),/Unsaved/);
@@ -250,7 +255,7 @@ try{
  await publicV0.locator('#retry').click();
  await publicV0.waitForSelector('#connection.disconnected');
  assert.match(await publicV0.locator('#history-results').innerText(),/History is unavailable/);
- await publicV0.locator('#navigation a[href="#/application"]').click();
+ await publicV0.goto(origin+'/#/application');
  await publicV0.locator('input[value=domain-diemen]').check();
  await publicV0.locator('#assistant-maxRentEur').fill('999.50');
  assert.match(await publicV0.locator('[data-target=domain-diemen] .availability').innerText(),/unknown/);
@@ -264,6 +269,16 @@ try{
  await publicV0.locator('#navigation a[href="#/map"]').click();
  await publicV0.waitForSelector('.leaflet-marker-icon');
  for(const route of ['/dashboard.html','/validation.html','/local-bridge.js','/model/v0-client.js','/api/health'])assert.equal((await publicV0.request.get(origin+route)).status(),404);
+ apiDown=true;
+ await publicV0.goto(origin+'/#/');
+ await publicV0.locator('#retry').click();
+ await publicV0.waitForSelector('#connection.disconnected');
+ await publicV0.locator('.hero-photo img').evaluate(image=>image.decode());
+ assert.equal(await publicV0.locator('#product-navigation').isVisible(),false);
+ await publicV0.screenshot({path:root+'work/website-verification/home-desktop.png'});
+ await publicV0.setViewportSize({width:390,height:844});
+ assert.ok(await publicV0.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await publicV0.screenshot({path:root+'work/website-verification/home-mobile.png'});
  report.push('Real Gateway same-origin V0, 503 fallback, recovery, draft preservation and internal route isolation');
  report.push('Built static artifact works under /housing/ with direct detail refresh and without extension/provider files');
  assert.deepEqual(errors,[],'No browser runtime exceptions');

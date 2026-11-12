@@ -10,6 +10,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const value=v=>v===null||v===undefined||v===''?t('unknown'):String(v);
 const bool=v=>v===true?t('yes'):v===false?t('no'):t('unknown');
 const link=(url,label,css='source-link')=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return '';return `<a class="${css}" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span></a>`;}catch{return '';}};
+const photoPath='website/photos/ourdomain-north.jpg';
+const photoSource='https://commons.wikimedia.org/wiki/File:Amsterdam_OurDomain_North_House.jpg';
+const license='https://creativecommons.org/licenses/by-sa/4.0/';
 const routeFor=id=>'#/buildings/'+encodeURIComponent(id);
 const buildings=()=>websiteBuildings(catalog,snapshot);
 const profile=id=>catalog?.profiles[id]||{};
@@ -24,19 +27,21 @@ function navigation(){
  document.getElementById('navigation').setAttribute('aria-label',t('mainNavigation'));
  document.getElementById('product-navigation').setAttribute('aria-label',t('productNavigation'));document.querySelector('.skip-link').textContent=t('skip');
  document.getElementById('language').value=getLanguage();document.getElementById('language-label').textContent=t('language');
- const page=route().page;
- document.getElementById('navigation').innerHTML=[['atlas','#/'],['map','#/map'],['availabilityNav','#/monitoring'],['history','#/history'],['navAlerts','#/alerts'],['assistantTitle','#/application']].map(([key,url])=>`<a href="${url}" ${page===key||page==='monitoring'&&key==='availabilityNav'||page==='alerts'&&key==='navAlerts'||page==='application'&&key==='assistantTitle'||page==='buildings'&&key==='atlas'?'aria-current="page"':''}>${esc(t(key))}</a>`).join('');
+ const page=route().page,publicSite=Boolean(document.body.dataset.publicSite);
+ document.getElementById('navigation').innerHTML=[['atlas','#/'],['map','#/map'],['availabilityNav','#/monitoring'],['history','#/history'],['navAlerts','#/alerts'],['assistantTitle','#/application']].filter(([key])=>!publicSite||!['assistantTitle','navAlerts'].includes(key)).map(([key,url])=>`<a href="${url}" ${page===key||page==='monitoring'&&key==='availabilityNav'||page==='alerts'&&key==='navAlerts'||page==='application'&&key==='assistantTitle'||page==='buildings'&&key==='atlas'?'aria-current="page"':''}>${esc(t(key))}</a>`).join('');
  document.getElementById('product-navigation').innerHTML=[["navHousing", "./"], ["navMonitor", "dashboard.html"], ["navGis", "gis.html"], ["navHistory", "#/history"], ["navValidation", "validation.html"], ["navAlerts", "dashboard.html#alerts"]].filter(([key])=>!document.body.dataset.publicSite||key==='navHousing').map(([key,url])=>`<a href="${url}">${esc(t(key))}</a>`).join('');
+ document.getElementById('product-navigation').hidden=publicSite;
  document.getElementById('footer').textContent=t('footer');
  const status=document.getElementById('connection');status.className='connection '+connection;
- status.innerHTML=`<span class="connection-dot" aria-hidden="true"></span><span>${esc(t(!catalog?(catalogFailed?'catalogError':'catalogLoading'):connection))}</span><button type="button" id="retry" ${loading||catalogBusy?'disabled':''}>${esc(t('retry'))}</button>`;
+ status.innerHTML=`<span class="connection-dot" aria-hidden="true"></span><span>${esc(t(!catalog?(catalogFailed?'catalogError':'catalogLoading'):connection==='connected'&&!snapshot?.monitorStatus.some(m=>m.status==='VERIFIED'&&freshMonitor(m))?'noVerifiedMonitoring':connection))}</span><button type="button" id="retry" ${loading||catalogBusy?'disabled':''}>${esc(t('retry'))}</button>`;
  document.getElementById('retry').onclick=()=>catalogFailed?loadCatalog():refreshLive();
 }
-function card(b){const p=profile(b.building_id);return `<article class="building-card">
+function card(b){const p=profile(b.building_id),photo=b.building_id==='domain-south-east';return `<article class="building-card">
+ <div class="card-media">${photo?`<img src="${photoPath}" alt="${esc(t('photoNorth'))}" loading="lazy" decoding="async">`:`<span>${esc(t('photoMissing'))}</span>`}</div><div class="card-content">
  <div class="card-top"><span class="provider">${esc(providerName(b.provider))}</span><span class="mini-label">${esc(t(p.monitorSupported?'supported':'staticOnly'))}</span></div>
  <h3><a href="${routeFor(b.building_id)}">${esc(b.name)}</a></h3><p class="address">${esc(value(b.address))}</p>
  <div class="card-facts"><div><span>${esc(t('staticRent'))}</span><strong>${esc(price(b.rent_min,b.rent_max))}</strong></div><div><span>${esc(t('eligibility'))}</span><strong>${esc(b.student_only===true?t('studentOnly'):b.student_only===false?t('mixed'):t('unknown'))}</strong></div></div>
- <p class="availability">${esc(availability(b))}</p><a class="text-action" href="${routeFor(b.building_id)}">${esc(t('detail'))} <span aria-hidden="true">→</span></a></article>`;}
+ <p class="availability">${esc(availability(b))}</p><a class="text-action" href="${routeFor(b.building_id)}">${esc(t('detail'))} <span aria-hidden="true">→</span></a></div></article>`;}
 function renderResults(){
  const filtered=buildings().filter(b=>(includeArchived||catalog.providers.find(p=>p.id===b.provider)?.showInPrimaryUI!==false)&&(!provider||b.provider===provider)&&(!query||`${b.name} ${b.address||''} ${providerName(b.provider)}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()))&&(!eligibility||eligibility==='students'&&b.student_only===true||eligibility==='mixed'&&b.student_only===false));
  document.getElementById('result-count').textContent=t('results',{count:filtered.length});
@@ -47,7 +52,8 @@ function renderResults(){
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
 }
 function renderAtlas(){
- main.innerHTML=`<section class="hero"><div><p class="eyebrow">${esc(t('eyebrow'))}</p><h1>${esc(t('title'))}</h1><p class="intro">${esc(t('intro'))}</p></div><div class="hero-stats"><div><strong>${buildings().length}</strong><span>${esc(t('catalogCount'))}</span></div><div><strong>${buildings().filter(b=>b.latitude!==null).length}</strong><span>${esc(t('located'))}</span></div></div></section>
+ main.innerHTML=`<section class="hero"><div class="hero-copy"><p class="eyebrow">${esc(t('eyebrow'))}</p><h1>${esc(t('title'))}</h1><p class="intro">${esc(t('intro'))}</p><div class="hero-links"><a href="#/map" class="button primary">${esc(t('map'))}</a><a href="#/monitoring" class="button">${esc(t('availabilityNav'))}</a></div><p class="hero-status">${esc(snapshot?t('activeCoverage',{count:snapshot.monitorStatus.filter(m=>m.status==='VERIFIED'&&freshMonitor(m)).length}):t('availabilityUnknown'))}</p></div>
+ <figure class="hero-photo"><img src="${photoPath}" alt="${esc(t('photoNorth'))}" width="800" height="1200" fetchpriority="high"><figcaption>${esc(t('photoNorth'))} · ${link(photoSource,'Choinowski')} · ${link(license,'CC BY-SA 4.0')}</figcaption></figure></section>
  <section class="atlas-section" aria-label="${esc(t('atlas'))}"><div class="filter-bar"><label class="search-field">${esc(t('search'))}<input id="search" type="search" value="${esc(query)}" autocomplete="off"></label>
  <label>${esc(t('provider'))}<select id="provider"><option value="">${esc(t('allProviders'))}</option>${catalog.providers.filter(p=>buildings().some(b=>b.provider===p.id)).map(p=>`<option value="${esc(p.id)}" ${provider===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
  <label>${esc(t('eligibility'))}<select id="eligibility"><option value="">${esc(t('allEligibility'))}</option><option value="students" ${eligibility==='students'?'selected':''}>${esc(t('studentOnly'))}</option><option value="mixed" ${eligibility==='mixed'?'selected':''}>${esc(t('mixed'))}</option></select></label></div>
@@ -63,7 +69,7 @@ function monitorCards(b){
  const rows=snapshot?.monitorStatus.filter(m=>m.building_id===b.building_id)||[];
  if(!rows.length)return `<div class="notice"><strong>${esc(t(snapshot?'noMonitor':'availabilityUnknown'))}</strong><p>${esc(t(snapshot?'missingMonitor':'disconnected'))}</p></div>`;
  const help={VERIFIED:'verifiedHelp',EXPERIMENTAL:'experimentalHelp',ERROR:'errorHelp',OFFLINE:'offlineHelp'};
- return rows.map(m=>`<article class="monitor-card">${badge(m.status)}<p>${esc(t(help[m.status]))}</p>${!freshMonitor(m)&&m.status!=='OFFLINE'?`<p class="warning">${esc(t('stale'))}</p>`:''}<dl>${fact('lastCheck',date(m.last_checked))}${fact('lastSuccess',date(m.last_success))}</dl>${m.reason?`<details data-state="monitor-${esc(m.monitor_id)}"><summary>${esc(t('source'))}</summary><p>${esc(m.reason)}</p></details>`:''}${link(m.source_url,t('source'))}</article>`).join('');
+ return rows.map(m=>`<article class="monitor-card">${m.status==='VERIFIED'&&!freshMonitor(m)?`<span class="badge error">${esc(t('stale'))}</span>`:badge(m.status)}<p>${esc(t(help[m.status]))}</p>${!freshMonitor(m)&&m.status!=='OFFLINE'?`<p class="warning">${esc(t('stale'))}</p>`:''}<dl>${fact('lastCheck',m.last_checked?date(m.last_checked):t('noCheckRecorded'))}${fact('lastSuccess',m.last_success?date(m.last_success):t('noCheckRecorded'))}</dl>${m.reason&&!document.body.dataset.publicSite?`<details data-state="monitor-${esc(m.monitor_id)}"><summary>${esc(t('source'))}</summary><p>${esc(m.reason)}</p></details>`:''}${link(m.source_url,t('source'))}</article>`).join('');
 }
 function catalogRoom(room){return `<article class="room-card"><h3>${esc(room.name)}</h3><strong class="room-price">${esc(price(room.rent_min,room.rent_max))}</strong><dl>${fact('area',Number.isFinite(room.size_m2)?`${room.size_m2} m²`:Number.isFinite(room.size_min_m2)&&Number.isFinite(room.size_max_m2)?`${room.size_min_m2}–${room.size_max_m2} m²`:null)}${fact('furnished',bool(room.furnished))}${fact('capacity',room.capacity)}</dl><p class="small">${esc(t('recorded'))}: ${esc(date(room.source_checked_at))}</p>${link(room.source_url,t('source'))}</article>`;}
 function listingRows(b){
