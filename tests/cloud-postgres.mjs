@@ -1,3 +1,4 @@
+import {runScheduled} from '../cloud/scheduled.js';
 // Isolated real PostgreSQL integration, never connects to an existing user database.
 import EmbeddedPostgres from 'embedded-postgres';import {randomBytes} from 'node:crypto';import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import {spawn} from 'node:child_process';
 import {configuration} from '../cloud/config.js';import {poolFor,migrate,seed} from '../cloud/database.js';import {runTarget} from '../cloud/store.js';import {createAPI} from '../cloud/api.js';import {setTimeout as sleep} from 'node:timers/promises';
@@ -37,6 +38,22 @@ try{await pg.initialise();await pg.start();await pg.createDatabase('housingtest'
  }
  assert.ok(await count('availability_events')>0);
  report.checks.push('disabled_worker_start_restart_and_graceful_shutdown');
+ const scheduledTargets=configuration({MONITOR_TARGETS:'domain-diemen'}).targets;
+ const scheduledEvidence=[],scheduledTimings=[];
+ const scheduleOptions={pool,targets:scheduledTargets,collector,
+  signal:AbortSignal.timeout(15000),maxRequests:1,log:line=>{const event=JSON.parse(line);if(event.event==='scheduled_run_completed')scheduledTimings.push(event);},
+  publish:async snapshot=>scheduledEvidence.push(snapshot)};
+ await pool.query("UPDATE monitor_state SET next_check_at=NULL WHERE target_id='domain-diemen'");
+ const scheduledBefore=await count('monitor_runs');
+ const firstScheduled=await runScheduled(scheduleOptions);
+ assert.equal(firstScheduled.published,true);
+ await runScheduled(scheduleOptions);
+ assert.equal(await count('monitor_runs'),scheduledBefore+1);
+ assert.equal(scheduledEvidence.length,2);
+ assert.equal(scheduledEvidence[0].contractVersion,'0');
+ assert.deepEqual(scheduledEvidence[0].history,scheduledEvidence[1].history);
+ report.checks.push('scheduled_run_persists_and_respects_due_time_across_invocations');
+ report.scheduled_timings=scheduledTimings;
  if(process.env.CLOUD_LIVE_SMOKE==='1'){
  await pg.createDatabase('housinglive');const liveAddress=new URL(url);liveAddress.pathname='/housinglive';const liveURL=liveAddress.href,livePool=poolFor(liveURL);
  try{for(let round=0;round<2;round++){

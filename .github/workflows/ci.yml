@@ -2,7 +2,7 @@ name: V0 regression
 on:
   pull_request:
   push:
-    branches: [main, integration/v0-core-validation-website, feature/wg-public-beta-foundation, 'feature/v1-*']
+    branches: [main, integration/v0-core-validation-website, feature/wg-public-beta-foundation, 'feature/v1-*', 'feature/v1.1-*']
 permissions:
   contents: read
 jobs:
@@ -25,6 +25,6 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: npm test
       - run: npm run check:website
-      - run: npm run build:website
+      - run: node scripts/build-edge.mjs
 # No secrets, deployment, live provider checks, or real notification sending.
 # Real Chromium acceptance remains a separate manual pre-release check.

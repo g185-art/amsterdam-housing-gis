@@ -4,7 +4,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 for(const args of [
   ['scripts/check.mjs'],['--test','tests/website.test.mjs','tests/application-information.test.mjs','tests/application-assistant.test.mjs','tests/dev-server.test.mjs','tests/validation-integration.test.mjs'],['--test','tests/email-subscriptions-ui.test.mjs','tests/email-subscriptions.test.mjs','tests/email-integration.test.mjs','tests/data-contract-v0.test.mjs','tests/v0-consumer.test.mjs'],['tests/parser-regression.mjs'],
   ['tests/legacy/background-tests.mjs'],['tests/legacy/profile-tests.mjs'],
-  ['tests/legacy/login-helper-tests.mjs'],['--test','tests/cloud.test.mjs','tests/cloud-v0.test.mjs','tests/controller.test.mjs','tests/live-accuracy.test.mjs','tests/platform.test.mjs','tests/integration.test.mjs','tests/dashboard.test.mjs','tests/atlas.test.mjs','tests/od-discovery.test.mjs','tests/student-experience.test.mjs','tests/xior.test.mjs','tests/monitor-scope.test.mjs','tests/catalog-events.test.mjs','tests/maintenance.test.mjs']
+  ['tests/legacy/login-helper-tests.mjs'],['--test','tests/cloud.test.mjs','tests/scheduled-edge.test.mjs','tests/cloud-v0.test.mjs','tests/controller.test.mjs','tests/live-accuracy.test.mjs','tests/platform.test.mjs','tests/integration.test.mjs','tests/dashboard.test.mjs','tests/atlas.test.mjs','tests/od-discovery.test.mjs','tests/student-experience.test.mjs','tests/xior.test.mjs','tests/monitor-scope.test.mjs','tests/catalog-events.test.mjs','tests/maintenance.test.mjs']
 ]) {
   const result=spawnSync(process.execPath,args,{cwd:root,stdio:'inherit'});
   if(result.status!==0) process.exit(result.status || 1);
