@@ -1,0 +1,44 @@
+name: Gate E2-A single-run acceptance
+on:
+  push:
+    branches: [gate-e2-a-one-shot]
+permissions:
+  contents: read
+concurrency:
+  group: housing-gate-e2-a
+  cancel-in-progress: false
+jobs:
+  acceptance:
+    if: github.run_attempt == 1 && github.actor == 'g185-art' && github.event.created && !github.event.forced
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7c0cdde03c9ff58c24a34566303d0b89e05c61aa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: acceptance-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.17.1'
+      - name: Verify baseline and install reviewed dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = 7c0cdde03c9ff58c24a34566303d0b89e05c61aa
+          pnpm install --prod --frozen-lockfile --ignore-scripts
+          cp acceptance-source/scripts/gate-e2-a-verify.mjs scripts/gate-e2-a-verify.mjs
+      - name: Verify two independent zero-target executions
+        env:
+          DATABASE_URL: ${{ secrets.GATE_E2_DATABASE_URL }}
+          CF_KV_WRITE_TOKEN: ${{ secrets.GATE_E2_CF_KV_WRITE_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.GATE_E2_CF_ACCOUNT_ID }}
+          CF_KV_NAMESPACE_ID: ${{ vars.GATE_E2_CF_KV_NAMESPACE_ID }}
+          MONITOR_TARGETS: ''
+          LIVE_MONITORING_APPROVED: 'false'
+        run: node scripts/gate-e2-a-verify.mjs
