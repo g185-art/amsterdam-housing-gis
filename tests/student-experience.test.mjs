@@ -21,3 +21,24 @@ test('Minervahaven date follows the matching published term, never another term'
  assert.equal(l.available_from,null);assert.equal(l.contract_start,'2026-09-04');
  assert.equal(adapter.normalize(parse(card()).plans[0],0).contract_start,null);
 });
+
+test('Minervahaven rejects malformed or unscoped cards instead of omitting them',()=>{
+ for(const malformed of [
+  card('12').replace('/studio-types/12','/invalid/12'),
+  card('12').replace('https://studentexperience.com','https://other.example'),
+  card('12').replace('Amsterdam Minervahaven',''),
+  card('12').replace('academicTermId=1646','academicTermId=1646&academicTermId=1647')
+ ]) assert.equal(parse(card()+malformed).error,'structure');
+});
+
+test('Minervahaven marks conflicting or disabled booking signals as partial',()=>{
+ for(const ambiguous of [
+  card('12').replace('</a>','<span>Fully booked</span></a>'),
+  card('12').replace('class="button"','class="button" aria-disabled="true"')
+ ]) {
+  const result=parse(card()+ambiguous);
+  assert.equal(result.error,null);
+  assert.equal(result.partial,true);
+  assert.equal(result.plans[1].status,'unknown');
+ }
+});

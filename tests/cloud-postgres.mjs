@@ -1,3 +1,7 @@
+import {transport} from '../cloud/transport.js';
+import {snapshotPublisher} from '../cloud/snapshot-publisher.js';
+import edge from '../edge/worker.mjs';
+import {buildingAvailability} from '../outputs/Amsterdam-Housing-Watch/model/website-client.js';
 import {runScheduled} from '../cloud/scheduled.js';
 // Isolated real PostgreSQL integration, never connects to an existing user database.
 import EmbeddedPostgres from 'embedded-postgres';import {randomBytes} from 'node:crypto';import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import {spawn} from 'node:child_process';
@@ -54,6 +58,33 @@ try{await pg.initialise();await pg.start();await pg.createDatabase('housingtest'
  assert.deepEqual(scheduledEvidence[0].history,scheduledEvidence[1].history);
  report.checks.push('scheduled_run_persists_and_respects_due_time_across_invocations');
  report.scheduled_timings=scheduledTimings;
+ // Route a synthetic source through the real parser, persistence, publisher and public reader.
+ const minervaTargets=configuration({MONITOR_TARGETS:'student-experience'}).targets;
+ const minerva=minervaTargets.find(t=>t.enabled);
+ const source=minerva.adapter.url;
+ let requestCount=0, snapshotBody;
+ const fixtureCollector=transport({fetcher:async requestUrl=>{
+  assert.equal(requestUrl,source); requestCount++;
+  return new Response(`<form id="filterForm"><select id="shortstay-location">
+   <option selected value="2">Amsterdam Minervahaven</option></select></form>
+   <a class="studio" href="/studio-types/11?academicTermId=1646">
+   <span class="studio-title-location">Amsterdam Minervahaven</span>
+   <span class="studio-title-type">Synthetic studio</span>
+   <span class="button">I want this studio</span></a>`);
+ }});
+ const fixturePublisher=snapshotPublisher({CF_ACCOUNT_ID:'a'.repeat(32),CF_KV_NAMESPACE_ID:'b'.repeat(32),CF_KV_WRITE_TOKEN:'fixture'},
+  async (_url,options)=>{snapshotBody=options.body;return Response.json({success:true});});
+ await runScheduled({pool,targets:minervaTargets,collector:fixtureCollector,publish:fixturePublisher,
+  allowedUrls:new Set([source]),maxRequests:1,signal:AbortSignal.timeout(15000),log:()=>{}});
+ const edgeResponse=await edge.fetch(new Request('https://example.test/api/v0'),{PUBLIC_SNAPSHOT:{get:async()=>snapshotBody}});
+ const published=await edgeResponse.json();
+ assert.equal(requestCount,1);
+ assert.equal(edgeResponse.status,200);
+ assert.equal(published.monitorStatus.find(row=>row.monitor_id===minerva.id).status,'EXPERIMENTAL');
+ assert.ok(published.history.some(row=>row.monitor_id===minerva.id));
+ assert.equal(buildingAvailability(published,'se-minervahaven').kind,'unverified');
+ report.checks.push('minervahaven_fixture_to_postgres_history_kv_edge_and_website');
+
  if(process.env.CLOUD_LIVE_SMOKE==='1'){
  await pg.createDatabase('housinglive');const liveAddress=new URL(url);liveAddress.pathname='/housinglive';const liveURL=liveAddress.href,livePool=poolFor(liveURL);
  try{for(let round=0;round<2;round++){

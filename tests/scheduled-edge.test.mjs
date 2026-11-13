@@ -57,3 +57,17 @@ test('scheduled transport refuses an unapproved endpoint before contacting it', 
  assert.equal(result.error, 'network');
  assert.equal(result.plans.length, 0);
 });
+
+test('scoped Minervahaven collection rejects partial HTML before it can update history', async () => {
+ const url='https://studentexperience.com/studios?locationId=2&los=shortstay';
+ const collector=transport({fetcher:async ()=>new Response(`
+  <form id="filterForm"><select id="shortstay-location"><option selected value="2"></option></select></form>
+  <a class="studio" href="/studio-types/11?academicTermId=1646">
+   <span class="studio-title-location">Amsterdam Minervahaven</span>
+   <span class="studio-title-type">Studio</span><span class="button">More info</span>
+  </a>`)});
+ const sample=await collector.check({id:'student-experience',mode:'http'}, {maxRequests:1,allowedUrls:new Set([url])});
+ assert.equal(sample.error,'structure');
+ assert.equal(sample.requests[0].http_status,200);
+ assert.deepEqual(sample.plans,[]);
+});
