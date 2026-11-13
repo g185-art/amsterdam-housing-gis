@@ -77,7 +77,7 @@ The checked official page does not state maximum occupancy. Existing values of c
 | Comfy (2 pers) | From €932/month | 30 m² | 2 people | Furnished | Private bathroom and full kitchen |
 | Deluxe (2 pers) | From €1,035/month | 54 m² | 2 people | Furnished | Private bathroom and full kitchen |
 
-No upper rent bound or unit-level availability is shown. The page offers “Check Availability”. [Official Karspeldreef page](https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/).
+The official booking table marks room start dates as “Now”, but the same page says Karspeldreef is fully booked and offers a notification. These page-level signals conflict and do not confirm a vacant unit. Keep availability unknown unless fresh, trusted unit-level evidence resolves the conflict. [Official Karspeldreef page](https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/).
 
 ## Xior Naritaweg
 
@@ -88,7 +88,7 @@ No upper rent bound or unit-level availability is shown. The page offers “Chec
 | Deluxe / Furnished | From €1,343/month | 29 m² | Unknown | Furnished | Private bathroom and full kitchen |
 | Deluxe / Unfurnished | From €1,337/month | 27 m² | Unknown | Unfurnished | Private bathroom and full kitchen |
 
-No upper rent bound or unit-level availability is shown. The page offers “Check Availability”. [Official Naritaweg page](https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/).
+The official booking table marks room start dates as “Now”, but the same page says Naritaweg is fully booked and offers a notification. These page-level signals conflict and do not confirm a vacant unit. Keep availability unknown unless fresh, trusted unit-level evidence resolves the conflict. [Official Naritaweg page](https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/).
 
 ## What this means for the product data
 
