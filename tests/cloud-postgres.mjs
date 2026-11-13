@@ -2,9 +2,10 @@ import {transport} from '../cloud/transport.js';
 import {snapshotPublisher} from '../cloud/snapshot-publisher.js';
 import edge from '../edge/worker.mjs';
 import {buildingAvailability} from '../outputs/Amsterdam-Housing-Watch/model/website-client.js';
-import {runScheduled} from '../cloud/scheduled.js';
+import {runScheduled, runScheduledFromEnvironment} from '../cloud/scheduled.js';
 // Isolated real PostgreSQL integration, never connects to an existing user database.
 import EmbeddedPostgres from 'embedded-postgres';import {randomBytes} from 'node:crypto';import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import {spawn} from 'node:child_process';
+import {readCloudV0} from '../cloud/v0.js';
 import {configuration} from '../cloud/config.js';import {poolFor,migrate,seed} from '../cloud/database.js';import {runTarget} from '../cloud/store.js';import {createAPI} from '../cloud/api.js';import {setTimeout as sleep} from 'node:timers/promises';
 const directory=await fs.mkdtemp(path.join(os.tmpdir(),'housing-pg-test-')),password=randomBytes(18).toString('hex'),port=Number(process.env.TEST_PG_PORT || 55439);
 const pg=new EmbeddedPostgres({databaseDir:directory,user:'housingtest',password,port,persistent:false,postgresFlags:['-h','127.0.0.1'],onLog:()=>{},onError:()=>{}});
@@ -72,10 +73,23 @@ try{await pg.initialise();await pg.start();await pg.createDatabase('housingtest'
    <span class="studio-title-type">Synthetic studio</span>
    <span class="button">I want this studio</span></a>`);
  }});
+ const observationsBefore=await count('availability_observations');
+ const pilot=await runScheduledFromEnvironment({
+  MONITOR_RUN_MODE:'private-pilot',PILOT_DATABASE_URL:url,MONITOR_TARGETS:minerva.id,
+  LIVE_MONITORING_APPROVED:'true',MONITOR_APPROVED_URLS:source,
+  MONITOR_APPROVAL_EXPIRES_AT:new Date(Date.now()+60000).toISOString(),MONITOR_REQUEST_LIMIT:'1'
+ },{collectorFactory:()=>fixtureCollector,fetcher:()=>assert.fail('Private pilot attempted KV write'),
+  runJob:options=>runScheduled({...options,log:()=>{}})});
+ assert.equal(pilot.published,false);
+ assert.equal(await count('availability_observations'),observationsBefore+1);
+ assert.equal(snapshotBody,undefined);
+ // Explicit offline fixture handoff to exercise KV and the edge reader separately.
+ const fixtureSnapshot=await readCloudV0(pool);
  const fixturePublisher=snapshotPublisher({CF_ACCOUNT_ID:'a'.repeat(32),CF_KV_NAMESPACE_ID:'b'.repeat(32),CF_KV_WRITE_TOKEN:'fixture'},
-  async (_url,options)=>{snapshotBody=options.body;return Response.json({success:true});});
- await runScheduled({pool,targets:minervaTargets,collector:fixtureCollector,publish:fixturePublisher,
-  allowedUrls:new Set([source]),maxRequests:1,signal:AbortSignal.timeout(15000),log:()=>{}});
+  async (_url,options)=>{snapshotBody=options.body;return Response.json({success:true});},
+  {mode:'production',approvedTargets:fixtureSnapshot.monitorStatus.map(m=>m.monitor_id),
+   approvedBuildings:fixtureSnapshot.buildings.map(b=>b.building_id),publicationExpires:Date.now()+60000});
+ await fixturePublisher(fixtureSnapshot,AbortSignal.timeout(15000));
  const edgeResponse=await edge.fetch(new Request('https://example.test/api/v0'),{PUBLIC_SNAPSHOT:{get:async()=>snapshotBody}});
  const published=await edgeResponse.json();
  assert.equal(requestCount,1);

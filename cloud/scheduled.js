@@ -3,8 +3,8 @@ import {configuration} from './config.js';
 import {migrate, poolFor, seed} from './database.js';
 import {runTarget} from './store.js';
 import {transport} from './transport.js';
-import {readCloudV0} from './v0.js';
-import {snapshotPublisher} from './snapshot-publisher.js';
+import {readCloudV0, QUALIFIED_CLOUD_TARGETS} from './v0.js';
+import {hasSnapshotWriteConfig, snapshotPublisher} from './snapshot-publisher.js';
 
 export async function runScheduled({pool, targets, collector, publish, signal, maxRequests, allowedUrls, log = console.log}) {
  const lock = await pool.connect();
@@ -43,10 +43,47 @@ export async function runScheduled({pool, targets, collector, publish, signal, m
  }
 }
 
-async function main() {
- const env = process.env;
+export async function runScheduledFromEnvironment(env, {
+ poolFactory = poolFor, collectorFactory = transport, runJob = runScheduled, fetcher = fetch,
+ shutdownSignal
+} = {}) {
  const config = configuration({...env, MONITOR_TARGETS:env.MONITOR_TARGETS ?? ''});
  const active = config.targets.filter(target => target.enabled);
+ const writesConfigured = hasSnapshotWriteConfig(env);
+ const publicationConfigured = env.PUBLICATION_APPROVED_UNTIL !== undefined;
+ const pilotDatabaseConfigured = env.PILOT_DATABASE_URL !== undefined;
+ const mode = env.MONITOR_RUN_MODE ?? 'idle';
+ if (!['idle','zero-target-test','private-pilot','production'].includes(mode) ||
+     (!env.MONITOR_RUN_MODE && (active.length || writesConfigured || publicationConfigured || pilotDatabaseConfigured))) {
+  throw Error('Explicit run mode required: zero-target-test, private-pilot or production');
+ }
+ if (mode === 'idle' && (active.length || writesConfigured || publicationConfigured || pilotDatabaseConfigured)) {
+  throw Error('Idle mode cannot collect or publish');
+ }
+ if (mode === 'private-pilot' && (writesConfigured || publicationConfigured)) {
+  throw Error('Private pilot cannot use public publication configuration');
+ }
+ if ((mode === 'private-pilot') !== pilotDatabaseConfigured ||
+     (mode === 'private-pilot' && (!env.PILOT_DATABASE_URL.trim() || env.DATABASE_URL !== undefined))) {
+  throw Error('Private pilot requires an isolated PILOT_DATABASE_URL and no DATABASE_URL');
+ }
+ if (mode === 'zero-target-test' && (active.length || publicationConfigured ||
+     ![undefined,'false'].includes(env.LIVE_MONITORING_APPROVED))) {
+  throw Error('Zero-target test cannot enable collection or production publication');
+ }
+ if (['private-pilot','production'].includes(mode) && !active.length) throw Error('Run mode requires an enabled monitor target');
+ const publicationExpires = Date.parse(env.PUBLICATION_APPROVED_UNTIL ?? '');
+ if (mode === 'production') {
+  if (!Number.isFinite(publicationExpires) || publicationExpires <= Date.now() ||
+      ![new Date(publicationExpires).toISOString(),new Date(publicationExpires).toISOString().replace('.000Z','Z')].includes(env.PUBLICATION_APPROVED_UNTIL)) {
+   throw Error('Publication approval is missing, invalid or expired');
+  }
+  if (active.some(target => !QUALIFIED_CLOUD_TARGETS.includes(target.id))) {
+   throw Error('Active source is not qualified for public publication');
+  }
+  if (!writesConfigured) throw Error('Production requires snapshot write configuration');
+ }
+
  if (active.length && env.LIVE_MONITORING_APPROVED !== 'true') throw Error('Live monitoring is disabled');
  // The scheduled release needs a hard request budget. Keep browser-dependent
  // targets on their existing acquisition path until that budget is enforceable.
@@ -60,7 +97,7 @@ async function main() {
  if (active.length && (!Number.isFinite(approvalExpires) || approvalExpires <= Date.now())) {
   throw Error('Live monitoring approval has expired or has no end time');
  }
- if (active.length && !allowedUrls.size) throw Error('Approved source URLs are required');
+ if (active.some(target => !allowedUrls.has(new URL(target.adapter.url).href))) throw Error('Each enabled source requires its exact approved entry URL');
  if (env.MONITOR_SCHEDULED_AT) {
   const scheduledAt = Date.parse(env.MONITOR_SCHEDULED_AT);
   if (!Number.isFinite(scheduledAt) || scheduledAt > Date.now()) throw Error('Invalid scheduled time');
@@ -72,22 +109,34 @@ async function main() {
  if (!Number.isInteger(maxRequests) || maxRequests < 1 || maxRequests > 100) throw Error('Invalid request limit');
  const timeoutSeconds = Number(env.MONITOR_JOB_TIMEOUT_SECONDS ?? 120);
  if (!Number.isInteger(timeoutSeconds) || timeoutSeconds < 15 || timeoutSeconds > 300) throw Error('Invalid job timeout');
- const publish = snapshotPublisher(env);
- const pool = poolFor(config.databaseUrl);
- const collector = transport();
- const controller = new AbortController();
- for (const name of ['SIGTERM','SIGINT']) process.once(name, () => controller.abort());
- const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(active.length ? Math.min(timeoutSeconds * 1000, Math.max(1, approvalExpires - Date.now())) : timeoutSeconds * 1000)]);
+ const publish = writesConfigured ? snapshotPublisher(env, fetcher,
+  mode === 'zero-target-test' ? {mode} : {
+   mode, approvedTargets:active.map(t=>t.id), approvedBuildings:active.map(t=>t.adapter.building_id), publicationExpires
+  }) : null;
+ const databaseUrl = mode === 'private-pilot' ? env.PILOT_DATABASE_URL : config.databaseUrl;
+ if (!databaseUrl?.trim()) throw Error('Scheduled database connection is required');
+ const deadline = Math.min(Date.now() + timeoutSeconds * 1000,
+  active.length ? approvalExpires : Infinity, mode === 'production' ? publicationExpires : Infinity);
+ if (deadline <= Date.now()) throw Error('Scheduled authorization window expired');
+ const signal = AbortSignal.any([...(shutdownSignal ? [shutdownSignal] : []),
+  AbortSignal.timeout(Math.max(1, deadline - Date.now()))]);
+ signal.throwIfAborted();
+ const pool = poolFactory(databaseUrl);
+ let collector;
  try {
-  const result = await runScheduled({pool, targets:config.targets, collector, publish, signal, maxRequests, allowedUrls});
-  if (result.skipped) console.log(JSON.stringify(result));
+  collector = collectorFactory();
+  return await runJob({pool, targets:config.targets, collector, publish, signal, maxRequests, allowedUrls});
  } finally {
-  try { await collector.close(); } finally { await pool.end(); }
+  try { await collector?.close(); } finally { await pool.end(); }
  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
- main().catch(error => {
+ const controller = new AbortController();
+ for (const name of ['SIGTERM','SIGINT']) process.once(name, () => controller.abort());
+ runScheduledFromEnvironment(process.env,{shutdownSignal:controller.signal}).then(result => {
+  if (result.skipped) console.log(JSON.stringify(result));
+ }).catch(error => {
   console.error(JSON.stringify({event:'scheduled_run_failed', type:error.name}));
   process.exitCode = 1;
  });
