@@ -8,7 +8,7 @@ export async function triggerNodeCheck(event, env, fetcher = fetch) {
  event.noRetry();
  const response = await fetcher('https://api.github.com/repos/g185-art/amsterdam-housing-gis/deployments', {
   method:'POST',
-  redirect:'error',
+  redirect:'manual',
   headers:{
    Authorization:'Bearer '+env.GITHUB_DEPLOYMENTS_TOKEN,
    Accept:'application/vnd.github+json',

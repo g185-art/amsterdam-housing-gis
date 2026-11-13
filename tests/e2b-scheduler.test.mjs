@@ -12,7 +12,7 @@ test('cron bridge sends a pinned non-merging GitHub deployment and stores its re
  const fetcher=async(url,options)=>{
   attempts++;
   assert.match(url,/\/amsterdam-housing-gis\/deployments$/);
-  assert.equal(options.redirect,'error');
+  assert.equal(options.redirect,'manual');
   const payload=JSON.parse(options.body);
   assert.equal(payload.ref,env.E2B_SHA);
   assert.equal(payload.auto_merge,false);
