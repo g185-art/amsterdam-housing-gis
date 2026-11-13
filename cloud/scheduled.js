@@ -6,7 +6,7 @@ import {transport} from './transport.js';
 import {readCloudV0} from './v0.js';
 import {snapshotPublisher} from './snapshot-publisher.js';
 
-export async function runScheduled({pool, targets, collector, publish, signal, maxRequests, log = console.log}) {
+export async function runScheduled({pool, targets, collector, publish, signal, maxRequests, allowedUrls, log = console.log}) {
  const lock = await pool.connect();
  let locked = false;
  try {
@@ -21,7 +21,7 @@ export async function runScheduled({pool, targets, collector, publish, signal, m
   let targetErrors = 0;
   for (const target of targets.filter(target => target.enabled)) {
    signal.throwIfAborted();
-   const boundedCollector = {check: (selected, options) => collector.check(selected, {...options, maxRequests})};
+   const boundedCollector = {check: (selected, options) => collector.check(selected, {...options, maxRequests, allowedUrls})};
    try {
     const result = await runTarget(pool, target, boundedCollector, {signal});
     log(JSON.stringify({event:'scheduled_target', target:target.id, ...result}));
@@ -51,6 +51,23 @@ async function main() {
  // The scheduled release needs a hard request budget. Keep browser-dependent
  // targets on their existing acquisition path until that budget is enforceable.
  if (active.some(target => target.mode !== 'http')) throw Error('Scheduled browser acquisition is not qualified');
+ const allowedUrls = new Set((env.MONITOR_APPROVED_URLS ?? '').split(',').filter(Boolean).map(value => {
+  const url = new URL(value.trim());
+  if (url.protocol !== 'https:' || url.username || url.password || url.hash) throw Error('Invalid approved source URL');
+  return url.href;
+ }));
+ const approvalExpires = Date.parse(env.MONITOR_APPROVAL_EXPIRES_AT ?? '');
+ if (active.length && (!Number.isFinite(approvalExpires) || approvalExpires <= Date.now())) {
+  throw Error('Live monitoring approval has expired or has no end time');
+ }
+ if (active.length && !allowedUrls.size) throw Error('Approved source URLs are required');
+ if (env.MONITOR_SCHEDULED_AT) {
+  const scheduledAt = Date.parse(env.MONITOR_SCHEDULED_AT);
+  if (!Number.isFinite(scheduledAt) || scheduledAt > Date.now()) throw Error('Invalid scheduled time');
+  const delay = Date.now() - scheduledAt;
+  console.log(JSON.stringify({event:'scheduler_delay', delay_ms:delay}));
+  if (delay > 120000) throw Error('Scheduled run missed its start window');
+ }
  const maxRequests = Number(env.MONITOR_REQUEST_LIMIT ?? 8);
  if (!Number.isInteger(maxRequests) || maxRequests < 1 || maxRequests > 100) throw Error('Invalid request limit');
  const timeoutSeconds = Number(env.MONITOR_JOB_TIMEOUT_SECONDS ?? 120);
@@ -60,9 +77,9 @@ async function main() {
  const collector = transport();
  const controller = new AbortController();
  for (const name of ['SIGTERM','SIGINT']) process.once(name, () => controller.abort());
- const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(timeoutSeconds * 1000)]);
+ const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(active.length ? Math.min(timeoutSeconds * 1000, Math.max(1, approvalExpires - Date.now())) : timeoutSeconds * 1000)]);
  try {
-  const result = await runScheduled({pool, targets:config.targets, collector, publish, signal, maxRequests});
+  const result = await runScheduled({pool, targets:config.targets, collector, publish, signal, maxRequests, allowedUrls});
   if (result.skipped) console.log(JSON.stringify(result));
  } finally {
   try { await collector.close(); } finally { await pool.end(); }

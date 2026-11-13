@@ -7,7 +7,7 @@ const manifest=JSON.parse(await fs.readFile(new URL('manifest.json',root)));
 const scripts=await Promise.all(manifest.content_scripts[0].js.filter(f=>f!=='content.js').map(f=>fs.readFile(new URL(f,root),'utf8')));
 export function transport({fetcher=fetch,launcher=chromium}={}){
  let browserTask;
- return {async check(target,{signal,maxRequests=Infinity}={}){
+ return {async check(target,{signal,maxRequests=Infinity,allowedUrls}={}){
  signal?.throwIfAborted();
  const bounded=Number.isFinite(maxRequests);
  let count=0,exhausted=false;
@@ -21,7 +21,7 @@ export function transport({fetcher=fetch,launcher=chromium}={}){
  const adapter=getProvider(target.id);
  if(target.mode==='http'){
  const requests=[];
- const request=async(url,options={})=>{const at=new Date().toISOString();try{if(!permit())throw Error('Request budget or cancellation');const r=await fetcher(url,{...options,...(bounded?{redirect:'manual'}:{}),headers:{'User-Agent':'AmsterdamHousingMonitor/1.0',...options.headers},signal:AbortSignal.any([...(signal?[signal]:[]),AbortSignal.timeout(20000),...(options.signal?[options.signal]:[])])});requests.push({url,at,http_status:r.status,success:r.ok});return r;}catch(e){requests.push({url,at,http_status:null,success:false,error:e.name});throw e;}};
+ const request=async(url,options={})=>{const at=new Date().toISOString();try{if(allowedUrls&&!allowedUrls.has(new URL(url).href))throw Error('Source URL outside approved scope');if(!permit())throw Error('Request budget or cancellation');const r=await fetcher(url,{...options,...(bounded?{redirect:'manual'}:{}),headers:{'User-Agent':'AmsterdamHousingMonitor/1.0',...options.headers},signal:AbortSignal.any([...(signal?[signal]:[]),AbortSignal.timeout(20000),...(options.signal?[options.signal]:[])])});requests.push({url,at,http_status:r.status,success:r.ok});return r;}catch(e){requests.push({url,at,http_status:null,success:false,error:e.name});throw e;}};
  try{const response=await request(adapter.url);if(!response.ok)return {error:[401,403,429].includes(response.status)?'verification':'network',message:'Official source HTTP '+response.status,plans:[],requests};
  const doc=new DOMParser().parseFromString(await response.text(),'text/html');let result;try{result=adapter.parse(doc);}catch{return {error:'structure',message:'Provider parser failed',plans:[],requests};}
  if(!result.error&&adapter.enrich)result=await adapter.enrich(doc,result,request);

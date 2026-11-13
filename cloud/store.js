@@ -31,7 +31,7 @@ export async function saveRun(client,target,result,at=new Date()){
  if(e.type==='LISTING_REMOVED')events.push({...e,event_id:e.event_id+':availability',type:'BECAME_UNAVAILABLE'});
  for(const item of events)await client.query('INSERT INTO availability_events VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(id) DO NOTHING',[item.event_id,target.id,item.listing_id,item.type,at,item]);
  }
- const next=new Date(at.getTime()+(healthy?target.interval:Math.min(target.interval*3,900000)));
+ const next=new Date(at.getTime()+(healthy?target.interval:Math.min(target.interval*3,10800000)));
  const detail=result.message || (healthy?null:result.requests?.some(r=>!r.success)?'Some source requests failed':'Source coverage is not verified');
  await client.query(`UPDATE monitor_state SET status=$2,last_check_at=$3,last_successful_check_at=CASE WHEN $4 THEN $3 ELSE last_successful_check_at END,next_check_at=$5,last_error=$6,room_types_found=$7,listings_found=$8,history=$9 WHERE target_id=$1`,[target.id,status,at,healthy,next,detail,rows.length?rows.filter(l=>l.entity_type!=='unit').length:null,healthy?rows.filter(l=>l.entity_type==='unit').length:null,reduced.state]);
  await client.query('COMMIT');return {runId,status,events:reduced.events.length};

@@ -47,3 +47,13 @@ test('E1 requires no snapshot binding and keeps unavailable data distinct from e
  assert.equal(response.headers.get('Cache-Control'),'no-store');
  assert.deepEqual(await response.json(),{error:'Snapshot unavailable'});
 });
+
+test('scheduled transport refuses an unapproved endpoint before contacting it', async () => {
+ const collector = transport({fetcher: () => assert.fail('Unexpected source request')});
+ const result = await collector.check({id:'student-experience', mode:'http'}, {
+  maxRequests:1,
+  allowedUrls:new Set(['https://studentexperience.com/studios?locationId=99&los=shortstay'])
+ });
+ assert.equal(result.error, 'network');
+ assert.equal(result.plans.length, 0);
+});
