@@ -1,33 +1,100 @@
 # Five-property official-source audit — 2026-11-13
 
-This is a manual review of the five agreed properties, not an automated crawl and not a live-vacancy guarantee. Values below were read from the linked official pages on 2026-11-13. A provider's “Available now” or “Check availability” label is a page-level signal; without a returned unit/listing and a trustworthy current timestamp it is not proof that a specific unit can be booked.
+## Plain-language result
 
-## Summary
+I opened the providers' public pages and checked each named room-type page. Facts below are the provider's advertised profile details, not verified live vacancies. A page saying “check availability” is not a room listing; conflicting labels stay unknown.
 
-| Property | Directly evidenced in current official page | Availability result | Important unknowns / conflicts |
-|---|---|---|---|
-| OurDomain Amsterdam South East | Current advertised room-type names, base rents, service-cost ranges and “for whom” audiences for 10 categories. The provider describes furnished and unfurnished homes and several audiences. | Most cards link to “Check Availability”; one card may expose “Available Now” in the booking flow. Treat a CTA as an advertisement signal, not a confirmed unit. | Current marketing page does not give per-type area, capacity, private bathroom/kitchen or native unit IDs. Do not infer occupancy from bedroom count. |
-| OurDomain Amsterdam Diemen | Current page lists Studios (€1,090–1,228 base; €200–270 service), 1 Bedroom Loft (€1,400; €248–361), Superior Studio (€1,058.95; €192), furnished 1 Bedroom Apartment (€1,400; €280–380), unfurnished 1 Bedroom Apartment (€1,060; €248–361), Superior Plus Studio (€1,090; €290–361), Executive Studio (€1,100; €320–380). | Conflicting page signals: the Studios card says “Available Now”, while the page also ends with “No apartments available.” No specific unit is confirmed. | The page's broad “Studios” card cannot be safely mapped to each existing native type ID. Room areas, capacity and private bathroom/kitchen are not listed on this page. |
-| Student Experience Amsterdam Minervahaven | Six types and prices: Essential €1,750; Signature €1,799; Prestige €1,849; Core €1,550; Core Flex €1,899; Prestige Plus €2,099. Published area ranges: Essential/Core/Core Flex 20–22 m²; Signature 20.5–26 m²; Prestige 21–30 m²; Prestige Plus 43.2–45 m². Provider says studios are furnished and have a private bathroom and kitchen. | “Check availability” is offered; no specific current unit was confirmed. | Capacity and a maximum rent are not stated in the checked listing. The site's general eligibility/lease terms should be shown with their source, not inferred from a room name. |
-| Xior Karspeldreef | Comfy: 21 m², furnished, private bath and full kitchen, from €932/month. Comfy (2 pers): 30 m², two occupants, furnished, private bath/kitchen, from €932. Deluxe (2 pers): 54 m², two occupants, furnished, private bath/kitchen, from €1,035. | “Check Availability”; no specific current unit was confirmed. | No upper rent bound. The page does not state the occupancy limit for Comfy (21 m²), so keep it unknown. |
-| Xior Naritaweg | Comfy/Furnished: 26 m², €1,344 from; Comfy/Unfurnished: 26 m², €1,344 from; Deluxe/Furnished: 29 m², €1,343 from; Deluxe/Unfurnished: 27 m², €1,337 from. All shown as private rooms with a private bathroom and full kitchen; furnished variants are explicitly furnished. | “Check Availability”; no specific current unit was confirmed. | No maximum occupancy or upper rent bound is stated. |
+## OurDomain Amsterdam South East
 
-## Field coverage guidance
+The detailed pages confirm area, suitability, furnished status, private bathroom and private kitchen for these current types. “Suitable for” values are copied as the provider states them. Service charges are separate from base rent.
 
-- Keep factual room type, base rent, rent basis, area, furnishings and private facilities separate from live availability.
-- “From” prices are lower bounds; do not copy them into a closed min–max range.
-- Service-cost ranges are separate from base rent. Preserve the provider's displayed range and avoid recomputing totals.
-- Use unknown/null for capacity, area or facilities when the checked official page does not provide that fact. Do not infer capacity from “Studio”, “Private”, bedroom count, or a marketing image.
-- Retain a source URL and source_checked_at with each set of facts. A manual page review is not evidence of an automated monitor success.
+| Current official type | Base rent shown | Area | Provider suitability | Furniture | Bathroom / kitchen |
+|---|---:|---:|---|---|---|
+| Studio Suite | **Unclear**: page renders “€ 1,11.39” | 46–60 m² | 1 or 2 people | Unfurnished | Private bathroom and kitchen |
+| Executive Plus Studio Unfurnished | From €1,514.92 | 31–60 m² | 1 or 2 people | Unfurnished | Private bathroom and kitchen |
+| Executive Plus Studio Furnished | From €1,159.40 | 26.5–32.7 m² | 1 or 2 people | Furnished | Private bathroom and kitchen |
+| Executive Studio | From €1,042.73 | 26.5–33.5 m² | 1 or 2 people | Furnished | Private bathroom and kitchenette |
+| Superior Studio | From €1,083.88 | 20.8–26.2 m² | 1 person | Furnished | Private bathroom and kitchen |
+| Standard Studio | From €498.20 | 20.8–21.4 m² | 1 person | Furnished/equipped | Private bathroom and kitchen |
+| 1 Bedroom Superior | From €2,139 | 60 m² | 1 or 2 people | Unfurnished | Private bathroom and kitchen |
+| 2 Bedroom (2 Bathroom) Superior | From €2,207.56 | 57–83.4 m² | Max 2 adults + 2 children | Unfurnished | Two bathrooms and kitchen |
+| 1 Bedroom Apartment | From €1,083.88 | 37–50 m² | 1 or 2 people | Unfurnished | Private bathroom and kitchen |
+| 2 Bedroom Apartment | From €1,982.61 | 55 m² | Max 2 adults + 2 children | Unfurnished | Private bathroom and kitchen |
 
-## Official sources
+The Studio Suite rent is left unresolved because its current page value is malformed. The home-page card briefly shows “Available Now” for the 2-bedroom superior, but its detail page offers “Check Availability” / “Notify Me”; no specific unit or bookable listing was confirmed. Keep current availability unknown.
 
-- [OurDomain Amsterdam South East](https://www.thisisourdomain.nl/amsterdam-south-east/home)
-- [OurDomain Amsterdam Diemen apartments](https://www.thisisourdomain.nl/amsterdam-diemen/apartments-studios)
-- [Student Experience Minervahaven](https://studentexperience.com/student-housing/amsterdam/minervahaven/)
-- [Xior Karspeldreef](https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/)
-- [Xior Naritaweg](https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/)
+Official room pages:
+- [Studio Suite](https://www.thisisourdomain.nl/amsterdam-south-east-apartments/studio-suite)
+- [Executive Plus Studio Unfurnished](https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-plus-studio-unfurnished)
+- [Executive Plus Studio Furnished](https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-plus-studio-furnished)
+- [Executive Studio](https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-studio-amsterdam)
+- [Superior Studio](https://www.thisisourdomain.nl/amsterdam-south-east-apartments/superior-studio-amsterdam)
+- [Standard Studio](https://www.thisisourdomain.nl/amsterdam-south-east-apartments/standard-studio)
+- [1 Bedroom Superior](https://www.thisisourdomain.nl/amsterdam-south-east-apartments/1-bedroom-superior)
+- [2 Bedroom Superior](https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-2-bathroom-superior)
+- [1 Bedroom Apartment](https://www.thisisourdomain.nl/amsterdam-south-east-apartments/1-bedroom-apartment)
+- [2 Bedroom Apartment](https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-apartment)
 
-## Scope limit
+The provider's page gives these service-charge ranges by type: Suite €199.66–211.82; Executive Plus unfurnished €190.79–194.69; Executive Plus furnished €181.66–184.36; Executive €181.66–184.61; Superior €177.53–179.64; Standard €173.62–173.83; 1 Bedroom Superior €212.38; 2 Bedroom Superior €213.27–224.96; 1 Bedroom Apartment €195.68–207.48; 2 Bedroom Apartment €207.48–207.68. These are not part of base rent.
 
-This audit records page-visible information only. It does not access booking accounts, submit applications, bypass bot checks, call provider APIs, or establish permission to automate collection or republish source data. Availability can change after this check.
+## OurDomain Amsterdam Diemen
+
+The current detail pages identify six existing room types. “From” prices are lower bounds; they do not prove that the type or a specific unit is available.
+
+| Current official type | Base rent shown | Area | Provider suitability | Furniture | Bathroom / kitchen |
+|---|---:|---:|---|---|---|
+| Superior Studio Diemen | From €1,058.95 | 22–30 m² | 1 person | Furnished | Private bathroom and kitchen |
+| Executive Studio Diemen | From €1,100 | 33–39 m² | 1 or 2 people | Furnished/equipped | Private bathroom and kitchen |
+| Superior Plus Studio | From €1,090 | 33–49 m² | 1 or 2 people | Equipped/furnished | Private bathroom and kitchen |
+| 1 Bedroom Apartment Furnished | From €1,400 | 49–50 m² | 1 or 2 people | Furnished | Private bathroom and kitchen |
+| 1 Bedroom Apartment Unfurnished | From €1,060 | 39–50 m² | 1 or 2 people | Unfurnished | Private bathroom and kitchen |
+| 1 Bedroom Loft | From €1,400 | 45–49 m² | 1 or 2 people | Unfurnished | Private bathroom and kitchen |
+
+Service charges shown for the matching detail pages: Superior Studio €192; Executive Studio €320–380; Superior Plus €290–361; furnished 1 Bedroom Apartment €280–380; unfurnished apartment and Loft €248–361. The separate broad “Studios” card is not mapped to a specific existing room-type ID.
+
+Availability is **unknown**: the page shows “Available Now” on the broad Studios card and “No apartments available” later on the same page. Individual type detail pages offer “Check Availability” / “Notify Me”; there is no specific unit confirmation.
+
+Official sources: [Diemen room-type listing](https://www.thisisourdomain.nl/amsterdam-diemen/apartments-studios), [Superior Studio](https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-studio-diemen), [1 Bedroom Loft](https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-loft), [Furnished 1 Bedroom Apartment](https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-furnished-apartment), [Unfurnished 1 Bedroom Apartment](https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-apartment-unfurnished).
+
+## Student Experience Amsterdam Minervahaven
+
+| Type | Base rent shown | Area | Furniture | Bathroom / kitchen |
+|---|---:|---:|---|---|
+| Core | From €1,550/month | 20–22 m² | Furnished | Private bathroom and kitchen |
+| Essential | From €1,750/month | 20–22 m² | Furnished | Private bathroom and kitchen |
+| Signature | From €1,799/month | 20.5–26 m² | Furnished | Private bathroom and kitchen |
+| Prestige | From €1,849/month | 21–30 m² | Furnished | Private bathroom and kitchen |
+| Core Flex | From €1,899/month | 20–22 m² | Furnished | Private bathroom and kitchen |
+| Prestige Plus | From €2,099/month | 43.2–45 m² | Furnished | Private bathroom and kitchen |
+
+The checked official page does not state maximum occupancy. Existing values of capacity 1 should therefore be treated as unconfirmed. Every type links to “Check availability”; no unit-level vacancy was confirmed. Core Flex is described as a six-month lease option. [Official Minervahaven page](https://studentexperience.com/student-housing/amsterdam/minervahaven/).
+
+## Xior Karspeldreef
+
+| Type | Base rent shown | Area | Capacity | Furniture | Bathroom / kitchen |
+|---|---:|---:|---:|---|---|
+| Comfy | From €932/month | 21 m² | **Unknown** | Furnished | Private bathroom and full kitchen |
+| Comfy (2 pers) | From €932/month | 30 m² | 2 people | Furnished | Private bathroom and full kitchen |
+| Deluxe (2 pers) | From €1,035/month | 54 m² | 2 people | Furnished | Private bathroom and full kitchen |
+
+No upper rent bound or unit-level availability is shown. The page offers “Check Availability”. [Official Karspeldreef page](https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/).
+
+## Xior Naritaweg
+
+| Type | Base rent shown | Area | Capacity | Furniture | Bathroom / kitchen |
+|---|---:|---:|---:|---|---|
+| Comfy / Furnished | From €1,344/month | 26 m² | Unknown | Furnished | Private bathroom and full kitchen |
+| Comfy / Unfurnished | From €1,344/month | 26 m² | Unknown | Unfurnished | Private bathroom and full kitchen |
+| Deluxe / Furnished | From €1,343/month | 29 m² | Unknown | Furnished | Private bathroom and full kitchen |
+| Deluxe / Unfurnished | From €1,337/month | 27 m² | Unknown | Unfurnished | Private bathroom and full kitchen |
+
+No upper rent bound or unit-level availability is shown. The page offers “Check Availability”. [Official Naritaweg page](https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/).
+
+## What this means for the product data
+
+- The pages establish room-type profile facts; they do not prove a specific unit is available now.
+- “From” prices must have no invented upper bound.
+- Keep occupancy unknown unless the provider says who can live there. For Minervahaven, the checked page does not state a per-type capacity.
+- Diemen page-level availability labels conflict. The current availability result remains unknown.
+- Studio Suite's current base-rent text is malformed, so the current price must remain unknown until the provider clarifies it.
+- Static profile facts and fresh live availability must remain separate. This audit was read manually on 2026-11-13; it was not an automated crawl.
