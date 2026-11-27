@@ -9,7 +9,7 @@ import { validateSnapshot } from '../outputs/Amsterdam-Housing-Watch/model/websi
 const origin = 'https://amsterdam-housing-intelligence.housing-watch.workers.dev';
 const digest = body => createHash('sha256').update(body).digest('hex');
 const assets = ['/', '/website/app.js', '/website/site.css', '/website/catalog.json'];
-const env = { ...process.env, MONITOR_TARGETS: '', LIVE_MONITORING_APPROVED: 'false', MONITOR_JOB_TIMEOUT_SECONDS: '120' };
+const env = { ...process.env, MONITOR_RUN_MODE: 'zero-target-test', MONITOR_TARGETS: '', LIVE_MONITORING_APPROVED: 'false', MONITOR_JOB_TIMEOUT_SECONDS: '120' };
 assert.equal(configuration(env).targets.filter(target => target.enabled).length, 0);
 for (const name of ['DATABASE_URL', 'CF_ACCOUNT_ID', 'CF_KV_NAMESPACE_ID', 'CF_KV_WRITE_TOKEN']) {
   assert.ok(env[name], `Missing ${name}`);
