@@ -1,0 +1,4 @@
+# Project-local only. Does not grant filesystem, network, cloud or GitHub permissions.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 2
