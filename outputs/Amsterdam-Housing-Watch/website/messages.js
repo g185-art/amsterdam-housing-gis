@@ -6,6 +6,8 @@ datedXiorEvidence:["On 13 November 2026, the booking page showed conflicting sta
 telemetryUnavailable:["Cloud execution evidence unavailable", "云端执行证据不可用", "Uitvoeringsgegevens niet beschikbaar"],
 fixtureRuntime:["Fixture monitoring", "模拟监测", "Testmonitoring"],
 runtimeOnline:["Recent successful fixture execution", "近期模拟执行成功", "Recente geslaagde testuitvoering"],
+cloudFixtureRuntime:["Railway fixture monitoring", "Railway 模拟监测", "Railway-testmonitoring"],
+runtimePublished:["Last published", "最近发布时间", "Laatst gepubliceerd"],
 runtimeStarted:["Process started", "进程启动时间", "Proces gestart"],
 runtimeRuns:["Recorded executions", "已记录执行", "Vastgelegde uitvoeringen"],
 runtimeSuccess:["Successful checks", "成功检查", "Geslaagde controles"],
