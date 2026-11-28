@@ -6,8 +6,9 @@ import {runTarget} from './store.js';
 import {transport} from './transport.js';
 import {readCloudV0, QUALIFIED_CLOUD_TARGETS} from './v0.js';
 import {hasSnapshotWriteConfig, snapshotPublisher} from './snapshot-publisher.js';
+import {openPilotWindow, pilotAuthorization} from './pilot-window.js';
 
-export async function runScheduled({pool, targets, collector, publish, signal, maxRequests, maxTotalRequests, maxResponseBytes, allowedUrls, requiredRuntimeMode, log = console.log}) {
+export async function runScheduled({pool, targets, collector, publish, signal, maxRequests, maxTotalRequests, maxResponseBytes, allowedUrls, requiredRuntimeMode, pilotWindow, log = console.log}) {
  const lock = await pool.connect();
  let locked = false;
  try {
@@ -18,6 +19,7 @@ export async function runScheduled({pool, targets, collector, publish, signal, m
   if(targets.some(target=>target.enabled)&&requiredRuntimeMode!==undefined){const actual=await readRuntimeProvenance(lock);if(!['production','private-pilot'].includes(requiredRuntimeMode)||actual?.mode!==requiredRuntimeMode)throw Error('Scheduled database runtime mode mismatch');}
   await migrate(pool);
   await seed(pool, targets);
+  const pilot = pilotWindow ? await openPilotWindow(lock, pilotWindow) : null;
   const started = performance.now();
   const cpu = process.cpuUsage();
   let targetErrors = 0;
@@ -26,7 +28,15 @@ export async function runScheduled({pool, targets, collector, publish, signal, m
    signal.throwIfAborted();
    if(requestBudget.remaining===0){log(JSON.stringify({event:'scheduled_target_skipped',target:target.id,reason:'job_request_budget'}));continue;}
    try {
-    const result = await runTarget(pool, target, collector, {signal,requiredRuntimeMode,collectorOptions:{maxRequests,maxResponseBytes,requestBudget,allowedUrls}});
+    let attempt;
+    const scopedCollector = pilot ? {async check(...args) {
+     attempt = await pilot.reserve();
+     if (!attempt) throw Error('Private pilot window is stopped, exhausted or not due');
+     signal.throwIfAborted();
+     return collector.check(...args);
+    }} : collector;
+    const result = await runTarget(pool, target, scopedCollector, {signal,requiredRuntimeMode,collectorOptions:{maxRequests,maxResponseBytes,requestBudget,allowedUrls}});
+    if (attempt && result.status?.startsWith('healthy_')) await pilot.complete(attempt);
     log(JSON.stringify({event:'scheduled_target', target:target.id, ...result}));
    } catch (error) {
     signal.throwIfAborted();
@@ -101,6 +111,7 @@ export async function runScheduledFromEnvironment(env, {
   throw Error('Live monitoring approval has expired or has no end time');
  }
  if (active.some(target => !allowedUrls.has(new URL(target.adapter.url).href))) throw Error('Each enabled source requires its exact approved entry URL');
+ const pilotWindow = mode === 'private-pilot' ? pilotAuthorization(env, active, allowedUrls) : undefined;
  if (env.MONITOR_SCHEDULED_AT) {
   const scheduledAt = Date.parse(env.MONITOR_SCHEDULED_AT);
   if (!Number.isFinite(scheduledAt) || scheduledAt > Date.now()) throw Error('Invalid scheduled time');
@@ -108,7 +119,7 @@ export async function runScheduledFromEnvironment(env, {
   console.log(JSON.stringify({event:'scheduler_delay', delay_ms:delay}));
   if (delay > 120000) throw Error('Scheduled run missed its start window');
  }
- const maxRequests = Number(env.MONITOR_REQUEST_LIMIT ?? 8);
+ const maxRequests = Number(env.MONITOR_REQUEST_LIMIT ?? (pilotWindow ? 1 : 8));
  if (!Number.isInteger(maxRequests) || maxRequests < 1 || maxRequests > 100) throw Error('Invalid request limit');
  const maxTotalRequests=Number(env.MONITOR_JOB_REQUEST_LIMIT??Math.max(1,maxRequests*active.length));
  if(!Number.isInteger(maxTotalRequests)||maxTotalRequests<1||maxTotalRequests>1000)throw Error('Invalid job request limit');
@@ -132,7 +143,7 @@ export async function runScheduledFromEnvironment(env, {
  let collector;
  try {
   collector = collectorFactory();
-  return await runJob({pool, targets:config.targets, collector, publish, signal, maxRequests, maxTotalRequests, maxResponseBytes, allowedUrls, requiredRuntimeMode:active.length?mode:undefined});
+  return await runJob({pool, targets:config.targets, collector, publish, signal, maxRequests, maxTotalRequests, maxResponseBytes, allowedUrls, pilotWindow, requiredRuntimeMode:active.length?mode:undefined});
  } finally {
   try { await collector?.close(); } finally { await pool.end(); }
  }
