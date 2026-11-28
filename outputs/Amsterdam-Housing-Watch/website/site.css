@@ -50,3 +50,15 @@
 .detail-photos figure{border:1px solid var(--line);border-radius:12px}
 .detail-photos img{height:clamp(175px,32vw,300px)}
 @media(max-width:700px){.hero{gap:16px}.hero-photo img{height:205px}.hero-links{margin-top:12px}.hero-status{margin-top:12px}}
+
+.discovery-layout[data-map="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr);
+  gap: 1rem;
+}
+#discovery-map { min-height: 24rem; max-height: 34rem; }
+.discovery-row { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .discovery-layout[data-map="true"] { grid-template-columns: minmax(0, 1fr); }
+  #discovery-map { grid-row: 1; min-height: 16rem; }
+}

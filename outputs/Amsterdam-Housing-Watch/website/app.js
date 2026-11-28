@@ -119,7 +119,12 @@ function renderBuilding(id){
  if(b.latitude!==null){try{map=createAtlasMap(document.getElementById('detail-map'),()=>{});map?.update([b]);}catch{map=null;}}else document.getElementById('detail-map').hidden=true;
  wireHistory(id);
 }
-let listingSearch='', listingProvider='', listingState='';
+let listingSearch='', listingProvider='', listingState='', discoveryMap=false;
+function allocationNote(id){
+ const rule=applicationInformation[id]?.allocation;
+ if(rule?.status!=='verified'||!rule.text?.[getLanguage()])return '';
+ return `<p class="small">${esc(rule.text[getLanguage()])} ${link(rule.sources[0],t('source'))}</p>`;
+}
 function renderDiscovery(){
  const monitors=new Map((snapshot?.monitorStatus??[]).map(row=>[row.monitor_id,row]));
  const open=new Set(buildings().flatMap(b=>buildingAvailability(snapshot,b.building_id).listings.map(l=>l.listing_id)));
@@ -133,14 +138,21 @@ function renderDiscovery(){
   return {l,monitor,status,name:buildingName(l.building_id),room:rooms.get(l.room_type_id)};
  }).sort((a,b)=>Number(b.status==='confirmedListing')-Number(a.status==='confirmedListing')||Date.parse(b.l.observed_at)-Date.parse(a.l.observed_at));
  main.innerHTML=`<section class="page-heading"><h1>${esc(t('liveListings'))}</h1><p>${esc(t('listingIntro'))}</p>
- <a href="#/map" class="button">${esc(t('map'))}</a> <a href="#/monitoring">${esc(t('availabilityNav'))}</a></section>
+ <button type="button" id="discovery-map-toggle" aria-pressed="${discoveryMap}">${esc(t('map'))}</button> <a href="#/monitoring">${esc(t('availabilityNav'))}</a></section>
  <section class="filter-bar"><label>${esc(t('search'))}<input id="listing-search" type="search" value="${esc(listingSearch)}"></label>
  <label>${esc(t('provider'))}<select id="listing-provider"><option value="">${esc(t('allProviders'))}</option>${catalog.providers.map(p=>`<option value="${esc(p.id)}"${p.id===listingProvider?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
  <label>${esc(t('rawState'))}<select id="listing-state"><option value="">${esc(t('allListingStates'))}</option>${['confirmedListing','recentListing','unknown','stale'].map(k=>`<option value="${k}"${k===listingState?' selected':''}>${esc(t(k))}</option>`).join('')}</select></label></section>
- <section id="discovery-results" aria-live="polite"></section>`;
+ <div class="discovery-layout" data-map="${discoveryMap}"><section id="discovery-results" aria-live="polite"></section>
+ ${discoveryMap?'<div id="discovery-map" role="region" aria-label="'+esc(t('map'))+'"></div>':''}</div>`;
+ document.getElementById('discovery-map-toggle').onclick=()=>{discoveryMap=!discoveryMap;renderPreservingView();};
+ if(discoveryMap)try{map=createAtlasMap(document.getElementById('discovery-map'),id=>{location.hash=routeFor(id);});}catch{
+  document.getElementById('discovery-map').textContent=t('mapMissing');
+ }
  const update=()=>{
   const filtered=rows.filter(({l,status,name,room})=>(!listingProvider||l.provider===listingProvider)&&(!listingState||status===listingState)&&
    [name,room,l.unit_id,providerName(l.provider)].join(' ').toLocaleLowerCase().includes(listingSearch.trim().toLocaleLowerCase()));
+  const matchingBuildings=new Set(filtered.map(row=>row.l.building_id));
+  map?.update(buildings().filter(b=>!rows.length||matchingBuildings.has(b.building_id)));
   document.getElementById('discovery-results').innerHTML=`<h2>${esc(t('results',{count:filtered.length}))}</h2>`+
    (filtered.length?filtered.map(({l,monitor,status,name,room})=>`<article class="listing-row discovery-row">
    <span class="badge ${status==='confirmedListing'?'verified':'neutral'}">${esc(t(status))}</span>
@@ -149,6 +161,7 @@ function renderDiscovery(){
    ${fact('area',Number.isFinite(l.surface_area)?`${l.surface_area} m²`:null)}
    ${fact('listingMoveIn',l.available_date?date(l.available_date):null)}${fact('listingUnit',l.unit_id)}
    ${fact('lastSuccess',monitor?.last_success?date(monitor.last_success):null)}</dl>
+   ${allocationNote(l.building_id)}
    ${link(l.booking_url,t('application'))||link(l.original_listing_url,t('source'))}</article>`).join(''):
    `<div class="empty-state"><p>${esc(t(rows.length?'noResults':'listingEmpty'))}</p><a href="#/atlas">${esc(t('buildingsNav'))} →</a></div>`);
  };

@@ -19,7 +19,8 @@ try{
  // Deterministic test of external tile failure; markers/list must remain usable.
  await context.route('https://service.pdok.nl/**',r=>r.abort());
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.stack||e.message));
- await page.goto(address+'/');await page.waitForSelector('.building-card');
+ await page.goto(address+'/');await page.waitForSelector('#listing-search');
+ await page.goto(address+'/#/atlas');await page.waitForSelector('.building-card');
  assert.equal(await page.locator('.building-card').count(),17);
  await page.locator('.hero-photo img').evaluate(image=>image.decode());
  assert.ok(await page.locator('.hero-photo img').evaluate(image=>image.naturalWidth>0));
@@ -57,7 +58,7 @@ try{
  }
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.setViewportSize({width:1440,height:1000});
- await page.locator('#navigation a[href="#/"]').click();
+ await page.locator('#navigation a[href="#/atlas"]').click();
  await page.waitForSelector('.building-card');
  report.push('Unified Map and Alerts navigation and all five building details');
  await page.locator('#include-archived').check();assert.equal(await page.locator('.building-card').count(),18);
@@ -77,16 +78,16 @@ try{
  const application=page.locator('.official-actions a').first();assert.match(await application.getAttribute('href'),/^https:/);
  await page.locator('[data-section="rooms"]').click();assert.match(page.url(),/#\/buildings\/domain-diemen/);
  await page.reload();await page.waitForSelector('.room-card');assert.match(await page.locator('h1').innerText(),/Diemen/);
- await page.locator('#language').selectOption('zh-CN');assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN');assert.equal(await page.locator('#navigation a').first().innerText(),'住房地图');
+ await page.locator('#language').selectOption('zh-CN');assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN');assert.equal(await page.locator('#navigation a').first().innerText(),'实时房源');
  await page.reload();await page.waitForSelector('.room-card');assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN');
- await page.locator('#language').selectOption('nl');assert.equal(await page.locator('#navigation a').first().innerText(),'Woningatlas');await page.locator('#language').selectOption('en');
+ await page.locator('#language').selectOption('nl');assert.equal(await page.locator('#navigation a').first().innerText(),'Actuele woningen');await page.locator('#language').selectOption('en');
  await fs.mkdir(new URL('../work/website-verification/',import.meta.url),{recursive:true});
  await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:root+'work/website-verification/detail-desktop.png'});
  console.log('Acceptance stage complete');report.push('Offline catalog, archived filters, provider/search filters, markers, detail links, refresh, 3 languages and tile failure');
  await page.goto(address+'/#/monitoring');await page.waitForSelector('.monitor-building');assert.equal(await page.locator('.monitor-building').count(),5);
  await page.goto(address+'/#/history');await page.waitForSelector('#history-results');assert.match(await page.locator('#history-results').innerText(),/History is unavailable/);
  console.log('Acceptance stage complete');report.push('Disconnected monitoring and history remain navigable without fabricated inventory');
- const mobile=await context.newPage({viewport:{width:390,height:844}});mobile.on('pageerror',e=>errors.push(e.stack||e.message));await mobile.setViewportSize({width:390,height:844});await mobile.goto(address+'/');await mobile.waitForSelector('.building-card');
+ const mobile=await context.newPage({viewport:{width:390,height:844}});mobile.on('pageerror',e=>errors.push(e.stack||e.message));await mobile.setViewportSize({width:390,height:844});await mobile.goto(address+'/#/atlas');await mobile.waitForSelector('.building-card');
  assert.equal(await mobile.locator('.map-panel').isVisible(),false);await mobile.locator('[data-view="map"]').click();assert.equal(await mobile.locator('.map-panel').isVisible(),true);assert.equal(await mobile.locator('#building-list').isVisible(),false);
  await mobile.locator('[data-view="list"]').click();await mobile.locator('#search').fill('Diemen');await mobile.locator('.building-card h3 a').click();await mobile.waitForSelector('.room-card');
  for(const width of [390,320]){await mobile.setViewportSize({width,height:844});assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`No horizontal overflow at ${width}`);}
@@ -110,7 +111,7 @@ try{
  assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-scroll)<2);
  // Partial live catalogs cannot erase the directory or its provenance.
  response={contractVersion:'0',buildings:[],monitorStatus:[],roomTypes:[],listings:[],history:[]};
- await page.goto(address+'/#/');await page.locator('#search').fill('Diemen');
+ await page.goto(address+'/#/atlas');await page.locator('#search').fill('Diemen');
  await page.locator('#search').evaluate(n=>{n.focus();n.setSelectionRange(2,4);});
  await page.evaluate(()=>document.getElementById('retry').click());await page.waitForSelector('#connection.connected');
  assert.equal(await page.locator('.building-card').count(),1);
@@ -134,7 +135,7 @@ try{
  // Retrying a failed static catalog must recover without page reload.
  const recovery=await context.newPage();let failed=true;
  await recovery.route('**/website/catalog.json',async r=>failed?r.fulfill({status:503,body:'Unavailable'}):r.continue());
- await recovery.goto(address+'/');await recovery.waitForSelector('#catalog-retry');failed=false;await recovery.locator('#catalog-retry').click();await recovery.waitForSelector('.building-card');assert.equal(await recovery.locator('.building-card').count(),17);
+ await recovery.goto(address+'/#/atlas');await recovery.waitForSelector('#catalog-retry');failed=false;await recovery.locator('#catalog-retry').click();await recovery.waitForSelector('.building-card');assert.equal(await recovery.locator('.building-card').count(),17);
  console.log('Acceptance stage complete');report.push('Static catalog load failure and retry recovery');
  const build=spawnSync(process.execPath,['scripts/build-website.mjs'],{cwd:root,encoding:'utf8'});assert.equal(build.status,0,build.stderr);
  const dist=path.join(root,'work/website-dist');
@@ -260,9 +261,15 @@ try{
  await publicV0.goto(origin+'/#/history');
  await publicV0.waitForSelector('#connection.connected');
  await publicV0.waitForSelector('.timeline li');
+ await publicV0.goto(origin+"/#/");
+ await publicV0.waitForSelector(".discovery-row");
+ await publicV0.locator("#discovery-map-toggle").click();
+ await publicV0.waitForSelector("#discovery-map .leaflet-marker-icon");
+ await publicV0.locator("#discovery-map-toggle").click();
  apiDown=true;
  await publicV0.locator('#retry').click();
  await publicV0.waitForSelector('#connection.disconnected');
+ await publicV0.goto(origin+"/#/history");
  assert.match(await publicV0.locator('#history-results').innerText(),/History is unavailable/);
  await publicV0.goto(origin+'/#/application');
  await publicV0.locator('input[value=domain-diemen]').check();
@@ -278,11 +285,16 @@ try{
  await publicV0.locator('#navigation a[href="#/map"]').click();
  await publicV0.waitForSelector('.leaflet-marker-icon');
  for(const route of ['/dashboard.html','/validation.html','/local-bridge.js','/model/v0-client.js','/api/health'])assert.equal((await publicV0.request.get(origin+route)).status(),404);
+ await publicV0.goto(origin+"/#/");
+ await publicV0.waitForSelector(".discovery-row");
+ await publicV0.locator("#discovery-map-toggle").click();
+ await publicV0.waitForSelector("#discovery-map .leaflet-marker-icon");
+ await publicV0.locator("#discovery-map-toggle").click();
  apiDown=true;
  await publicV0.goto(origin+'/#/');
  await publicV0.locator('#retry').click();
  await publicV0.waitForSelector('#connection.disconnected');
- await publicV0.locator('.hero-photo img').evaluate(image=>image.decode());
+ await publicV0.waitForSelector('#discovery-results .empty-state');
  assert.equal(await publicV0.locator('#product-navigation').isVisible(),false);
  await publicV0.screenshot({path:root+'work/website-verification/home-desktop.png'});
  await publicV0.setViewportSize({width:390,height:844});

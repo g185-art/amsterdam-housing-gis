@@ -21,3 +21,14 @@ Target: 2026-11-30. Evidence snapshot: 2026-11-28. This is a local integration c
 ## Candidate rollback
 
 Discard the local `sprint/v1-beta-integration-candidate` branch or reset its unmerged changes after review. No production rollback is needed because nothing was deployed.
+
+## Priority correction checkpoint
+
+- The local sprint candidate adds a default-off supervisor that repeats the bounded scheduler, logs cycle heartbeats, backs off on failures and responds to SIGTERM. A managed host must configure restart policy. The supervisor rejects private pilot mode, which remains individually gated and one-shot.
+- Independent monitoring is not currently verified as running. The last evidenced independent zero-target cloud acceptance is E2-B on 2026-11-13 (Actions runs 43421049587 and 43421478511). The temporary Cron trigger and runner credentials were removed. No current cloud execution completion time is established.
+- Existing evidence records the Cloudflare E1 website, an empty test KV namespace, and a retained isolated Neon database with runner login disabled. Current control-plane state and availability of an approved Railway runtime were not verified. Keep the bounded scheduler as the first authorized pilot path. Consider a persistent service once a permitted source and an existing approved host are available.
+- Zero real sources are qualified. No live pipeline test or cloud soak was started. The website consumed the isolated fixture gateway in QA. Current public inventory reception has not been verified.
+- The homepage now opens on live listings with search, provider and status filters, compact results, observed facts, official links and a synchronized building map. Map, History, Buildings and Alerts remain accessible. Only evidenced building allocation guidance is shown. Unverified classification stays absent. The three supported languages remain available.
+- Founder screenshots are in `work/website-verification/home-desktop.png` and `home-mobile.png`. The preview depicts the safe empty state. Browser acceptance uses isolated fixture V0 for the data path.
+- Exact pilot release gate: obtain Student Experience written permission and founder approval for the Minervahaven URL, one GET per run, at most three runs at least 30 minutes apart in a confirmed two-hour UTC window on an isolated database. See the Gate C record for each provider, scope, and stop conditions. Any public republication requires separate approval. A real source and independent soak are pending. Two independent verified sources remain required for Public Beta.
+- Closed Beta candidate only. Founder approval is required for a private deployment surface, access scope, and reuse of any existing hosting credentials. Antigravity independent acceptance remains pending. Review should cover empty and fixture populations, filters, freshness expiry, desktop/mobile layout and official links.

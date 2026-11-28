@@ -10,6 +10,7 @@ export async function supervise(env, { signal, run = runScheduledFromEnvironment
   if (!Number.isSafeInteger(cadence) || cadence < 60000 || cadence > 3600000) {
     throw new Error('Supervisor interval must be 60–3600 seconds');
   }
+  if (env.MONITOR_RUN_MODE === 'private-pilot') throw new Error('Private pilot requires individually authorized one-shot checks');
   if (env.MONITOR_SCHEDULED_AT !== undefined) throw new Error('One-shot schedule timestamp is incompatible with supervisor mode');
   let failures = 0;
   while (!signal?.aborted) {
