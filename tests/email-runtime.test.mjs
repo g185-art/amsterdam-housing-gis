@@ -22,3 +22,10 @@ test('a private-pilot acquisition cannot run against an actual production databa
  const client={async query(sql){if(sql.includes('pg_try_advisory_lock'))return {rows:[{locked:true}]};if(sql.includes('SELECT enabled,next_check_at'))return {rows:[{enabled:true,next_check_at:null}]};if(sql.includes('SELECT runtime_id,mode'))return {rows:[{runtime_id:'00000000-0000-4000-8000-000000000001',mode:'production'}]};return {rows:[]};},release(){}};
  await assert.rejects(runTarget({connect:async()=>client},{id:'domain'},{check:async()=>{collected=true;throw Error('must not collect');}},{requiredRuntimeMode:'private-pilot'}),/runtime mode mismatch/);assert.equal(collected,false);
 });
+test('scheduled runtime mismatch rejects before migration, seed or collection',async()=>{
+ const {runScheduled}=await import('../cloud/scheduled.js');let mutations=0,collection=0;
+ const lock={async query(sql){if(sql.includes('pg_try_advisory_lock'))return {rows:[{locked:true}]};if(sql.includes('SELECT runtime_id,mode'))return {rows:[{runtime_id:'00000000-0000-4000-8000-000000000001',mode:'production'}]};if(sql.includes('pg_advisory_unlock'))return {rows:[]};mutations++;throw Error('Unexpected migration or seed');},release(){}};
+ const pool={connect:async()=>lock};
+ await assert.rejects(runScheduled({pool,targets:[{id:'domain',enabled:true}],collector:{check:()=>{collection++;}},signal:new AbortController().signal,requiredRuntimeMode:'private-pilot'}),/runtime mode mismatch/);
+ assert.equal(mutations,0);assert.equal(collection,0);
+});
