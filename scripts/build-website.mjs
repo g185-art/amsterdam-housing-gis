@@ -2,6 +2,8 @@ import {propertyPhotos} from '../outputs/Amsterdam-Housing-Watch/website/propert
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {validateSubscriptionPortal} from '../outputs/Amsterdam-Housing-Watch/model/website-client.js';
+const subscriptionPortal=validateSubscriptionPortal(process.env.WEBSITE_SUBSCRIPTIONS_URL);
 import {projectV0} from '../outputs/Amsterdam-Housing-Watch/model/v0-projection.js';
 import {parseRegistry} from '../outputs/Amsterdam-Housing-Watch/gis/registry.js';
 import {PROVIDER_REGISTRY,TARGETS} from '../outputs/Amsterdam-Housing-Watch/providers/registry.js';
@@ -34,7 +36,7 @@ if(process.argv.includes('--check')){
  }
  const endpoint=process.env.WEBSITE_V0_ENDPOINT||null;
  if(endpoint){const relative=endpoint.startsWith('/')&&!endpoint.startsWith('//');const url=new URL(endpoint,'https://public.invalid');if((!relative&&url.protocol!=='https:')||url.username||url.password||url.search||url.hash)throw Error('Use a public HTTPS or same-origin V0 endpoint without credentials or query parameters');}
- await fs.writeFile(path.join(destination,'website/config.json'),JSON.stringify({v0Endpoint:endpoint,allowLocalExtension:false})+'\n');
+ await fs.writeFile(path.join(destination,'website/config.json'),JSON.stringify({v0Endpoint:endpoint,allowLocalExtension:false,subscriptionPortal})+'\n');
  const index=await fs.readFile(path.join(destination,'index.html'),'utf8');
  await fs.writeFile(path.join(destination,'index.html'),index.replace('<body>','<body data-public-site="true">'));
  console.log('Built standalone static website in work/website-dist (no server credentials or extension runtime).');

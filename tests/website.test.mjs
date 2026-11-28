@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {createWebsiteClient,validateSnapshot,buildingAvailability,freshMonitor} from '../outputs/Amsterdam-Housing-Watch/model/website-client.js';
+import {createWebsiteClient,validateSnapshot,buildingAvailability,freshMonitor,validateSubscriptionPortal} from '../outputs/Amsterdam-Housing-Watch/model/website-client.js';
 import {messages,languages} from '../outputs/Amsterdam-Housing-Watch/website/messages.js';
 import {websiteFixture} from './helpers/website-fixture.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -53,6 +53,18 @@ test('website UI imports only public consumers and presentation modules; all cop
  for(const [key,values] of Object.entries(messages)){assert.equal(values.length,languages.length,key);assert.ok(values.every(v=>typeof v==='string'&&v.length),key);}
 });
 
+test('subscription portal is default-off and accepts only the canonical HTTPS portal URL',async()=>{
+ assert.equal(validateSubscriptionPortal(undefined),null);
+ assert.equal(validateSubscriptionPortal(''),null);
+ assert.equal(validateSubscriptionPortal('https://alerts.example/subscriptions'),'https://alerts.example/subscriptions');
+ for(const url of ['http://alerts.example/subscriptions','//alerts.example/subscriptions','https://user:pass@alerts.example/subscriptions','https://alerts.example/subscriptions?x=1','https://alerts.example/subscriptions#verify=secret','https://alerts.example/other','https://alerts.example/subscriptions/','javascript:alert(1)'])assert.throws(()=>validateSubscriptionPortal(url));
+ const client=createWebsiteClient({fetcher:async()=>new Response(JSON.stringify({subscriptionPortal:'https://alerts.example/subscriptions'}))});
+ assert.equal(await client.readSubscriptionPortal(),'https://alerts.example/subscriptions');
+ const disabled=createWebsiteClient({fetcher:async()=>new Response('{}')});
+ assert.equal(await disabled.readSubscriptionPortal(),null);
+ const bad=createWebsiteClient({fetcher:async()=>new Response(JSON.stringify({subscriptionPortal:'http://alerts.example/subscriptions'}))});
+ await assert.rejects(bad.readSubscriptionPortal());
+});
 test('public static mode never probes the visitor extension',async()=>{
  let calls=0;const c=createWebsiteClient({location:{origin:'https://housing.example',pathname:'/'},fetcher:async()=>new Response(JSON.stringify({v0Endpoint:null})),readLive:async()=>{calls++;}});
  await assert.rejects(c.readLive(),/no public V0 endpoint/);assert.equal(calls,0);
@@ -60,15 +72,15 @@ test('public static mode never probes the visitor extension',async()=>{
 test('public build removes stale files and disables extension fallback even on localhost',async()=>{
  const destination=new URL('../work/website-dist/',import.meta.url);
  await fs.mkdir(destination,{recursive:true});await fs.writeFile(new URL('.env',destination),'synthetic secret sentinel');
- const result=spawnSync(process.execPath,['scripts/build-website.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,WEBSITE_V0_ENDPOINT:'https://housing.example/api/v0'}});assert.equal(result.status,0,result.stderr);
+ const result=spawnSync(process.execPath,['scripts/build-website.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,WEBSITE_V0_ENDPOINT:'https://housing.example/api/v0',WEBSITE_SUBSCRIPTIONS_URL:'https://alerts.example/subscriptions'}});assert.equal(result.status,0,result.stderr);
  await assert.rejects(fs.stat(new URL('.env',destination)));
  const config=JSON.parse(await fs.readFile(new URL('website/config.json',destination),'utf8'));
- assert.equal(config.allowLocalExtension,false);assert.equal(config.v0Endpoint,'https://housing.example/api/v0');
+ assert.equal(config.allowLocalExtension,false);assert.equal(config.v0Endpoint,'https://housing.example/api/v0');assert.equal(config.subscriptionPortal,'https://alerts.example/subscriptions');
  await assert.rejects(fs.stat(new URL('model/v0-client.js',destination)));
  const files=await fs.readdir(destination);assert.deepEqual(files.sort(),['index.html','model','navigation.css','vendor','website']);
  let probes=0;const client=createWebsiteClient({location:{origin:'http://127.0.0.1:8765',pathname:'/'},fetcher:async()=>new Response(JSON.stringify({...config,v0Endpoint:null})),readLive:async()=>probes++});
  await assert.rejects(client.readLive(),/no public V0 endpoint/);assert.equal(probes,0);
- const reset=spawnSync(process.execPath,['scripts/build-website.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,WEBSITE_V0_ENDPOINT:''}});assert.equal(reset.status,0,reset.stderr);
+ const reset=spawnSync(process.execPath,['scripts/build-website.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,WEBSITE_V0_ENDPOINT:'',WEBSITE_SUBSCRIPTIONS_URL:''}});assert.equal(reset.status,0,reset.stderr);
 });
 test('partial or empty live responses keep static facts and all catalog buildings',async()=>{
  const {websiteBuildings}=await import('../outputs/Amsterdam-Housing-Watch/model/website-client.js');
