@@ -72,10 +72,33 @@ try {
   gateway = front;
   front.listen(Number(process.env.PORT ?? 8080), process.env.HOST ?? '::');
   await once(front, 'listening');
+  const origin = 'http://127.0.0.1:' + front.address().port;
+  const verifyPrivateGateway = async () => {
+    const [health, home, v0] = await Promise.all(['/healthz', '/', '/api/v0'].map(
+      route => fetch(origin + route, { signal: AbortSignal.timeout(10000) })));
+    if (![health, home, v0].every(response => response.ok)) throw Error('Fixture gateway verification failed');
+    await home.text();
+    const snapshot = await v0.json();
+    const state = await health.json();
+    const { rows: [counts] } = await pool.query(
+      'SELECT (SELECT count(*)::int FROM monitor_runs) AS runs, (SELECT count(*)::int FROM availability_events) AS events');
+    const currentAvailable = snapshot.listings.filter(listing => listing.current_available).length;
+    if (currentAvailable || v0.headers.get('x-ahi-data-mode') !== 'synthetic-fixture') {
+      throw Error('Fixture availability boundary violated');
+    }
+    console.log(JSON.stringify({ event: 'private_gateway_verified', at: new Date().toISOString(),
+      health: health.status, home: home.status, v0: v0.status, lastSuccess: state.lastSuccess,
+      v0LastSuccess: snapshot.monitorStatus.find(m => m.monitor_id === target.id)?.last_success ?? null,
+      listings: snapshot.listings.length, currentAvailable, ...counts }));
+  };
+  await verifyPrivateGateway();
   while (!stop.signal.aborted) {
     try { await sleep(60000, undefined, { signal: stop.signal }); }
     catch (error) { if (!stop.signal.aborted) throw error; }
-    if (!stop.signal.aborted) await cycle();
+    if (!stop.signal.aborted) {
+      await cycle();
+      await verifyPrivateGateway();
+    }
   }
 } finally {
   gateway?.close();
