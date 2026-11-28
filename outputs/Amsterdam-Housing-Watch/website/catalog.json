@@ -37,8 +37,8 @@
       "student_only": false,
       "eligibility": "当前官方订房页：Young Professional 合同最短 1 年、最长 5 年；所有公寓有收入要求。学生仅可申请 Superior Studio 1-person max.，并须有担保人；以官方资格审查为准。",
       "eligibility_source": "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx",
-      "rent_min": 1029,
-      "rent_max": 1499
+      "rent_min": 1058.95,
+      "rent_max": null
     },
     {
       "contract_version": "0",
@@ -56,8 +56,8 @@
       "student_only": false,
       "eligibility": "不同房型适用不同入住条件；不是学生专属。",
       "eligibility_source": "https://www.thisisourdomain.nl/amsterdam-south-east/home",
-      "rent_min": 498,
-      "rent_max": 2443
+      "rent_min": 498.2,
+      "rent_max": null
     },
     {
       "contract_version": "0",
@@ -405,16 +405,16 @@
       "catalogRooms": []
     },
     "domain-diemen": {
-      "source_checked_at": "2026-09-24",
-      "rent_source": "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx",
-      "rent_verified_at": "2026-09-24",
-      "rent_note": "Observed published price references, not a guarantee of current inventory or total monthly cost.",
+      "source_checked_at": "2026-11-13",
+      "rent_source": "https://www.thisisourdomain.nl/amsterdam-diemen/apartments-studios",
+      "rent_verified_at": "2026-11-13",
+      "rent_note": "Type pages show base rent from values, not a closed range. The broad Studios card has conflicting availability labels; no specific unit availability is confirmed.",
       "allocation_mode": "first_come_first_served",
       "allocation_source_url": "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx",
       "housing_source_url": "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx",
-      "service_cost_min": null,
-      "service_cost_max": null,
-      "service_cost_note": null,
+      "service_cost_min": 192,
+      "service_cost_max": 380,
+      "service_cost_note": "Provider-published monthly service charges vary by room type and are separate from base rent.",
       "eligibility_summary": "当前官方订房页：Young Professional 合同最短 1 年、最长 5 年；所有公寓有收入要求。学生仅可申请 Superior Studio 1-person max.，并须有担保人；以官方资格审查为准。",
       "room_type": "Studio / Apartment",
       "status": "active",
@@ -433,11 +433,11 @@
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 1125,
-          "rent_max": 1399,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_min": 1058.95,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-studio-diemen",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-diemen:type:1106316",
@@ -450,26 +450,26 @@
           "private_bathroom": true,
           "private_kitchen": true,
           "rent_min": 1100,
-          "rent_max": 1499,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/executive-studio-diemen---short-stay",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-diemen:type:1106317",
           "name": "Superior Plus Studio | Furnished",
           "size_m2": null,
-          "size_min_m2": 32,
+          "size_min_m2": 33,
           "size_max_m2": 49,
           "capacity": 2,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
           "rent_min": 1090,
-          "rent_max": 1499,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-plus-studio",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-diemen:type:1106315",
@@ -481,57 +481,57 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 1090,
-          "rent_max": 1399,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_min": 1060,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-apartment-unfurnished",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-diemen:type:1106319",
           "name": "1-Bedroom Apartment | Furnished",
           "size_m2": null,
-          "size_min_m2": 46,
-          "size_max_m2": 49,
+          "size_min_m2": 49,
+          "size_max_m2": 50,
           "capacity": 2,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 1125,
-          "rent_max": 1152,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_min": 1400,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-furnished-apartment",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-diemen:type:1106318",
           "name": "1-Bedroom Loft | Unfurnished",
           "size_m2": null,
-          "size_min_m2": 44,
-          "size_max_m2": 48,
-          "capacity": null,
+          "size_min_m2": 45,
+          "size_max_m2": 49,
+          "capacity": 2,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 1111,
-          "rent_max": 1152,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-diemen/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_min": 1400,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-loft",
+          "source_checked_at": "2026-11-13"
         }
       ]
     },
     "domain-south-east": {
-      "source_checked_at": "2026-09-24",
-      "rent_source": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-      "rent_verified_at": "2026-09-24",
-      "rent_note": "Observed published price references, not a guarantee of current inventory or total monthly cost.",
+      "source_checked_at": "2026-11-13",
+      "rent_source": "https://www.thisisourdomain.nl/amsterdam-south-east/home",
+      "rent_verified_at": "2026-11-13",
+      "rent_note": "Room pages show base rent from values; service charges are separate and vary by type. The current Studio Suite rent text is malformed and is left unknown. No listed amount proves a unit is available.",
       "allocation_mode": "first_come_first_served",
       "allocation_source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
       "housing_source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-      "service_cost_min": null,
-      "service_cost_max": null,
-      "service_cost_note": null,
+      "service_cost_min": 173.62,
+      "service_cost_max": 224.96,
+      "service_cost_note": "Provider-published monthly service-charge range across listed room types; the amount depends on the type and is separate from base rent.",
       "eligibility_summary": "不同房型适用不同入住条件；不是学生专属。",
       "room_type": "Studio / Apartment",
       "status": "active",
@@ -550,43 +550,43 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 2099,
-          "rent_max": 2099,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_min": 2207.56,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-2-bathroom-superior",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-south-east:type:1101758",
           "name": "2 Bedroom (monthly income required)",
-          "size_m2": null,
+          "size_m2": 55,
           "size_min_m2": 55,
           "size_max_m2": 55,
           "capacity": 4,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 1684,
-          "rent_max": 1684,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_min": 1982.61,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-apartment",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-south-east:type:1101757",
           "name": "1 Bedroom Superior (monthly income required)",
-          "size_m2": null,
-          "size_min_m2": null,
-          "size_max_m2": null,
-          "capacity": null,
-          "furnished": null,
-          "private_bathroom": null,
-          "private_kitchen": null,
-          "rent_min": 2114,
-          "rent_max": 2114,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-          "source_checked_at": "2026-09-24T15:07:30.800Z"
+          "size_m2": 60,
+          "size_min_m2": 60,
+          "size_max_m2": 60,
+          "capacity": 2,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 2139,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/1-bedroom-superior",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-south-east:type:1101756",
@@ -598,11 +598,11 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 1056.42,
-          "rent_max": 1056.42,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_min": 1083.88,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/1-bedroom-apartment",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-south-east:type:1101762",
@@ -614,27 +614,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 1077,
-          "rent_max": 1077,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/studio-suite",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-south-east:type:1101761",
           "name": "Executive Plus Studio (monthly income required)",
           "size_m2": null,
-          "size_min_m2": null,
-          "size_max_m2": null,
-          "capacity": null,
-          "furnished": null,
-          "private_bathroom": null,
-          "private_kitchen": null,
-          "rent_min": 1489,
-          "rent_max": 1568,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-          "source_checked_at": "2026-09-24T15:07:30.800Z"
+          "size_min_m2": 31,
+          "size_max_m2": 60,
+          "capacity": 2,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 1514.92,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-plus-studio-unfurnished",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-south-east:type:1101569",
@@ -647,10 +647,10 @@
           "private_bathroom": true,
           "private_kitchen": true,
           "rent_min": 498.2,
-          "rent_max": 498.2,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/standard-studio",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-south-east:type:1101571",
@@ -662,11 +662,11 @@
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 932.93,
-          "rent_max": 932.93,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_min": 1083.88,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/superior-studio-amsterdam",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-south-east:type:1101572",
@@ -678,11 +678,11 @@
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 1008.35,
-          "rent_max": 1008.35,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_min": 1042.73,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-studio-amsterdam",
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "domain-south-east:type:1101573",
@@ -694,11 +694,11 @@
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 1111.39,
-          "rent_max": 1111.39,
-          "rent_basis": "advertised_floorplan",
-          "source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
-          "source_checked_at": "2026-10-02"
+          "rent_min": 1159.4,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-plus-studio-furnished",
+          "source_checked_at": "2026-11-13"
         }
       ]
     },
@@ -843,10 +843,10 @@
       "catalogRooms": []
     },
     "se-minervahaven": {
-      "source_checked_at": "2026-09-24",
+      "source_checked_at": "2026-11-13",
       "rent_source": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-      "rent_verified_at": "2026-09-24",
-      "rent_note": "Observed published price references, not a guarantee of current inventory or total monthly cost.",
+      "rent_verified_at": "2026-11-13",
+      "rent_note": "Advertised monthly starting prices. Published price includes the provider-stated items for each type; it is not proof of a unit being available.",
       "allocation_mode": "first_come_first_served",
       "allocation_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
       "housing_source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
@@ -867,7 +867,7 @@
           "size_m2": null,
           "size_min_m2": 21,
           "size_max_m2": 30,
-          "capacity": 1,
+          "capacity": null,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -875,7 +875,7 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-10-02"
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "se-minervahaven:type:essential",
@@ -891,7 +891,7 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-09-24T15:08:59.240Z"
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "se-minervahaven:type:core%20flex",
@@ -899,15 +899,15 @@
           "size_m2": null,
           "size_min_m2": 20,
           "size_max_m2": 22,
-          "capacity": 1,
+          "capacity": null,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 1849,
+          "rent_min": 1899,
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-10-02"
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "se-minervahaven:type:core",
@@ -915,7 +915,7 @@
           "size_m2": null,
           "size_min_m2": 20,
           "size_max_m2": 22,
-          "capacity": 1,
+          "capacity": null,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -923,7 +923,7 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-10-02"
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "se-minervahaven:type:signature",
@@ -931,7 +931,7 @@
           "size_m2": null,
           "size_min_m2": 20.5,
           "size_max_m2": 26,
-          "capacity": 1,
+          "capacity": null,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -939,7 +939,7 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-10-02"
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "se-minervahaven:type:prestige%20plus",
@@ -947,7 +947,7 @@
           "size_m2": null,
           "size_min_m2": 43.2,
           "size_max_m2": 45,
-          "capacity": 1,
+          "capacity": null,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -955,7 +955,7 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-10-02"
+          "source_checked_at": "2026-11-13"
         }
       ]
     },
@@ -1060,9 +1060,9 @@
       "catalogRooms": []
     },
     "xior-karspeldreef": {
-      "source_checked_at": "2026-09-24",
+      "source_checked_at": "2026-11-13",
       "rent_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
-      "rent_verified_at": "2026-09-24",
+      "rent_verified_at": "2026-11-13",
       "rent_note": "Observed published price references, not a guarantee of current inventory or total monthly cost.",
       "allocation_mode": "direct_reservation",
       "allocation_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
@@ -1084,7 +1084,7 @@
           "size_m2": 21,
           "size_min_m2": 21,
           "size_max_m2": 21,
-          "capacity": 1,
+          "capacity": null,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -1092,7 +1092,7 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
-          "source_checked_at": "2026-10-02"
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "xior-karspeldreef:type:33960",
@@ -1108,7 +1108,7 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
-          "source_checked_at": "2026-09-24T15:05:39.522Z"
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "xior-karspeldreef:type:32251",
@@ -1124,14 +1124,14 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
-          "source_checked_at": "2026-09-24T15:05:39.522Z"
+          "source_checked_at": "2026-11-13"
         }
       ]
     },
     "xior-naritaweg": {
-      "source_checked_at": "2026-09-24",
+      "source_checked_at": "2026-11-13",
       "rent_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-      "rent_verified_at": "2026-09-24",
+      "rent_verified_at": "2026-11-13",
       "rent_note": "Observed published price references, not a guarantee of current inventory or total monthly cost.",
       "allocation_mode": "direct_reservation",
       "allocation_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
@@ -1161,7 +1161,7 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "source_checked_at": "2026-09-24T15:06:46.897Z"
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "xior-naritaweg:type:29893",
@@ -1177,7 +1177,7 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "source_checked_at": "2026-09-24T15:06:46.897Z"
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "xior-naritaweg:type:33947",
@@ -1193,7 +1193,7 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "source_checked_at": "2026-09-24T15:06:46.897Z"
+          "source_checked_at": "2026-11-13"
         },
         {
           "id": "xior-naritaweg:type:29891",
@@ -1209,7 +1209,7 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "source_checked_at": "2026-09-24T15:06:46.897Z"
+          "source_checked_at": "2026-11-13"
         }
       ]
     }
