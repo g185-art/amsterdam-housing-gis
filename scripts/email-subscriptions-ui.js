@@ -1,26 +1,44 @@
 const $=id=>document.getElementById(id);
-let session=sessionStorage.getItem('housingEmailSession');
+const copy={
+ en:{languageLabel:'Language',title:'Housing email subscriptions',intro:'No password needed. Verify your email, then select your housing targets.',emailLabel:'Email',verifyButton:'Send verification link',selectTarget:'Select a target',targetLabel:'Target',subscribeButton:'Subscribe',subscriptionsTitle:'Your subscriptions',forgetButton:'End this management session',queue:'Earlier subscriptions are dispatched first for each target. Inbox arrival order is not guaranteed. Disabling preserves your place; unsubscribing and subscribing again puts you at the end.',disclaimer:'Availability alerts remain disabled until cloud source qualification and sending are explicitly approved. An alert does not reserve a room.',verificationDisabled:'Email verification is currently unavailable. You can still browse housing information.',verificationReady:'Enter your email and select targets to request verification.',verificationRequested:'Verification requested. Check your inbox and open the link.',verified:'Email verified. Manage your subscriptions below.',enabled:'Enabled',disabled:'Disabled',enable:'Enable',disable:'Disable',unsubscribe:'Unsubscribe',saved:'Subscription saved.',sessionRemoved:'Session removed from this tab.',unavailable:'Subscription service unavailable. Please try again later.',failed:'Request failed. Your verification link or session may have expired.'},
+ 'zh-CN':{languageLabel:'语言',title:'住房邮件订阅',intro:'无需密码。验证邮箱后即可选择住房监测目标。',emailLabel:'邮箱',verifyButton:'发送验证链接',selectTarget:'选择目标',targetLabel:'监测目标',subscribeButton:'订阅',subscriptionsTitle:'你的订阅',forgetButton:'结束本次管理会话',queue:'每个目标按订阅时间依次发送提醒，但不保证邮件到达顺序。暂停不会改变排队位置；取消后重新订阅会排到队尾。',disclaimer:'在来源资格和邮件发送获得明确批准前，房源提醒保持关闭。提醒不代表房间已被保留。',verificationDisabled:'邮箱验证目前不可用。你仍可浏览房源信息。',verificationReady:'输入邮箱并选择目标以请求验证。',verificationRequested:'已请求验证，请查看邮箱并打开验证链接。',verified:'邮箱已验证，可在下方管理订阅。',enabled:'已启用',disabled:'已暂停',enable:'启用',disable:'暂停',unsubscribe:'取消订阅',saved:'订阅已保存。',sessionRemoved:'本标签页中的管理会话已清除。',unavailable:'订阅服务暂不可用，请稍后重试。',failed:'请求失败，验证链接或会话可能已过期。'},
+ nl:{languageLabel:'Taal',title:'E-mailabonnementen voor woningen',intro:'Geen wachtwoord nodig. Verifieer je e-mail en kies daarna je monitordoelen.',emailLabel:'E-mail',verifyButton:'Verificatielink versturen',selectTarget:'Kies een doel',targetLabel:'Monitordoel',subscribeButton:'Abonneren',subscriptionsTitle:'Je abonnementen',forgetButton:'Beheersessie beëindigen',queue:'Per doel worden eerdere abonnementen eerst verzonden. De aankomstvolgorde in je inbox is niet gegarandeerd. Uitschakelen behoudt je plek; opnieuw abonneren sluit achteraan aan.',disclaimer:'Beschikbaarheidsmeldingen blijven uit totdat bronkwalificatie en verzending uitdrukkelijk zijn goedgekeurd. Een melding reserveert geen kamer.',verificationDisabled:'E-mailverificatie is momenteel niet beschikbaar. Je kunt de woninginformatie wel bekijken.',verificationReady:'Vul je e-mail in en kies doelen om verificatie aan te vragen.',verificationRequested:'Verificatie aangevraagd. Controleer je inbox en open de link.',verified:'E-mail geverifieerd. Beheer hieronder je abonnementen.',enabled:'Ingeschakeld',disabled:'Uitgeschakeld',enable:'Inschakelen',disable:'Uitschakelen',unsubscribe:'Afmelden',saved:'Abonnement opgeslagen.',sessionRemoved:'Beheersessie uit dit tabblad verwijderd.',unavailable:'Abonnementsservice niet beschikbaar. Probeer het later opnieuw.',failed:'Verzoek mislukt. De link of sessie is mogelijk verlopen.'}
+};
+let session=null,targets=[],subscriptions=[],busy=false,verificationEnabled=false,language='en';
+try{session=sessionStorage.getItem('housingEmailSession');}catch{}
+try{const saved=localStorage.getItem('housingLanguage');if(copy[saved])language=saved;else if(navigator.language==='zh-CN'||navigator.language.startsWith('zh'))language='zh-CN';else if(navigator.language.startsWith('nl'))language='nl';}catch{}
+const t=key=>copy[language][key]||copy.en[key]||key;
+function translate(){document.documentElement.lang=language;$('language').value=language;for(const element of document.querySelectorAll('[data-i18n]'))element.textContent=t(element.getAttribute('data-i18n'));}
+function save(value){session=value;try{if(value)sessionStorage.setItem('housingEmailSession',value);else sessionStorage.removeItem('housingEmailSession');}catch{}}
 async function api(path,body={}){
  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',...(session?{Authorization:`Bearer ${session}`}:{})},body:JSON.stringify(body)});
- const data=await response.json();if(!response.ok)throw Error(data.error||'Request failed');return data;
+ let data={};try{data=await response.json();}catch{}
+ if(!response.ok)throw Error(data.error==='Verification sending is disabled'?'verificationDisabled':response.status===401?'failed':'unavailable');
+ return data;
 }
-async function action(fn){try{await fn();}catch(e){$('message').textContent=e.message;}}
-async function refresh(){
- const data=await api('/subscriptions/list');$('management').hidden=false;
- $('target').replaceChildren(...data.targets.map(t=>{const option=document.createElement('option');option.value=t.monitor_id;option.textContent=t.name;return option;}));
- $('subscriptions').replaceChildren(...data.subscriptions.map(s=>{
-  const row=document.createElement('li');row.append(`${data.targets.find(t=>t.monitor_id===s.monitor_id)?.name||s.monitor_id} — ${s.enabled?'Enabled':'Disabled'} — subscribed ${s.subscribed_at} `);
-  for(const [label,path,extra] of [[s.enabled?'Disable':'Enable','update',{enabled:!s.enabled}],['Unsubscribe','unsubscribe',{}]]){
-   const button=document.createElement('button');button.type='button';button.textContent=label;
-   button.onclick=()=>action(async()=>{await api(`/subscriptions/${path}`,{subscription_id:s.subscription_id,...extra});await refresh();});row.append(button);
+async function action(fn){if(busy)return;busy=true;try{await fn();}catch(error){$('message').textContent=error.message==='verificationDisabled'?t('verificationDisabled'):error.message==='failed'?t('failed'):t('unavailable');}finally{busy=false;}}
+function renderSubscriptions(){
+ $('subscriptions').replaceChildren(...subscriptions.map(subscription=>{
+  const row=document.createElement('li');row.append(`${targets.find(target=>target.monitor_id===subscription.monitor_id)?.name||subscription.monitor_id} — ${t(subscription.enabled?'enabled':'disabled')} `);
+  for(const [label,path,extra] of [[subscription.enabled?'disable':'enable','update',{enabled:!subscription.enabled}],['unsubscribe','unsubscribe',{}]]){
+   const button=document.createElement('button');button.type='button';button.textContent=t(label);button.disabled=busy;
+   button.onclick=()=>action(async()=>{await api(`/subscriptions/${path}`,{subscription_id:subscription.subscription_id,...extra});await refresh();});row.append(button);
   }return row;
- }));
+ }));$('management').hidden=false;
 }
-$('verify-request').onsubmit=e=>{e.preventDefault();action(async()=>{await api('/request-verification',{email:new FormData(e.target).get('email')});$('message').textContent='Verification requested. Check your inbox and open the link on this computer.';});};
-$('subscribe').onsubmit=e=>{e.preventDefault();action(async()=>{await api('/subscriptions/create',{monitor_id:$('target').value});await refresh();$('message').textContent='Subscription saved.';});};
-$('forget').onclick=()=>{sessionStorage.removeItem('housingEmailSession');session=null;$('management').hidden=true;$('subscriptions').replaceChildren();$('message').textContent='Session removed from this tab.';};
-action(async()=>{
+async function refresh(){const data=await api('/subscriptions/list');subscriptions=data.subscriptions||[];renderSubscriptions();}
+async function initialize(){
+ translate();
+ $('language').onchange=()=>{if(copy[$('language').value])language=$('language').value;try{localStorage.setItem('housingLanguage',language);}catch{}translate();if($('message').dataset.key)$('message').textContent=t($('message').dataset.key);if(session)renderSubscriptions();};
  const token=new URLSearchParams(location.hash.slice(1)).get('verify');
- if(token){history.replaceState(null,'','/subscriptions');session=(await api('/verify',{token})).session;sessionStorage.setItem('housingEmailSession',session);$('message').textContent='Email verified.';}
- if(session)await refresh();
-});
+ if(token){history.replaceState(null,'','/subscriptions');save((await api('/verify',{token})).session);$('message').dataset.key='verified';}
+ const status=await api('/subscriptions/targets');targets=Array.isArray(status.targets)?status.targets:[];verificationEnabled=status.verificationEnabled===true;
+ $('target').replaceChildren(...targets.map(target=>{const option=document.createElement('option');option.value=target.monitor_id;option.textContent=target.name;return option;}));
+ $('verify-request').hidden=!verificationEnabled||!!session;
+ if(session){await refresh();$('message').dataset.key='verified';$('message').textContent=t('verified');}
+ else{$('message').dataset.key=verificationEnabled?'verificationReady':'verificationDisabled';$('message').textContent=t($('message').dataset.key);}
+}
+$('verify-request').onsubmit=event=>{event.preventDefault();action(async()=>{await api('/request-verification',{email:new FormData(event.target).get('email')});$('message').dataset.key='verificationRequested';$('message').textContent=t('verificationRequested');});};
+$('subscribe').onsubmit=event=>{event.preventDefault();action(async()=>{await api('/subscriptions/create',{monitor_id:$('target').value});await refresh();$('message').dataset.key='saved';$('message').textContent=t('saved');});};
+$('forget').onclick=()=>{save(null);subscriptions=[];$('management').hidden=true;$('subscriptions').replaceChildren();$('verify-request').hidden=!verificationEnabled;$('message').dataset.key='sessionRemoved';$('message').textContent=t('sessionRemoved');};
+initialize().catch(()=>{$('verify-request').hidden=true;$('message').dataset.key='unavailable';$('message').textContent=t('unavailable');});

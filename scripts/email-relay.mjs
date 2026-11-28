@@ -28,6 +28,7 @@ export function createRelay(config){
  if(!config.ledgerDir)throw Error('Missing local ledger directory');
  if(!config.fetchImpl&&config.verificationEnabled===true&&typeof config.reserveVerification!=='function')throw Error('Real verification requires a persistent Email budget reservation');
  const emailConfigured=!!(config.apiKey&&config.from&&config.streamId&&/^[a-p]{32}$/.test(config.extensionId||''));
+ const verificationEnabled=emailConfigured&&(config.verificationEnabled===true||typeof config.fetchImpl==='function');
  const origin=`chrome-extension://${config.extensionId}`,local='http://127.0.0.1:8767',website='http://127.0.0.1:8765';
  const store=config.store||new SubscriptionStore(resolve(config.ledgerDir,'subscriptions.json'));
  const dispatcher=emailConfigured?new SubscriptionDispatcher(store,{streamId:config.streamId,send:(event,s)=>
@@ -50,7 +51,7 @@ export function createRelay(config){
   try{
    let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>16384)return reply(413,{});}
    const body=JSON.parse(raw),session=req.headers.authorization?.replace(/^Bearer /,'');
-   if(req.url==='/subscriptions/targets')return reply(200,{targets:subscriptionTargets,emailConfigured});
+   if(req.url==='/subscriptions/targets')return reply(200,{targets:subscriptionTargets,emailConfigured,verificationEnabled});
    if(!emailConfigured)return reply(503,{error:'Email delivery is not configured'});
    if(req.url==='/email'){if(!config.fetchImpl)return reply(403,{error:'Availability delivery requires the committed PostgreSQL outbox'});return reply(200,await transport.send(body));}
    if(req.url==='/request-verification'){

@@ -10,7 +10,7 @@ test('cloud API validates HTTPS origin/host/transport and never trusts forwarded
  const api=createSubscriptionAPI({publicOrigin:origin,allowedOrigins:[origin],rateLimit:async()=>true,store});
  try{for(const options of [{encrypted:false},{origin:'https://evil.invalid'},{origin:'null'},{host:'evil.invalid'}])assert.equal((await request(api,'/subscriptions/targets',{},options)).status,403);
  assert.equal((await request(api,'/email',{verified:true,synthetic:false})).status,404);
- assert.equal((await request(api,'/subscriptions/targets')).status,200);
+ const status=await request(api,'/subscriptions/targets');assert.equal(status.status,200);assert.equal(status.body.verificationEnabled,false);
  const portal=await request(api,'/subscriptions',{}, {method:'GET'});assert.equal(portal.status,200);assert.match(portal.body,/Housing email subscriptions/);assert.equal(portal.body.includes('relay and monitoring extension'),false);
  assert.equal((await request(api,'/subscriptions.js',{}, {method:'GET'})).status,200);
  }finally{api.close();await rm(dir,{recursive:true,force:true});}
@@ -18,7 +18,7 @@ test('cloud API validates HTTPS origin/host/transport and never trusts forwarded
 test('cloud API retains proof/ownership, no unauthenticated PII and immutable configured verification links',async()=>{
  const {createSubscriptionAPI}=await import('../cloud/email-api.js');const dir=await mkdtemp(join(tmpdir(),'email-api-proof-'));const store=new SubscriptionStore(join(dir,'s.json'));let sent=[],reserved=0;
  const api=createSubscriptionAPI({publicOrigin:origin,allowedOrigins:[origin],rateLimit:async()=>true,store,verificationEnabled:true,reserveVerification:async()=>{reserved++;return true;},sendVerification:async message=>{sent.push(message);return {accepted:true};}});
- try{assert.equal((await request(api,'/subscriptions/list')).status,401);
+ try{assert.equal((await request(api,'/subscriptions/targets')).body.verificationEnabled,true);assert.equal((await request(api,'/subscriptions/list')).status,401);
  assert.equal((await request(api,'/request-verification',{email:'owner@example.invalid',monitor_ids:['domain'],returnUrl:'https://evil.invalid'})).status,200);
  assert.equal(reserved,1);assert.equal(sent.length,1);assert.ok(sent[0].url.startsWith(origin+'/subscriptions#verify='));
  const token=new URL(sent[0].url).hash.slice('#verify='.length);const proof=await request(api,'/verify',{token});assert.equal(proof.status,200);
@@ -33,7 +33,7 @@ test('cloud API retains proof/ownership, no unauthenticated PII and immutable co
 test('cloud API default-off verification and bounded request policy prevent sending',async()=>{
  const {createSubscriptionAPI}=await import('../cloud/email-api.js');const dir=await mkdtemp(join(tmpdir(),'email-api-off-'));const store=new SubscriptionStore(join(dir,'s.json'));let sends=0;
  const api=createSubscriptionAPI({publicOrigin:origin,allowedOrigins:[origin],rateLimit:async()=>true,store,sendVerification:async()=>{sends++;}});
- try{assert.equal((await request(api,'/request-verification',{email:'off@example.invalid'})).status,503);assert.equal(sends,0);
+ try{assert.equal((await request(api,'/subscriptions/targets')).body.verificationEnabled,false);assert.equal((await request(api,'/request-verification',{email:'off@example.invalid'})).status,503);assert.equal(sends,0);
  assert.equal((await request(api,'/verify',{token:'x'.repeat(20000)})).status,413);
  }finally{api.close();await rm(dir,{recursive:true,force:true});}
 });
