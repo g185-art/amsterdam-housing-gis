@@ -1,5 +1,6 @@
 // Disposable PostgreSQL only. All source/mail transports are injected; no .env reads.
 import EmbeddedPostgres from 'embedded-postgres';
+import {trackTestPool,endTestPool} from './helpers/postgres-cleanup.mjs';
 import {prepareTestPostgres} from '../scripts/prepare-test-postgres.mjs';
 await prepareTestPostgres();
 import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {randomBytes} from 'node:crypto';import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ import {poolFor,migrate,seed} from '../cloud/database.js';import {configuration}
 const dir=await mkdtemp(join(tmpdir(),'email-pg-'));const password=randomBytes(20).toString('hex');const port=Number(process.env.EMAIL_TEST_PG_PORT||55448);
 const pg=new EmbeddedPostgres({databaseDir:dir,user:'emailtest',password,port,persistent:false,postgresFlags:['-h','127.0.0.1'],onLog:()=>{},onError:()=>{}});let pool;const checks=[];
 try{
- await pg.initialise();await pg.start();await pg.createDatabase('emailtest');pool=poolFor(`postgresql://emailtest:${password}@127.0.0.1:${port}/emailtest`);await migrate(pool);await migrate(pool);
+ await pg.initialise();await pg.start();await pg.createDatabase('emailtest');pool=trackTestPool(poolFor(`postgresql://emailtest:${password}@127.0.0.1:${port}/emailtest`));await migrate(pool);await migrate(pool);
  const {provisionRuntimeProvenance,assertRuntimeProvenance}=await import('../cloud/runtime-provenance.js');
  const runtime={runtimeId:'00000000-0000-4000-8000-000000000001',mode:'production'};await provisionRuntimeProvenance(pool,runtime);
  await assert.rejects(provisionRuntimeProvenance(pool,{...runtime,mode:'private-pilot'}),/mismatch/);checks.push('immutable actual database production/pilot binding');
@@ -82,4 +83,4 @@ try{
  const privacyStore=new Store(pool,{now:()=>Date.now()+31*86400000});await store.unsubscribe(s,sub.subscription_id);await privacyStore.prune();
  assert.equal((await pool.query('SELECT data FROM email_subscription_state')).rows[0].data.subscriptions.find(v=>v.subscription_id===sub.subscription_id).email,null);checks.push('retention removes unsubscribed email and expired tokens');
  console.log(JSON.stringify({checks,passed:checks.length,failed:0,real_mail_calls:0}));
-}finally{await pool?.end();await pg.stop().catch(()=>{});await rm(dir,{recursive:true,force:true});}
+}finally{await endTestPool(pool);await pg.stop().catch(()=>{});await rm(dir,{recursive:true,force:true});}
