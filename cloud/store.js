@@ -1,3 +1,4 @@
+import {readRuntimeProvenance} from './runtime-provenance.js';
 import {isProductionCollector} from './transport.js';
 import {enqueueCommittedEvents} from './email-outbox.js';
 import {randomUUID} from 'node:crypto';
@@ -28,12 +29,13 @@ export async function saveRun(client,target,result,at=new Date(),collector=null)
  await client.query(`INSERT INTO listings VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO UPDATE SET data=excluded.data,last_seen_at=excluded.last_seen_at,uncertain_since=excluded.uncertain_since`,[l.listing_id,target.id,l.building_id,typeId,l,l.last_seen,record.uncertain_since]);
  if(l.last_seen===observed_at)await client.query('INSERT INTO availability_observations VALUES($1,$2,$3,$4,$5)',[runId,l.listing_id,at,l.availability_status,l]);
  }
+ const runtime=await readRuntimeProvenance(client);
  for(const e of reduced.events){const events=[e];
  if(['NEW_LISTING','LISTING_RETURNED'].includes(e.type)&&e.after==='available')events.push({...e,event_id:e.event_id+':availability',type:'BECAME_AVAILABLE'});
  if(e.type==='LISTING_REMOVED')events.push({...e,event_id:e.event_id+':availability',type:'BECAME_UNAVAILABLE'});
  for(const item of events){
  const inserted=await client.query('INSERT INTO availability_events VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(id) DO NOTHING RETURNING id',[item.event_id,target.id,item.listing_id,item.type,at,item]);
- if(inserted.rowCount&&['NEW_LISTING','LISTING_RETURNED'].includes(item.type)&&item.after==='available')await client.query('INSERT INTO email_event_evidence VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING',[item.event_id,runId,isProductionCollector(collector)?'production':'unverified',target.adapter.url]);
+ if(inserted.rowCount&&['NEW_LISTING','LISTING_RETURNED'].includes(item.type)&&item.after==='available')await client.query('INSERT INTO email_event_evidence(event_id,run_id,provenance,source_url,runtime_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING',[item.event_id,runId,isProductionCollector(collector)&&runtime?.mode==='production'?'production':'unverified',target.adapter.url,runtime?.runtimeId??null]);
  }
  }
  const next=new Date(at.getTime()+(healthy?target.interval:Math.min(target.interval*3,10800000)));
@@ -44,11 +46,12 @@ export async function saveRun(client,target,result,at=new Date(),collector=null)
  await client.query('COMMIT');return {runId,status,events:reduced.events.length};
  }catch(e){await client.query('ROLLBACK');throw e;}
 }
-export async function runTarget(pool,target,collector,{signal,force=false,collectorOptions={}}={}){
+export async function runTarget(pool,target,collector,{signal,force=false,collectorOptions={},requiredRuntimeMode}={}){
  const client=await pool.connect();let locked=false;
  try{const {rows:[r]}=await client.query('SELECT pg_try_advisory_lock(hashtext($1)) AS locked',['housing-monitor:'+target.id]);locked=r.locked;if(!locked)return {skipped:'locked'};
  const {rows:[state]}=await client.query('SELECT enabled,next_check_at FROM monitor_state WHERE target_id=$1',[target.id]);
  if(!state?.enabled||!force&&state.next_check_at&&new Date(state.next_check_at)>new Date())return {skipped:'not_due'};
+ if(requiredRuntimeMode!==undefined){const actual=await readRuntimeProvenance(client);if(!['production','private-pilot'].includes(requiredRuntimeMode)||actual?.mode!==requiredRuntimeMode)throw Error('Acquisition database runtime mode mismatch');}
  const result=await collector.check(target,{...collectorOptions,signal});if(signal?.aborted)return {skipped:'shutdown'};
  return await saveRun(client,target,result,new Date(),collector);
  }finally{if(locked)await client.query('SELECT pg_advisory_unlock(hashtext($1))',['housing-monitor:'+target.id]).catch(()=>{});client.release();}
