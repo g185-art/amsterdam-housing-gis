@@ -1,3 +1,4 @@
+import {readRuntimeProvenance} from './runtime-provenance.js';
 import {pathToFileURL} from 'node:url';
 import {configuration} from './config.js';
 import {migrate, poolFor, seed} from './database.js';
@@ -14,6 +15,7 @@ export async function runScheduled({pool, targets, collector, publish, signal, m
   locked = result.locked;
   if (!locked) return {skipped:'another_job_running'};
   signal.throwIfAborted();
+  if(targets.some(target=>target.enabled)&&requiredRuntimeMode!==undefined){const actual=await readRuntimeProvenance(lock);if(!['production','private-pilot'].includes(requiredRuntimeMode)||actual?.mode!==requiredRuntimeMode)throw Error('Scheduled database runtime mode mismatch');}
   await migrate(pool);
   await seed(pool, targets);
   const started = performance.now();
