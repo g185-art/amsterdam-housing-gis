@@ -45,3 +45,10 @@ Discard the local `sprint/v1-beta-integration-candidate` branch or reset its unm
 - Confirmed workspace plan HOBBY via Railway API. Reported current usage $0.0079, estimated current bill $0.0081, and no workspace soft or hard usage limit.
 - Created and verified the empty Railway environment `fixture-soak` (895a265e-1239-4c56-adc1-642c27c61c33) in existing project `amsterdam-housing-v1-staging` (20d87059-0047-43ce-b32f-6cd95b005cec).
 - No app or database service has started in this environment. Founder confirmation of the metered 24-hour rehearsal cost is pending. Cloud deployment ID, endpoint, operational logs and soak start time are not yet available.
+
+## Approved deployment attempt
+
+- Founder approved the metered 24-hour fixture rehearsal. In Railway `fixture-soak`, the Postgres template deployed and Railway reported it online with `postgres-volume`.
+- Railway rejected creation of the empty `fixture-monitor` service: `Free plan resource provision limit exceeded. Please upgrade to provision more resources!` The same workspace's API continued to report HOBBY. No app deployment was created.
+- Stopped the test PostgreSQL deployment and verified Postgres Offline with its volume retained. The named fixture database was not initialized. No cloud monitor logs, private endpoint, or soak start exist yet.
+- Recovery requires Railway to reconcile the workspace entitlement or an explicitly approved isolated alternative. The pre-existing staging environment and public deployment were untouched.
