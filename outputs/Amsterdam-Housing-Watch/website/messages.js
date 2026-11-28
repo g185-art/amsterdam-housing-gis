@@ -1,5 +1,14 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+liveListings:["Live listings","实时房源","Actuele woningen"],
+buildingsNav:["Buildings","楼盘","Gebouwen"],
+listingIntro:["Explore observed listings and check the latest monitoring status.","按观察记录查找房源，并查看最新监测状态。","Bekijk waargenomen woningen en de actuele monitorstatus."],
+confirmedListing:["Available","可申请","Beschikbaar"],
+recentListing:["Recently observed","近期观察","Recent waargenomen"],
+allListingStates:["All statuses","所有状态","Alle statussen"],
+listingMoveIn:["Move-in","入住","Ingangsdatum"],
+listingUnit:["Unit","单元","Woningnummer"],
+listingEmpty:["No listing observations are available here. Browse buildings and official application links.","暂无可展示的房源观察。可浏览楼盘及官方申请入口。","Er zijn geen woningwaarnemingen. Bekijk gebouwen en officiële aanmeldlinks."],
 photoAdaptation:['Resized and cropped for display','已缩放，展示时裁切','Verkleind en bijgesneden voor weergave'],
 photoMissing:['Property photo unavailable','暂无楼宇照片','Geen gebouwfoto beschikbaar'],
 activeCoverage:['Fresh verified sources · {count}','{count} 个来源有新鲜且已验证的监测结果','{count} bronnen met actuele, geverifieerde monitoring'],
