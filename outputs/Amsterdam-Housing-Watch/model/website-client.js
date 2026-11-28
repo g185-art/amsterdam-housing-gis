@@ -19,6 +19,14 @@ export function validateSnapshot(data){
  for(const row of data.listings){const monitor=monitors.get(row.monitor_id);if(row.current_available&&!monitor)throw Error('Missing verified monitor');if(monitor)validateCurrentAvailabilityV0(row,monitor);}
  return data;
 }
+// Only the deployment owner may configure a canonical HTTPS portal.
+export function validateSubscriptionPortal(value){
+ if(value==null||value==='')return null;
+ if(typeof value!=='string'||!value.startsWith('https://'))throw Error('Subscription portal must be canonical HTTPS /subscriptions');
+ const url=new URL(value);
+ if(url.protocol!=='https:'||url.username||url.password||value!==url.origin+'/subscriptions')throw Error('Subscription portal must be canonical HTTPS /subscriptions');
+ return url.href;
+}
 export function createWebsiteClient({fetcher=globalThis.fetch,readLive=async()=> (await import('./v0-client.js')).readV0(),location=globalThis.location}={}){
  const json=async url=>{const r=await fetcher(url,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Data request failed: '+r.status);return r.json();};
  return {
@@ -26,6 +34,10 @@ export function createWebsiteClient({fetcher=globalThis.fetch,readLive=async()=>
    const data=await json(new URL('../website/catalog.json',import.meta.url));
    if(data?.catalogVersion!=='1'||data.contractVersion!=='0'||!Array.isArray(data.buildings)||!Array.isArray(data.providers)||!data.profiles)throw Error('Invalid housing catalog');
    data.buildings.forEach(b=>validateV0('Building',b));return data;
+  },
+  async readSubscriptionPortal(){
+   const config=await json(new URL('../website/config.json',import.meta.url));
+   return validateSubscriptionPortal(config.subscriptionPortal);
   },
   async readLive(){
    // Optional deployment-owned endpoint must supply V0, not the raw cloud API.
