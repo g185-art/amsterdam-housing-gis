@@ -3,6 +3,8 @@ import {snapshotPublisher} from '../cloud/snapshot-publisher.js';
 import edge from '../edge/worker.mjs';
 import {buildingAvailability} from '../outputs/Amsterdam-Housing-Watch/model/website-client.js';
 import {runScheduled, runScheduledFromEnvironment} from '../cloud/scheduled.js';
+import {openPilotWindow} from '../cloud/pilot-window.js';
+import {provisionRuntimeProvenance} from '../cloud/runtime-provenance.js';
 // Isolated real PostgreSQL integration, never connects to an existing user database.
 import EmbeddedPostgres from 'embedded-postgres';import {randomBytes} from 'node:crypto';import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import {spawn} from 'node:child_process';
 import {readCloudV0} from '../cloud/v0.js';
@@ -74,13 +76,39 @@ try{await pg.initialise();await pg.start();await pg.createDatabase('housingtest'
    <span class="button">I want this studio</span></a>`);
  }});
  const observationsBefore=await count('availability_observations');
+ await provisionRuntimeProvenance(pool,{runtimeId:'e7c40920-02c0-4a73-b9b0-27473c4604b6',mode:'private-pilot'});
  const pilot=await runScheduledFromEnvironment({
   MONITOR_RUN_MODE:'private-pilot',PILOT_DATABASE_URL:url,MONITOR_TARGETS:minerva.id,
   LIVE_MONITORING_APPROVED:'true',MONITOR_APPROVED_URLS:source,
+  PILOT_APPROVAL_STARTS_AT:new Date(Date.now()-60000).toISOString(),STUDENT_EXPERIENCE_INTERVAL_SECONDS:'1800',
   MONITOR_APPROVAL_EXPIRES_AT:new Date(Date.now()+60000).toISOString(),MONITOR_REQUEST_LIMIT:'1'
  },{collectorFactory:()=>fixtureCollector,fetcher:()=>assert.fail('Private pilot attempted KV write'),
   runJob:options=>runScheduled({...options,log:()=>{}})});
  assert.equal(pilot.published,false);
+ const gate = await openPilotWindow(pool, {start:new Date(Date.now()-60000),end:new Date(Date.now()+60000),url:source});
+ assert.equal(await gate.reserve(),undefined,'cross-window spacing still applies');
+ const {rows:[attempt]}=await pool.query('SELECT completed_healthy FROM private_pilot_attempts');
+ assert.equal(attempt.completed_healthy,true,'reservation completed only after a persisted healthy result');
+ await pool.query("UPDATE private_pilot_attempts SET attempted_at=now()-interval '105 minutes'");
+ const testWindow={start:new Date(Date.now()-110*60000),end:new Date(Date.now()+60000),url:source};
+ const capped=await openPilotWindow(pool,testWindow);
+ for(const age of [95,65,35]){
+  const reserved=await capped.reserve();
+  assert.ok(reserved);
+  await capped.complete(reserved);
+  await pool.query("UPDATE private_pilot_attempts SET attempted_at=now()-make_interval(mins => $2) WHERE attempted_at=$1",
+   [reserved.attempted_at,age]);
+ }
+ assert.equal(await capped.reserve(),undefined,'fourth attempt must be blocked after spacing has passed');
+ const recoveryWindow={...testWindow,start:new Date(Date.now()-45*60000)};
+ const recovery=await openPilotWindow(pool,recoveryWindow);
+ const interrupted=await recovery.reserve();
+ assert.ok(interrupted);
+ await pool.query("UPDATE private_pilot_attempts SET attempted_at=now()-interval '31 minutes' WHERE attempted_at=$1",[interrupted.attempted_at]);
+ assert.equal(await recovery.reserve(),undefined,'interrupted reservation stops the rest of its window');
+ const expired=await openPilotWindow(pool,{...recoveryWindow,end:new Date(Date.now()-1000)});
+ assert.equal(await expired.reserve(),undefined,'expired window cannot reserve');
+ report.checks.push('private_pilot_durable_spacing_attempt_cap_and_interruption');
  assert.equal(await count('availability_observations'),observationsBefore+1);
  assert.equal(snapshotBody,undefined);
  // Explicit offline fixture handoff to exercise KV and the edge reader separately.

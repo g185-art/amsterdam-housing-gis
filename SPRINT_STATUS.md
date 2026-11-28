@@ -69,3 +69,18 @@ Discard the local `sprint/v1-beta-integration-candidate` branch or reset its unm
 
 - Local branch `sprint/unified-closed-beta` preserves the listing-first candidate, incorporates scoped PR #5 canonical and evidence changes, and adds a private persisted monitoring endpoint. Feature reconciliation and five-property comparison are in `docs/unified-beta-reconciliation.md`.
 - Actual Railway deployment was left running throughout the integration work. Latest observed sample 2026-11-28 11:40:40 UTC: 17 runs, 3 events, no current availability, health/home/V0 HTTP 200. The new UI has local isolated PostgreSQL/browser evidence only. Trial service quota and the protected observation window block the cloud cutover.
+
+## P0 real-source integration
+
+- GitHub and the local unified baseline resolve to `351e6973cd1f0a03abe555d30a6f156af8dd8751`. Cloudflare version `36646bdf-e911-4a28-864d-0f9f07648f71` and Railway deployment `aff4bb8f-ee66-4337-bdde-7b22a0325cc7` include the subsequent fixture telemetry changes from the local worktree. Preserve those changes. The Railway fixture run and public inventory configuration were not changed in this sprint.
+- Minervahaven is the first candidate. The official FAQ confirms term-specific studio selection and FCFS booking. Retained HTML can test term and studio-type parsing, but it cannot establish current coverage or availability. No documented or authorized term catalog or availability feed was established.
+- Private pilot now requires a single exact approved HTTPS source, explicit start and expiry within a two-hour window, a 30-minute minimum interval, one GET per job, and a 120-second job limit. PostgreSQL reserves up to three attempts per window before network access. A failed, incomplete, or interrupted attempt closes that window. Keep the platform kill limit and manually review each run before allowing the next.
+- Local checks passed: 47 targeted regressions and 10 PostgreSQL integration checks with offline response fixtures. The independent review's hidden booking control and contradictory sold-out findings were fixed and covered. PostgreSQL checks cover persisted spacing, three attempts, interrupted reservations and expiry.
+- Read access, private verification, continuous collection, republication and public inventory are pending. No provider listing endpoint or email was invoked. Production remains qualification-gated and Public Beta still requires two independent sources.
+- Shortest next step: contact the official Minervahaven bookings team for a supported read-only feed, or written approval of the exact private pilot. A term-specific endpoint would require an explicitly approved URL and a separate adapter change. Setup and other source decisions are recorded in the Gate C runbook.
+
+## Risk-based source qualification
+
+- Gate C now evaluates a documented basis for each use. Individually negotiated permission is one basis, and necessary where the relevant access path requires it.
+- Minervahaven remains first for a limited private trial. The owner reported provider approval; endpoint, runner, window, cadence and retention scope still need to be recorded. Both OurDomain legacy booking routes and both Xior cloud acquisition routes remain restricted.
+- See the Gate C runbook for the five-property evidence matrix, comparator claims and proposed admission record. Existing acquisition, PostgreSQL identity, rate/window and public publication gates remain in place.

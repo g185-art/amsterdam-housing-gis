@@ -80,7 +80,9 @@ const kv = {CF_ACCOUNT_ID:'a'.repeat(32), CF_KV_NAMESPACE_ID:'b'.repeat(32), CF_
 const pilot = {
  MONITOR_RUN_MODE:'private-pilot', MONITOR_TARGETS:target, LIVE_MONITORING_APPROVED:'true',
  MONITOR_APPROVED_URLS:'https://studentexperience.com/studios?locationId=2&los=shortstay',
- PILOT_DATABASE_URL:'postgres://fixture.invalid/pilot'
+ PILOT_DATABASE_URL:'postgres://fixture.invalid/pilot',
+ PILOT_APPROVAL_STARTS_AT:new Date(Date.now()-60000).toISOString(),
+ STUDENT_EXPERIENCE_INTERVAL_SECONDS:'1800'
 };
 const future = () => new Date(Date.now()+600000).toISOString();
 const forbidden = () => assert.fail('Invalid configuration reached an external dependency');
@@ -113,18 +115,35 @@ test('approved private pilot passes the existing persistence runner only the pil
  let persisted=0;
  const result=await runScheduledFromEnvironment(approved,{
   poolFactory:url=>{assert.equal(url,pilot.PILOT_DATABASE_URL);return pool;}, collectorFactory:()=>collector, fetcher:forbidden,
-  async runJob({pool:actualPool,collector:actualCollector,publish,targets,allowedUrls}){
+  async runJob({pool:actualPool,collector:actualCollector,publish,targets,allowedUrls,maxRequests,maxTotalRequests,pilotWindow}){
    assert.equal(actualPool,pool);
    assert.equal(actualCollector,collector);
    assert.equal(publish,null);
    assert.deepEqual(targets.filter(t=>t.enabled).map(t=>t.id),[target]);
    assert.deepEqual([...allowedUrls],[pilot.MONITOR_APPROVED_URLS]);
+   assert.equal(pilotWindow.url,pilot.MONITOR_APPROVED_URLS);
+   assert.equal(maxRequests,1);
+   assert.equal(maxTotalRequests,1);
    persisted++;
    return {published:false};
   }
  });
  assert.equal(persisted,1);
  assert.deepEqual(result,{published:false});
+});
+
+test('pilot preflight blocks unsafe windows, cadence, extra URLs and request settings', async () => {
+ const approved={...pilot,MONITOR_APPROVAL_EXPIRES_AT:future()};
+ for (const invalid of [
+  {PILOT_APPROVAL_STARTS_AT:undefined},
+  {PILOT_APPROVAL_STARTS_AT:future()},
+  {MONITOR_APPROVAL_EXPIRES_AT:new Date(Date.now()+7200000).toISOString()},
+  {STUDENT_EXPERIENCE_INTERVAL_SECONDS:'1799'},
+  {MONITOR_JOB_REQUEST_LIMIT:'2'},
+  {MONITOR_REQUEST_LIMIT:'2'},
+  {MONITOR_JOB_TIMEOUT_SECONDS:'121'},
+  {MONITOR_APPROVED_URLS:pilot.MONITOR_APPROVED_URLS+',https://example.test/'},
+ ]) await assert.rejects(runScheduledFromEnvironment({...approved,...invalid},blocked),/Private pilot requires/);
 });
 
 test('zero-target test publishes only a pristine offline snapshot; no mode defaults to idle without KV', async () => {
