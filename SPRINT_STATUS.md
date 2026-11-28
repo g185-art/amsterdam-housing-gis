@@ -39,3 +39,9 @@ Discard the local `sprint/v1-beta-integration-candidate` branch or reset its unm
 - Railway read-only inspection confirmed the existing staging project and PostgreSQL volume. The only environment is named production. All four services are offline and the old worker deployment is REMOVED. No new service, environment or database was created. The workspace plan and spend headroom require founder confirmation before starting a potentially billable soak.
 - The connected Neon database answered a read-only query and has its existing monitor table. It is not the new fixture database. Cloudflare E1 returned 200 at the homepage and 503 at /api/v0. No Cloudflare configuration was changed.
 - No cloud deployment address, cloud run logs or 24-hour soak start time exists for this revision. Local acceptance and the configuration checklist are in `tests/staging-soak.mjs` and `staging/SOAK.md`.
+
+## Railway cloud execution checkpoint
+
+- Confirmed workspace plan HOBBY via Railway API. Reported current usage $0.0079, estimated current bill $0.0081, and no workspace soft or hard usage limit.
+- Created and verified the empty Railway environment `fixture-soak` (895a265e-1239-4c56-adc1-642c27c61c33) in existing project `amsterdam-housing-v1-staging` (20d87059-0047-43ce-b32f-6cd95b005cec).
+- No app or database service has started in this environment. Founder confirmation of the metered 24-hour rehearsal cost is pending. Cloud deployment ID, endpoint, operational logs and soak start time are not yet available.
