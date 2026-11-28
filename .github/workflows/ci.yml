@@ -2,7 +2,7 @@ name: V0 regression
 on:
   pull_request:
   push:
-    branches: [main, integration/v0-core-validation-website, feature/wg-public-beta-foundation, 'feature/v1-*', 'feature/v1.1-*']
+    branches: [main, integration/v0-core-validation-website, feature/wg-public-beta-foundation, 'feature/v1-*', 'feature/v1.1-*', 'feature/winston-*']
 permissions:
   contents: read
 jobs:
@@ -26,6 +26,7 @@ jobs:
       - run: npm test
       - run: node scripts/prepare-test-postgres.mjs
       - run: npm run test:email:postgres
+      - run: npm run test:email:https
       - run: npm run check:website
       - run: node scripts/build-edge.mjs
 # No secrets, deployment, live provider checks, or real notification sending.

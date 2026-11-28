@@ -14,7 +14,7 @@ async function evidence(client,eventId,qualifiedTargets,now){
  const {rows:[row]}=await client.query(`SELECT e.*,p.provenance,p.source_url,r.status AS run_status,r.checked_at,
  m.status AS monitor_status,m.enabled,m.last_check_at,m.last_successful_check_at,m.history,
  l.data AS listing,l.uncertain_since,l.last_seen_at FROM availability_events e
- JOIN email_event_evidence p ON p.event_id=e.id JOIN email_latest_runs latest ON latest.target_id=e.target_id AND latest.run_id=p.run_id JOIN monitor_runs r ON r.id=p.run_id AND r.target_id=e.target_id
+ JOIN email_event_evidence p ON p.event_id=e.id JOIN email_runtime_identity runtime ON runtime.id=1 AND runtime.mode='production' AND runtime.runtime_id=p.runtime_id JOIN email_latest_runs latest ON latest.target_id=e.target_id AND latest.run_id=p.run_id JOIN monitor_runs r ON r.id=p.run_id AND r.target_id=e.target_id
  JOIN monitor_state m ON m.target_id=e.target_id JOIN listings l ON l.id=e.listing_id AND l.target_id=e.target_id WHERE e.id=$1`,[eventId]);
  if(!row)return null;
  const target=TARGETS[row.target_id],age=now-new Date(row.observed_at).getTime();
@@ -57,15 +57,20 @@ export async function dispatchOne(pool,options={}){
  const qualifiedTargets=qualification(options),now=options.now??Date.now();
  const {dailyLimit=0,monthlyLimit=0,transport}=options;
  if(typeof transport!=='function'||![dailyLimit,monthlyLimit].every(v=>Number.isSafeInteger(v)&&v>=0))throw Error('Invalid Email worker configuration');
- const client=await pool.connect();let locked=false,inTransaction=false;
+ const client=await pool.connect();let locked=false,lockName=null,inTransaction=false;
  try{
-  // A session lock remains held across transport I/O. Expired leases cannot overtake a live sender.
-  const result=await client.query("SELECT pg_try_advisory_lock(hashtext('housing-email-dispatch')) AS locked");locked=result.rows[0].locked;if(!locked)return {status:'busy'};
   await client.query('BEGIN');inTransaction=true;
-  const {rows:[job]}=await client.query(`SELECT * FROM email_outbox WHERE
+  await client.query("SELECT pg_advisory_xact_lock(hashtext('housing-email-claim'))");
+  // Claim briefly; independent targets need not wait for another target's provider request.
+  const {rows:candidates}=await client.query(`SELECT * FROM email_outbox WHERE
    (status IN ('pending','retry') AND next_attempt_at<=$1 OR status='sending' AND lease_until<=$1)
-   ORDER BY created_at,subscribed_at,subscription_id,id LIMIT 1 FOR UPDATE`,[new Date(now)]);
-  if(!job){await client.query('COMMIT');inTransaction=false;return {status:'idle'};}
+   ORDER BY created_at,subscribed_at,subscription_id,id LIMIT 20 FOR UPDATE SKIP LOCKED`,[new Date(now)]);
+  let job;
+  for(const candidate of candidates){const name='housing-email-target:'+candidate.target_id;
+   const result=await client.query('SELECT pg_try_advisory_lock(hashtext($1)) AS locked',[name]);
+   if(result.rows[0].locked){job=candidate;locked=true;lockName=name;break;}
+  }
+  if(!job){await client.query('COMMIT');inTransaction=false;return {status:candidates.length?'busy':'idle'};}
   const terminal=async(status,code)=>{await client.query('UPDATE email_outbox SET status=$2,last_code=$3,lease_until=NULL,lease_token=NULL WHERE id=$1',[job.id,status,code]);await client.query('COMMIT');inTransaction=false;return {status,id:job.id};};
   if(job.attempts>=MAX_ATTEMPTS||new Date(job.expires_at).getTime()<=now)return await terminal('failed','attempt_or_age_limit');
   const {rows:[state]}=await client.query('SELECT data FROM email_subscription_state WHERE id=1 FOR UPDATE');
@@ -75,11 +80,12 @@ export async function dispatchOne(pool,options={}){
   const lease=randomUUID();
   await client.query("UPDATE email_outbox SET status='sending',attempts=attempts+1,lease_until=$2,lease_token=$3 WHERE id=$1",[job.id,new Date(now+LEASE_MS),lease]);
   await client.query('COMMIT');inTransaction=false;
-  // Lock preferences for the final check + transport. Unsubscribe that committed first always wins.
+  // Final authorization has a short preference lock. Requests authorized before a concurrent unsubscribe may already be in flight.
   await client.query('BEGIN');inTransaction=true;
   const {rows:[current]}=await client.query('SELECT data FROM email_subscription_state WHERE id=1 FOR UPDATE');
   const recipient=current.data.subscriptions.find(s=>s.subscription_id===job.subscription_id&&s.monitor_id===job.target_id&&s.verified===true&&s.enabled===true&&!s.unsubscribed_at&&s.email);
   const e=await evidence(client,job.event_id,qualifiedTargets,options.now??Date.now());
+  await client.query('COMMIT');inTransaction=false;
   let outcome;
   if(!recipient||!e)outcome={status:'skipped',code:'ineligible'};
   else{
@@ -91,12 +97,13 @@ export async function dispatchOne(pool,options={}){
   if(outcome.status==='accepted'&&(typeof outcome.id!=='string'||!outcome.id))outcome={status:'uncertain',code:'missing_receipt'};
   const attempt=job.attempts+1,next=now+Math.min(60000,1000*2**attempt);
   if(outcome.status==='retry'&&(attempt>=MAX_ATTEMPTS||next>=new Date(job.expires_at).getTime()))outcome={status:'failed',code:'attempt_or_age_limit'};
-  // Fence completion even if an operator has replaced the lease.
+  // Persist only a fenced completion, without keeping a transaction open across provider I/O.
+  await client.query('BEGIN');inTransaction=true;
   const updated=await client.query(`UPDATE email_outbox SET status=$3,next_attempt_at=$4,lease_until=NULL,lease_token=NULL,receipt_id=$5,last_code=$6 WHERE id=$1 AND lease_token=$2`,[job.id,lease,outcome.status,new Date(next),outcome.status==='accepted'?outcome.id:null,/^[a-zA-Z0-9_]{1,64}$/.test(outcome.code||'')?outcome.code:null]);
   if(updated.rowCount!==1)throw Error('Email lease lost');
   await client.query('COMMIT');inTransaction=false;return {status:outcome.status,id:job.id};
  }catch(error){if(inTransaction)await client.query('ROLLBACK').catch(()=>{});throw error;}
- finally{if(locked)await client.query("SELECT pg_advisory_unlock(hashtext('housing-email-dispatch'))").catch(()=>{});client.release();}
+ finally{if(locked)await client.query('SELECT pg_advisory_unlock(hashtext($1))',[lockName]).catch(()=>{});client.release();}
 }
 
 // Shared by verification and availability. Reservations are never refunded after uncertain I/O.

@@ -1,3 +1,5 @@
+> V2 update: see [Cloud email API and dispatcher V2](email-cloud-api.md) for the required database runtime binding, HTTPS subscription portal/API, target-scoped dispatcher locks and short transaction boundary. The V2 implementation supersedes the global send/preference-lock description below. Production sending remains disabled and source qualification unchanged.
+
 # PostgreSQL email MVP (disabled by default)
 
 This is an additive notification path, separate from collection and frozen V0. No live source is newly qualified. `QUALIFIED_CLOUD_TARGETS` remains empty, so production availability mail cannot currently be enqueued or sent. Offline tests inject transport functions and use a disposable database; passing them is not evidence of provider/inbox delivery.

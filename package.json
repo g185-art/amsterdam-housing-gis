@@ -23,7 +23,9 @@
     "build:website": "node scripts/build-website.mjs",
     "check:website": "node scripts/build-website.mjs --check",
     "test:website": "node --test tests/website.test.mjs",
-    "test:website:browser": "node tests/website-browser.mjs"
+    "test:website:browser": "node tests/website-browser.mjs",
+    "test:email:https": "node tests/email-cloud-https.mjs",
+    "email:api": "node cloud/email-api.js"
   },
   "devDependencies": {
     "embedded-postgres": "18.4.0-beta.17"

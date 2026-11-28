@@ -1,3 +1,4 @@
+import {assertRuntimeProvenance,runtimeExpectation} from './runtime-provenance.js';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
@@ -24,9 +25,11 @@ export function deliveryLimits(env){
 export async function runEmailWorker(env=process.env,{poolFactory=poolFor,transportFactory=createProviderTransport,signal,once=false,log=console.log}={}){
  // Disabled mode does not open a database, apply migrations, inspect credentials or create transport.
  if(env.EMAIL_SEND_ENABLED!=='true')return {status:'disabled'};
+ if(env.EMAIL_RUNTIME_MODE==='private-pilot')return {status:'disabled',reason:'private-pilot'};
+ const expected=runtimeExpectation(env);if(expected.mode!=='production')throw Error('Production Email runtime required');
  const limits=deliveryLimits(env);if(!env.DATABASE_URL||!env.RESEND_API_KEY||!env.EMAIL_FROM)throw Error('Email worker configuration required');
- const pool=poolFactory(env.DATABASE_URL),transport=transportFactory({apiKey:env.RESEND_API_KEY,from:env.EMAIL_FROM});
- let stopMaintenance;try{await migrate(pool);const store=new PostgresSubscriptionStore(pool);stopMaintenance=await startEmailMaintenance(store);
+ const pool=poolFactory(env.DATABASE_URL);let transport;
+ let stopMaintenance;try{await migrate(pool);await assertRuntimeProvenance(pool,expected);transport=transportFactory({apiKey:env.RESEND_API_KEY,from:env.EMAIL_FROM});const store=new PostgresSubscriptionStore(pool);stopMaintenance=await startEmailMaintenance(store);
   let result;do{if(signal?.aborted)break;result=await dispatchOne(pool,{...limits,enabled:true,transport});
    log(JSON.stringify({operation:'email-outbox',status:result.status,id:result.id??null}));
    if(!once)await sleep(1000,null,{signal}).catch(()=>{});
