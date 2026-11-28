@@ -55,6 +55,7 @@ try {
   if (process.env.AHI_TEST_WAIT_FOR_CYCLE === 'true') {
     await sleep(65000);
     const refreshed = await (await fetch('http://127.0.0.1:55458/api/v0')).json();
+    assert.equal(refreshed.history.length, body.history.length);
     assert.ok(Date.parse(refreshed.monitorStatus.find(row => row.monitor_id === 'student-experience').last_success) > Date.parse(second.lastSuccess));
     console.log('PASS: private V0 advanced on the next autonomous fixture cycle');
   }

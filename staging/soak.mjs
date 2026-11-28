@@ -16,7 +16,7 @@ if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.pathname !== '/a
 const pool = poolFor(url.href);
 const stop = new AbortController();
 for (const name of ['SIGTERM', 'SIGINT']) process.once(name, () => stop.abort());
-const config = configuration({ MONITOR_TARGETS: 'student-experience' });
+const config = configuration({ MONITOR_TARGETS: 'student-experience', STUDENT_EXPERIENCE_INTERVAL_SECONDS: '60' });
 const target = config.targets.find(t => t.enabled);
 const fixture = {
   check: async () => ({
