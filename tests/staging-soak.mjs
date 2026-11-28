@@ -43,12 +43,48 @@ try {
   await pg.start();
   await pg.createDatabase('ahi_fixture_soak');
   const first = await start();
+  const telemetry = await (await fetch("http://127.0.0.1:55458/api/monitoring")).json();
+  assert.equal(telemetry.mode, "fixture");
+  assert.equal(telemetry.executions, 1);
+  assert.equal(telemetry.enabledRealSources, 0);
+  assert.equal(telemetry.lastSuccess, first.lastSuccess);
   const snap = await fetch('http://127.0.0.1:55458/api/v0');
   assert.equal(snap.headers.get('x-ahi-data-mode'), 'synthetic-fixture');
   const body = await snap.json();
   assert.ok(body.listings.length > 0);
   assert.ok(body.listings.every(row => !row.current_available));
   assert.equal((await fetch('http://127.0.0.1:55458/')).status, 200);
+  if (process.env.AHI_TEST_BROWSER === 'true') {
+    const { chromium } = await import('playwright');
+    const { mkdir } = await import('node:fs/promises');
+    const path = 'work/unified-verification/';
+    await mkdir(path, { recursive: true });
+    const browser = await chromium.launch({ headless: true });
+    try {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
+      for (const [route, selector, file] of [
+        ['', '.discovery-row', 'home'],
+        ['monitoring', '#runtime-evidence', 'monitoring'],
+        ['map', '.leaflet-marker-icon', 'map'],
+        ['buildings/se-minervahaven', '.room-card', 'minervahaven'],
+        ['buildings/xior-karspeldreef', '.room-card', 'xior-karspeldreef'],
+        ['buildings/xior-naritaweg', '.room-card', 'xior-naritaweg'],
+        ['buildings/domain-south-east', '.room-card', 'ourdomain-south-east'],
+        ['buildings/domain-diemen', '.room-card', 'ourdomain-diemen'],
+      ]) {
+        await page.goto('http://127.0.0.1:55458/#/' + route);
+        await page.waitForSelector(selector);
+        if (file.startsWith('xior')) assert.match(await page.locator('.detail-content .notice').first().innerText(), /13 November 2026/);
+        if (file === 'monitoring') assert.match(await page.locator(selector).innerText(), /Recorded executions/);
+        await page.screenshot({ path: path + file + '.png' });
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto('http://127.0.0.1:55458/#/monitoring');
+      await page.waitForSelector('#runtime-evidence');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.screenshot({ path: path + 'monitoring-mobile.png' });
+    } finally { await browser.close(); }
+  }
   await stopChild();
   const second = await start();
   assert.equal(first.lastSuccess, second.lastSuccess);

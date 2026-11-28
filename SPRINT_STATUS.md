@@ -64,3 +64,8 @@ Discard the local `sprint/v1-beta-integration-candidate` branch or reset its unm
 - The Railway private endpoint is `http://housing-worker.railway.internal:8080/`, with `/healthz` and `/api/v0`. Verified an active private endpoint and no TCP proxy. Railway confirmed SUCCESS and stopped=false. External browser access and a cloud stale/failure injection are not yet verified.
 - First measured resources: 124 MB current RAM, 179 MB observed max, 0.05 vCPU observed max, and 87 MB of 500 MB volume. Usage was within Trial and no plan upgrade or card was applied.
 - The 24-hour Trial soak was started after the third autonomous verification at 2026-11-28 11:28:39.727 UTC (19:28:39.727 Asia/Shanghai). Earliest full-window check is 2026-11-29 19:28:39.727 Asia/Shanghai. The private fixture service remains running. Use Stop for this deployment only if necessary, retaining the volume. No real listing collection or email was enabled.
+
+## Unified Closed Beta integration checkpoint
+
+- Local branch `sprint/unified-closed-beta` preserves the listing-first candidate, incorporates scoped PR #5 canonical and evidence changes, and adds a private persisted monitoring endpoint. Feature reconciliation and five-property comparison are in `docs/unified-beta-reconciliation.md`.
+- Actual Railway deployment was left running throughout the integration work. Latest observed sample 2026-11-28 11:40:40 UTC: 17 runs, 3 events, no current availability, health/home/V0 HTTP 200. The new UI has local isolated PostgreSQL/browser evidence only. Trial service quota and the protected observation window block the cloud cutover.

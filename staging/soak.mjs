@@ -7,6 +7,7 @@ import { poolFor, migrate, seed } from '../cloud/database.js';
 import { runTarget } from '../cloud/store.js';
 import { readCloudV0 } from '../cloud/v0.js';
 import { createGateway } from './gateway.mjs';
+import { readFixtureMonitoring } from './monitoring.mjs';
 
 if (process.env.AHI_FIXTURE_SOAK_ENABLED !== 'true') throw Error('Fixture soak disabled');
 const url = new URL(process.env.SYNTHETIC_DATABASE_URL);
@@ -27,6 +28,7 @@ const fixture = {
 };
 
 let api, gateway, lastSuccess;
+const startedAt = new Date().toISOString();
 try {
   const { rows: [database] } = await pool.query('SELECT current_database() AS name');
   if (database.name !== 'ahi_fixture_soak') throw Error('Unexpected soak database');
@@ -62,7 +64,14 @@ try {
   handler.prependListener('request', (req, res) => {
     res.setHeader('X-AHI-Data-Mode', 'synthetic-fixture');
   });
-  const front = http.createServer((req, res) => {
+  const front = http.createServer(async (req, res) => {
+    if (req.method === 'GET' && req.url === '/api/monitoring') {
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'no-store');
+      try { res.end(JSON.stringify(await readFixtureMonitoring(pool, lastSuccess, startedAt))); }
+      catch { res.writeHead(503).end('{"error":"Monitoring evidence unavailable"}'); }
+      return;
+    }
     if (req.method === 'GET' && req.url === '/healthz') {
       const healthy = lastSuccess && Date.now() - new Date(lastSuccess).getTime() < 300000;
       res.writeHead(healthy ? 200 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
