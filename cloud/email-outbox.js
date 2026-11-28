@@ -62,9 +62,11 @@ export async function dispatchOne(pool,options={}){
   await client.query('BEGIN');inTransaction=true;
   await client.query("SELECT pg_advisory_xact_lock(hashtext('housing-email-claim'))");
   // Claim briefly; independent targets need not wait for another target's provider request.
-  const {rows:candidates}=await client.query(`SELECT * FROM email_outbox WHERE
-   (status IN ('pending','retry') AND next_attempt_at<=$1 OR status='sending' AND lease_until<=$1)
-   ORDER BY created_at,subscribed_at,subscription_id,id LIMIT 20 FOR UPDATE SKIP LOCKED`,[new Date(now)]);
+  const {rows:candidates}=await client.query(`SELECT * FROM email_outbox WHERE id IN (
+    SELECT DISTINCT ON (target_id) id FROM email_outbox WHERE
+     (status IN ('pending','retry') AND next_attempt_at<=$1 OR status='sending' AND lease_until<=$1)
+     ORDER BY target_id,created_at,subscribed_at,subscription_id,id
+   ) ORDER BY created_at,subscribed_at,subscription_id,id FOR UPDATE SKIP LOCKED`,[new Date(now)]);
   let job;
   for(const candidate of candidates){const name='housing-email-target:'+candidate.target_id;
    const result=await client.query('SELECT pg_try_advisory_lock(hashtext($1)) AS locked',[name]);

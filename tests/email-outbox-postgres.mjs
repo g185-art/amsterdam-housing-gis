@@ -65,6 +65,8 @@ try{
  const rateRestart=apiRateLimiter(pool,'fixture-rate-secret-32-characters-long',{perClient:2,global:3});assert.equal(await rateRestart('synthetic-ip-2'),true);assert.equal(await rateRestart('synthetic-ip-3'),false);
  assert.equal(JSON.stringify((await pool.query('SELECT subject FROM email_api_limits')).rows).includes('synthetic-ip'),false);checks.push('persistent keyed API client/global limits survive restart without raw IP');
  await seed(pool,configuration({MONITOR_TARGETS:'domain,domain-diemen'}).targets);await store.subscribe(s,'domain');
+ for(let i=0;i<24;i++){const proof=await store.verify((await store.challenge(`queue${i}@example.invalid`)).token);await store.subscribe(proof,'domain-diemen');}
+ await store.transact(db=>{for(const row of db.subscriptions.filter(v=>v.monitor_id==='domain-diemen'))row.subscribed_at=new Date(Date.now()-1000).toISOString();return null;});
  for(const id of ['domain-diemen','domain']){const selected=configuration({}).targets.find(t=>t.id===id);const parallelRun=await runTarget(pool,selected,{check:async()=>({plans:[{sourceId:'unit_parallel',entityType:'unit',providerListingId:'parallel',roomTypeId:'1106316',name:'Synthetic parallel',status:'available'}],complete_unit_types:['1106316']})},{force:true});
   await pool.query("UPDATE email_event_evidence SET provenance='production',runtime_id='00000000-0000-4000-8000-000000000001' WHERE run_id=$1",[parallelRun.runId]);
   const tx=await pool.connect();try{await tx.query('BEGIN');await enqueueCommittedEvents(tx,{runId:parallelRun.runId,qualifiedTargets:['domain','domain-diemen']});await tx.query('COMMIT');}finally{tx.release();}
@@ -75,7 +77,7 @@ try{
  try{await Promise.race([entered,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Expected first target dispatch')),2000);})]);clearTimeout(timeout);
   assert.equal((await dispatchOne(pool,parallelOptions)).status,'accepted','Independent target must not wait on slow provider');
  }finally{clearTimeout(timeout);releaseSlow?.();await slow;}
- checks.push('independent target dispatch proceeds while another provider call is pending');
+ checks.push('independent target head dispatch bypasses more than20 pending rows of a locked target');
  const {PostgresSubscriptionStore:Store}=await import('../cloud/email-store.js');
  const privacyStore=new Store(pool,{now:()=>Date.now()+31*86400000});await store.unsubscribe(s,sub.subscription_id);await privacyStore.prune();
  assert.equal((await pool.query('SELECT data FROM email_subscription_state')).rows[0].data.subscriptions.find(v=>v.subscription_id===sub.subscription_id).email,null);checks.push('retention removes unsubscribed email and expired tokens');

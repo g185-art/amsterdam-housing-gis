@@ -6,7 +6,7 @@ import {transport} from './transport.js';
 import {readCloudV0, QUALIFIED_CLOUD_TARGETS} from './v0.js';
 import {hasSnapshotWriteConfig, snapshotPublisher} from './snapshot-publisher.js';
 
-export async function runScheduled({pool, targets, collector, publish, signal, maxRequests, allowedUrls, log = console.log}) {
+export async function runScheduled({pool, targets, collector, publish, signal, maxRequests, allowedUrls, requiredRuntimeMode, log = console.log}) {
  const lock = await pool.connect();
  let locked = false;
  try {
@@ -22,7 +22,7 @@ export async function runScheduled({pool, targets, collector, publish, signal, m
   for (const target of targets.filter(target => target.enabled)) {
    signal.throwIfAborted();
    try {
-    const result = await runTarget(pool, target, collector, {signal,collectorOptions:{maxRequests,allowedUrls}});
+    const result = await runTarget(pool, target, collector, {signal,requiredRuntimeMode,collectorOptions:{maxRequests,allowedUrls}});
     log(JSON.stringify({event:'scheduled_target', target:target.id, ...result}));
    } catch (error) {
     signal.throwIfAborted();
@@ -124,7 +124,7 @@ export async function runScheduledFromEnvironment(env, {
  let collector;
  try {
   collector = collectorFactory();
-  return await runJob({pool, targets:config.targets, collector, publish, signal, maxRequests, allowedUrls});
+  return await runJob({pool, targets:config.targets, collector, publish, signal, maxRequests, allowedUrls, requiredRuntimeMode:active.length?mode:undefined});
  } finally {
   try { await collector?.close(); } finally { await pool.end(); }
  }
