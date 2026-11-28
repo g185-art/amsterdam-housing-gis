@@ -18,6 +18,7 @@
     "test:cloud": "node --test tests/cloud.test.mjs",
     "test:cloud:postgres": "node tests/cloud-postgres.mjs",
     "test:email:postgres": "node tests/email-outbox-postgres.mjs",
+    "test:refresh:postgres": "node tests/cloud-refresh-postgres.mjs",
     "dev": "node scripts/serve-gis.mjs",
     "dev:all": "node scripts/dev-all.mjs",
     "build:website": "node scripts/build-website.mjs",

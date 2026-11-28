@@ -27,6 +27,7 @@ jobs:
       - run: node scripts/prepare-test-postgres.mjs
       - run: npm run test:email:postgres
       - run: npm run test:email:https
+      - run: npm run test:refresh:postgres
       - run: npm run check:website
       - run: node scripts/build-edge.mjs
 # No secrets, deployment, live provider checks, or real notification sending.
