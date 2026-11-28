@@ -6,7 +6,7 @@ export const subscriptionTargets=Object.values(TARGETS).filter(t=>t.active&&t.mo
 const validTarget=id=>subscriptionTargets.some(t=>t.monitor_id===id);
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const token=()=>randomBytes(32).toString('hex');
-const emailAddress=value=>{
+export const emailAddress=value=>{
  if(typeof value!=='string'||value.length>254||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()))throw Error('Invalid email');
  return value.trim().toLowerCase();
 };
@@ -27,8 +27,10 @@ export class SubscriptionStore{
   if(!Array.isArray(monitor_ids)||monitor_ids.length>subscriptionTargets.length||!monitor_ids.every(validTarget))throw Error('Invalid targets');
   const email=emailAddress(input),now=this.now();
   db.challenges=db.challenges.filter(c=>c.expires>now);db.sessions=db.sessions.filter(s=>s.expires>now);
-  if(db.challenges.some(c=>c.email===email&&now-c.created<60000))throw Error('Wait one minute before requesting another link');
-  if(db.challenges.filter(c=>now-c.created<3600000).length>=100)throw Error('Verification rate limit');
+  db.verificationRequests=(db.verificationRequests||[]).filter(c=>now-c.created<3600000);
+  if(db.verificationRequests.some(c=>c.email===email&&now-c.created<60000))throw Error('Wait one minute before requesting another link');
+  if(db.verificationRequests.length>=100)throw Error('Verification rate limit');
+  db.verificationRequests.push({email,created:now});
   const secret=token();db.challenges=db.challenges.filter(c=>c.email!==email);
   db.challenges.push({email,monitor_ids:[...new Set(monitor_ids)],hash:hash(secret),created:now,expires:now+15*60000});return {email,token:secret};
  });}
@@ -75,7 +77,7 @@ export class SubscriptionDispatcher{
   const task=(this.queues.get(target)||Promise.resolve()).then(async()=>{
    const key=hash(`${this.streamId}:${target}:${event.id}`);
    const batch=await this.store.transact(db=>{
-    if(db.batches[key])return {duplicate:true,accepted:db.batches[key].status==='finished'&&db.batches[key].receipts.every(r=>r.accepted===true)};
+    if(db.batches[key]){const b=db.batches[key],empty=b.status==='finished'&&!b.receipts.length;return {duplicate:true,accepted:b.status==='finished'&&b.receipts.length>0&&b.receipts.every(r=>r.accepted===true),status:empty?'skipped':b.status,reason:empty?'no_recipients':null,count:b.receipts.length};}
     const subscriptions=this.store.ordered(db,target).filter(s=>Date.parse(s.subscribed_at)<=Date.parse(event.detectedAt));
     db.batches[key]={event_id:event.id,monitor_id:target,subscriptions:subscriptions.map(s=>s.subscription_id),status:'pending',receipts:[]};return subscriptions;
    });
@@ -89,7 +91,7 @@ export class SubscriptionDispatcher{
     catch{receipts.push({subscription_id:current.subscription_id,accepted:false});}
    }
    await this.store.transact(db=>{db.batches[key].status='finished';db.batches[key].receipts=receipts;return null;});
-   return {accepted:receipts.every(r=>r.accepted===true),id:key,count:receipts.length};
+   return {accepted:receipts.length>0&&receipts.every(r=>r.accepted===true),status:receipts.length?'finished':'skipped',reason:receipts.length?null:'no_recipients',id:key,count:receipts.length};
   });this.queues.set(target,task.catch(()=>{}));return task;
  }
 }

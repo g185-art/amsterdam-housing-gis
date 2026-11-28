@@ -1,3 +1,5 @@
+> Phase 3 safety update: this document describes the historical local V0 contract. Real availability delivery through the legacy localhost JSON ingestion and fixed-recipient fallback is now blocked. For current PostgreSQL subscriptions, shared persistent budgets and the committed-event outbox, see [Email outbox MVP](email-outbox.md). Runtime sending is disabled by default and no cloud target is newly qualified. Fixture-injected offline tests remain supported.
+
 # V0 local Email subscriptions
 
 HistoryEvent → existing EmailChannel → local relay → verified subscribers → Email API.

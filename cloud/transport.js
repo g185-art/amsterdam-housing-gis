@@ -5,9 +5,12 @@ globalThis.DOMParser=DOMParser;
 const root=new URL('../outputs/Amsterdam-Housing-Watch/',import.meta.url);
 const manifest=JSON.parse(await fs.readFile(new URL('manifest.json',root)));
 const scripts=await Promise.all(manifest.content_scripts[0].js.filter(f=>f!=='content.js').map(f=>fs.readFile(new URL(f,root),'utf8')));
-export function transport({fetcher=fetch,launcher=chromium}={}){
+const productionCollectors=new WeakMap();
+export const isProductionCollector=collector=>productionCollectors.get(collector)===collector?.check;
+export function transport(options){
+ const {fetcher=fetch,launcher=chromium}=options||{};
  let browserTask;
- return {async check(target,{signal,maxRequests=Infinity,allowedUrls}={}){
+ const collector={async check(target,{signal,maxRequests=Infinity,allowedUrls}={}){
  signal?.throwIfAborted();
  const bounded=Number.isFinite(maxRequests);
  let count=0,exhausted=false;
@@ -43,4 +46,6 @@ export function transport({fetcher=fetch,launcher=chromium}={}){
  }finally{signal?.removeEventListener('abort',cancel);}
  }catch(e){return {error:stage==='parser'?'structure':'network',message:'Headless source check failed: '+e.name,plans:[]};}finally{await context?.close().catch(()=>{});}
  },async close(){if(browserTask)await (await browserTask).close();}};
+ if(options===undefined)productionCollectors.set(collector,collector.check);
+ return collector;
 }

@@ -21,9 +21,8 @@ export async function runScheduled({pool, targets, collector, publish, signal, m
   let targetErrors = 0;
   for (const target of targets.filter(target => target.enabled)) {
    signal.throwIfAborted();
-   const boundedCollector = {check: (selected, options) => collector.check(selected, {...options, maxRequests, allowedUrls})};
    try {
-    const result = await runTarget(pool, target, boundedCollector, {signal});
+    const result = await runTarget(pool, target, collector, {signal,collectorOptions:{maxRequests,allowedUrls}});
     log(JSON.stringify({event:'scheduled_target', target:target.id, ...result}));
    } catch (error) {
     signal.throwIfAborted();

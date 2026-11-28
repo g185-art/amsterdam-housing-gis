@@ -10,6 +10,7 @@ import {formatAvailability} from '../outputs/Amsterdam-Housing-Watch/notificatio
 export function createEmailTransport({apiKey,from,to,streamId,ledgerDir,fetchImpl=fetch}) {
  if(!apiKey||!from||!to||!streamId||!ledgerDir)throw Error('Missing Email environment configuration');
  return {async send(event){
+  if(fetchImpl===fetch)throw Error('Legacy availability delivery disabled; use the committed PostgreSQL outbox');
   if(event.type!=='AVAILABILITY_DETECTED'||event.availability!=='available'||typeof event.id!=='string'||!event.id||!Number.isFinite(Date.parse(event.detectedAt))||Date.now()-Date.parse(event.detectedAt)>180000||Date.parse(event.detectedAt)>Date.now())throw Error('Invalid or stale availability event');
   const key=createHash('sha256').update(`${streamId}:${event.id}`).digest('hex');
   await mkdir(ledgerDir,{recursive:true,mode:0o700});
@@ -25,9 +26,10 @@ export function createEmailTransport({apiKey,from,to,streamId,ledgerDir,fetchImp
 }
 export function createRelay(config){
  if(!config.ledgerDir)throw Error('Missing local ledger directory');
+ if(!config.fetchImpl&&config.verificationEnabled===true&&typeof config.reserveVerification!=='function')throw Error('Real verification requires a persistent Email budget reservation');
  const emailConfigured=!!(config.apiKey&&config.from&&config.streamId&&/^[a-p]{32}$/.test(config.extensionId||''));
  const origin=`chrome-extension://${config.extensionId}`,local='http://127.0.0.1:8767',website='http://127.0.0.1:8765';
- const store=new SubscriptionStore(resolve(config.ledgerDir,'subscriptions.json'));
+ const store=config.store||new SubscriptionStore(resolve(config.ledgerDir,'subscriptions.json'));
  const dispatcher=emailConfigured?new SubscriptionDispatcher(store,{streamId:config.streamId,send:(event,s)=>
   createEmailTransport({...config,to:s.email,streamId:`${config.streamId}:subscription:${s.subscription_id}`}).send(event)}):null;
  const transport=emailConfigured&&config.testFallback===true ? createEmailTransport(config) : dispatcher;
@@ -50,9 +52,11 @@ export function createRelay(config){
    const body=JSON.parse(raw),session=req.headers.authorization?.replace(/^Bearer /,'');
    if(req.url==='/subscriptions/targets')return reply(200,{targets:subscriptionTargets,emailConfigured});
    if(!emailConfigured)return reply(503,{error:'Email delivery is not configured'});
-   if(req.url==='/email')return reply(200,await transport.send(body));
+   if(req.url==='/email'){if(!config.fetchImpl)return reply(403,{error:'Availability delivery requires the committed PostgreSQL outbox'});return reply(200,await transport.send(body));}
    if(req.url==='/request-verification'){
+    if(!config.fetchImpl&&config.verificationEnabled!==true)return reply(503,{error:'Verification sending is disabled'});
     const challenge=await store.challenge(body.email,body.monitor_ids);
+    if(config.reserveVerification&&!await config.reserveVerification())return reply(429,{error:'Email budget exhausted'});
     console.info('email-verification: Resend request started');
     const response=await (config.fetchImpl||fetch)('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${config.apiKey}`,'Content-Type':'application/json'},body:JSON.stringify({from:config.from,to:[challenge.email],subject:'Verify your housing alert email',text:`Verify your email to manage housing subscriptions. This link expires in 15 minutes. Open on the computer running the local relay:\n${website}/dashboard.html#verify=${challenge.token}\nIf you did not request this, ignore it.`}),signal:AbortSignal.timeout(12000)});
     const receipt=await response.json().catch(()=>({}));
@@ -74,6 +78,6 @@ export function createRelay(config){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const e=process.env;
- const server=createRelay({apiKey:e.RESEND_API_KEY,from:e.EMAIL_FROM,to:e.EMAIL_TO,streamId:e.HOUSING_STREAM_ID,extensionId:e.EMAIL_EXTENSION_ID,ledgerDir:resolve('work/email-delivery'),testFallback:e.EMAIL_TEST_FALLBACK==='true'});
+ const server=createRelay({apiKey:e.RESEND_API_KEY,from:e.EMAIL_FROM,to:e.EMAIL_TO,streamId:e.HOUSING_STREAM_ID,extensionId:e.EMAIL_EXTENSION_ID,ledgerDir:resolve('work/email-delivery'),testFallback:e.EMAIL_TEST_FALLBACK==='true',verificationEnabled:e.EMAIL_VERIFICATION_ENABLED==='true'});
  server.listen(8767,'127.0.0.1',()=>console.log('Email relay: http://127.0.0.1:8767 /subscriptions (acceptance is not inbox delivery)'));
 }

@@ -24,6 +24,8 @@ jobs:
           version: '10.17.1'
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: npm test
+      - run: node scripts/prepare-test-postgres.mjs
+      - run: npm run test:email:postgres
       - run: npm run check:website
       - run: node scripts/build-edge.mjs
 # No secrets, deployment, live provider checks, or real notification sending.
