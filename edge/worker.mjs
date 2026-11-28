@@ -1,9 +1,12 @@
+import { serveFixtureTelemetry } from './fixture-telemetry.mjs';
+
 const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://service.pdok.nl; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
 
 export default {
  async fetch(request, env) {
   const url = new URL(request.url);
   const headers = {'Content-Security-Policy':policy, 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer'};
+  if (url.pathname === '/api/monitoring') return serveFixtureTelemetry(request, env, headers);
   if (url.pathname === '/api/v0') {
    Object.assign(headers, {'Content-Type':'application/json', 'Cache-Control':'no-store'});
    if (url.search) return new Response(null, {status:404, headers});

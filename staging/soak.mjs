@@ -7,6 +7,7 @@ import { poolFor, migrate, seed } from '../cloud/database.js';
 import { runTarget } from '../cloud/store.js';
 import { readCloudV0 } from '../cloud/v0.js';
 import { createGateway } from './gateway.mjs';
+import { createFixturePublisher } from './publish-telemetry.mjs';
 import { readFixtureMonitoring } from './monitoring.mjs';
 
 if (process.env.AHI_FIXTURE_SOAK_ENABLED !== 'true') throw Error('Fixture soak disabled');
@@ -30,6 +31,7 @@ const fixture = {
 let api, gateway, lastSuccess;
 const startedAt = new Date().toISOString();
 try {
+  const publish = createFixturePublisher(pool, startedAt, process.env.FIXTURE_TELEMETRY_TOKEN);
   const { rows: [database] } = await pool.query('SELECT current_database() AS name');
   if (database.name !== 'ahi_fixture_soak') throw Error('Unexpected soak database');
   await migrate(pool);
@@ -101,12 +103,14 @@ try {
       listings: snapshot.listings.length, currentAvailable, ...counts }));
   };
   await verifyPrivateGateway();
+  await publish();
   while (!stop.signal.aborted) {
     try { await sleep(60000, undefined, { signal: stop.signal }); }
     catch (error) { if (!stop.signal.aborted) throw error; }
     if (!stop.signal.aborted) {
       await cycle();
       await verifyPrivateGateway();
+      await publish();
     }
   }
 } finally {

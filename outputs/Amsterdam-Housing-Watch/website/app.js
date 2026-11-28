@@ -185,18 +185,19 @@ async function refreshMonitoring(){
 function runtimeEvidence(){
  const m=monitoringEvidence;
  if(!m)return `<section class="notice">${esc(t('telemetryUnavailable'))}</section>`;
+ const cloud=m.provenance==='cloud-fixture';
  const status=m.state==='online'&&Date.now()-Date.parse(m.lastSuccess)<300000?'runtimeOnline':'stale';
  const time=stamp=>stamp?date(stamp):t('unknown');
- return `<section class="notice" id="runtime-evidence"><h2>${esc(t('fixtureRuntime'))}</h2><p>${esc(t(status))}</p>
+ return `<section class="notice" id="runtime-evidence"><h2>${esc(t(cloud?'cloudFixtureRuntime':'fixtureRuntime'))}</h2><p>${esc(t(status))}</p>
  <dl class="facts-grid">${fact('lastCheck',time(m.lastCheck))}${fact('lastSuccess',time(m.lastSuccess))}
- ${fact('runtimeStarted',time(m.startedAt))}${fact('runtimeRuns',m.executions)}${fact('runtimeSuccess',m.successes)}
+ ${cloud?fact('runtimePublished',time(m.publishedAt)):fact('runtimeStarted',time(m.startedAt))}${fact('runtimeRuns',m.executions)}${fact('runtimeSuccess',m.successes)}
  ${fact('runtimeFailures',m.failures)}${fact('realSourcesEnabled',m.enabledRealSources)}
  ${fact('realSourcesQualified',m.qualifiedSources)}${fact('confirmedListing',m.confirmedAvailable)}</dl>
- <h3>${esc(t('runtimeSources'))}</h3><ul>${m.sources.map(x=>`<li><strong>${esc(buildingName(x.buildingId))}</strong> ·
+ ${cloud?'':`<h3>${esc(t('runtimeSources'))}</h3><ul>${m.sources.map(x=>`<li><strong>${esc(buildingName(x.buildingId))}</strong> ·
  ${esc(t(x.enabled?'fixtureRuntime':'OFFLINE'))} · ${esc(t('lastSuccess'))} ${esc(time(x.lastSuccess))}
  <dl>${fact('lastCheck',time(x.lastCheck))}${fact('runtimeNext',time(x.nextCheck))}${fact('runtimeInterval',x.intervalMs/1000)}
- ${fact('runtimeObserved',x.observed)}${fact('runtimeUnhealthy',x.consecutiveUnhealthy)}</dl></li>`).join('')}</ul>
- <h3>${esc(t('runtimeActivity'))}</h3><ol>${m.activity.map(x=>`<li>${esc(time(x.at))} · ${esc(x.targetId)} · ${esc(t('fixtureRuntime'))} · ${esc(t('run_'+x.status))}</li>`).join('')}</ol></section>`;
+ ${fact('runtimeObserved',x.observed)}${fact('runtimeUnhealthy',x.consecutiveUnhealthy)}</dl></li>`).join('')}</ul>`}
+ <h3>${esc(t('runtimeActivity'))}</h3><ol>${m.activity.map(x=>`<li>${esc(time(x.at))} · ${cloud?'':esc(x.targetId)+' · '}${esc(t(cloud?'cloudFixtureRuntime':'fixtureRuntime'))} · ${esc(t('run_'+x.status))}</li>`).join('')}</ol></section>`;
 }
 function renderMonitoring(){main.innerHTML=`<section class="page-heading"><p class="eyebrow">Amsterdam Housing Intelligence</p><h1>${esc(t('monitoring'))}</h1><p>${esc(t('monitorIntro'))}</p><p><a href="#/alerts">${esc(t('emailAlertsDetails'))}</a></p></section>${runtimeEvidence()}<div class="monitor-grid">${buildings().filter(b=>profile(b.building_id).monitorSupported||snapshot?.monitorStatus.some(m=>m.building_id===b.building_id)).map(b=>`<section class="monitor-building"><h2><a href="${routeFor(b.building_id)}">${esc(b.name)}</a></h2><p class="availability">${esc(availability(b))}</p>${monitorCards(b)}</section>`).join('')}</div>`;}
 function renderHistory(){main.innerHTML=`<section class="page-heading"><p class="eyebrow">Amsterdam Housing Intelligence</p><h1>${esc(t('history'))}</h1><p>${esc(t('historyIntro'))}</p><label>${esc(t('allBuildings'))}<select id="history-building"><option value="">${esc(t('allBuildings'))}</option>${buildings().map(b=>`<option value="${esc(b.building_id)}" ${historyBuilding===b.building_id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label></section><section class="history-page" id="history-results">${historyHTML(historyBuilding)}</section>`;document.getElementById('history-building').onchange=e=>{historyBuilding=e.target.value;historyLimit=30;document.getElementById('history-results').innerHTML=historyHTML(historyBuilding);wireHistory(historyBuilding);};wireHistory(historyBuilding);}
