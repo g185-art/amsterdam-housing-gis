@@ -1,0 +1,66 @@
+import EmbeddedPostgres from 'embedded-postgres';
+import { prepareTestPostgres } from '../scripts/prepare-test-postgres.mjs';
+import { spawn, execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
+import assert from 'node:assert/strict';
+
+await prepareTestPostgres();
+const directory = await mkdtemp(join(tmpdir(), 'ahi-fixture-'));
+const password = randomBytes(20).toString('hex');
+const port = 55457;
+const pg = new EmbeddedPostgres({ databaseDir: directory, user: 'fixture', password,
+  port, persistent: false, postgresFlags: ['-h', '127.0.0.1'], onLog: () => {}, onError: () => {} });
+let child;
+async function stopChild() {
+  if (!child || child.exitCode !== null || child.signalCode) return;
+  const exited = once(child, 'exit');
+  child.kill('SIGTERM');
+  await exited;
+}
+async function start() {
+  child = spawn(process.execPath, ['staging/soak.mjs'], { env: {
+    AHI_FIXTURE_SOAK_ENABLED: 'true', HOST: '127.0.0.1', PORT: '55458',
+    SYNTHETIC_DATABASE_URL: `postgresql://fixture:${password}@127.0.0.1:${port}/ahi_fixture_soak`,
+  }, stdio: ['ignore', 'inherit', 'inherit'] });
+  for (let attempt = 0; attempt < 100; attempt++) {
+    if (child.exitCode !== null) throw Error('Fixture service exited');
+    try {
+      const health = await fetch('http://127.0.0.1:55458/healthz');
+      if (health.ok) return await health.json();
+    } catch {}
+    await sleep(50);
+  }
+  throw Error('Fixture service did not become healthy');
+}
+try {
+  execFileSync(process.execPath, ['scripts/build-website.mjs'], { env: { ...process.env, WEBSITE_V0_ENDPOINT: '/api/v0' } });
+  await pg.initialise();
+  await pg.start();
+  await pg.createDatabase('ahi_fixture_soak');
+  const first = await start();
+  const snap = await fetch('http://127.0.0.1:55458/api/v0');
+  assert.equal(snap.headers.get('x-ahi-data-mode'), 'synthetic-fixture');
+  const body = await snap.json();
+  assert.ok(body.listings.length > 0);
+  assert.ok(body.listings.every(row => !row.current_available));
+  assert.equal((await fetch('http://127.0.0.1:55458/')).status, 200);
+  await stopChild();
+  const second = await start();
+  assert.equal(first.lastSuccess, second.lastSuccess);
+  if (process.env.AHI_TEST_WAIT_FOR_CYCLE === 'true') {
+    await sleep(65000);
+    const refreshed = await (await fetch('http://127.0.0.1:55458/api/v0')).json();
+    assert.ok(Date.parse(refreshed.monitorStatus.find(row => row.monitor_id === 'student-experience').last_success) > Date.parse(second.lastSuccess));
+    console.log('PASS: private V0 advanced on the next autonomous fixture cycle');
+  }
+  console.log('PASS: private fixture website, held-out availability, and persisted observation across restart');
+} finally {
+  await stopChild();
+  await pg.stop();
+  await rm(directory, { recursive: true, force: true });
+}
