@@ -50,11 +50,12 @@ export async function saveRun(client,target,result,at=new Date(),collector=null)
  await client.query('COMMIT');return {runId,status,events:reduced.events.length};
  }catch(e){await client.query('ROLLBACK');throw e;}
 }
-export async function runTarget(pool,target,collector,{signal,force=false,collectorOptions={}}={}){
+export async function runTarget(pool,target,collector,{signal,force=false,collectorOptions={},requiredRuntimeMode}={}){
  const client=await pool.connect();let locked=false;
  try{const {rows:[r]}=await client.query('SELECT pg_try_advisory_lock(hashtext($1)) AS locked',['housing-monitor:'+target.id]);locked=r.locked;if(!locked)return {skipped:'locked'};
  const {rows:[state]}=await client.query('SELECT enabled,next_check_at FROM monitor_state WHERE target_id=$1',[target.id]);
  if(!state?.enabled||!force&&state.next_check_at&&new Date(state.next_check_at)>new Date())return {skipped:'not_due'};
+ if(requiredRuntimeMode!==undefined){const actual=await readRuntimeProvenance(client);if(!['production','private-pilot'].includes(requiredRuntimeMode)||actual?.mode!==requiredRuntimeMode)throw Error('Acquisition database runtime mode mismatch');}
  const result=await collector.check(target,{...collectorOptions,signal});if(signal?.aborted)return {skipped:'shutdown'};
  return await saveRun(client,target,result,new Date(),collector);
  }finally{if(locked)await client.query('SELECT pg_advisory_unlock(hashtext($1))',['housing-monitor:'+target.id]).catch(()=>{});client.release();}
