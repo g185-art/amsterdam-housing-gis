@@ -6,7 +6,7 @@ import {transport} from './transport.js';
 import {readCloudV0, QUALIFIED_CLOUD_TARGETS} from './v0.js';
 import {hasSnapshotWriteConfig, snapshotPublisher} from './snapshot-publisher.js';
 
-export async function runScheduled({pool, targets, collector, publish, signal, maxRequests, allowedUrls, log = console.log}) {
+export async function runScheduled({pool, targets, collector, publish, signal, maxRequests, maxTotalRequests, maxResponseBytes, allowedUrls, log = console.log}) {
  const lock = await pool.connect();
  let locked = false;
  try {
@@ -19,10 +19,12 @@ export async function runScheduled({pool, targets, collector, publish, signal, m
   const started = performance.now();
   const cpu = process.cpuUsage();
   let targetErrors = 0;
+  const requestBudget={remaining:maxTotalRequests??Math.min(1000,(maxRequests??8)*targets.filter(t=>t.enabled).length)};
   for (const target of targets.filter(target => target.enabled)) {
    signal.throwIfAborted();
+   if(requestBudget.remaining===0){log(JSON.stringify({event:'scheduled_target_skipped',target:target.id,reason:'job_request_budget'}));continue;}
    try {
-    const result = await runTarget(pool, target, collector, {signal,collectorOptions:{maxRequests,allowedUrls}});
+    const result = await runTarget(pool, target, collector, {signal,collectorOptions:{maxRequests,maxResponseBytes,requestBudget,allowedUrls}});
     log(JSON.stringify({event:'scheduled_target', target:target.id, ...result}));
    } catch (error) {
     signal.throwIfAborted();
@@ -106,6 +108,10 @@ export async function runScheduledFromEnvironment(env, {
  }
  const maxRequests = Number(env.MONITOR_REQUEST_LIMIT ?? 8);
  if (!Number.isInteger(maxRequests) || maxRequests < 1 || maxRequests > 100) throw Error('Invalid request limit');
+ const maxTotalRequests=Number(env.MONITOR_JOB_REQUEST_LIMIT??Math.max(1,maxRequests*active.length));
+ if(!Number.isInteger(maxTotalRequests)||maxTotalRequests<1||maxTotalRequests>1000)throw Error('Invalid job request limit');
+ const maxResponseBytes=Number(env.MONITOR_RESPONSE_BYTE_LIMIT??1048576);
+ if(!Number.isSafeInteger(maxResponseBytes)||maxResponseBytes<1||maxResponseBytes>16777216)throw Error('Invalid response byte limit');
  const timeoutSeconds = Number(env.MONITOR_JOB_TIMEOUT_SECONDS ?? 120);
  if (!Number.isInteger(timeoutSeconds) || timeoutSeconds < 15 || timeoutSeconds > 300) throw Error('Invalid job timeout');
  const publish = writesConfigured ? snapshotPublisher(env, fetcher,
@@ -124,7 +130,7 @@ export async function runScheduledFromEnvironment(env, {
  let collector;
  try {
   collector = collectorFactory();
-  return await runJob({pool, targets:config.targets, collector, publish, signal, maxRequests, allowedUrls});
+  return await runJob({pool, targets:config.targets, collector, publish, signal, maxRequests, maxTotalRequests, maxResponseBytes, allowedUrls});
  } finally {
   try { await collector?.close(); } finally { await pool.end(); }
  }
