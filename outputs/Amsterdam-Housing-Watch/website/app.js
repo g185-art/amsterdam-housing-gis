@@ -5,6 +5,7 @@ import {createWebsiteClient,buildingAvailability,freshMonitor,websiteBuildings} 
 import {t,getLanguage,setLanguage,date,price,money} from './messages.js';
 import {createAtlasMap} from './map.js';
 const client=createWebsiteClient(),main=document.getElementById('main');
+let subscriptionPortal=null;
 let catalog=null,snapshot=null,connection='checking',catalogFailed=false,map=null,loading=false,catalogBusy=false,freshnessTimer;
 let query='',provider='',eligibility='',view=location.hash==='#/map'?'map':'list',includeArchived=false,historyBuilding='',historyLimit=30;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -31,7 +32,7 @@ function navigation(){
  document.getElementById('product-navigation').setAttribute('aria-label',t('productNavigation'));document.querySelector('.skip-link').textContent=t('skip');
  document.getElementById('language').value=getLanguage();document.getElementById('language-label').textContent=t('language');
  const page=route().page,publicSite=Boolean(document.body.dataset.publicSite);
- document.getElementById('navigation').innerHTML=[['atlas','#/'],['map','#/map'],['availabilityNav','#/monitoring'],['history','#/history'],['navAlerts','#/alerts'],['assistantTitle','#/application']].filter(([key])=>!publicSite||!['assistantTitle','navAlerts'].includes(key)).map(([key,url])=>`<a href="${url}" ${page===key||page==='monitoring'&&key==='availabilityNav'||page==='alerts'&&key==='navAlerts'||page==='application'&&key==='assistantTitle'||page==='buildings'&&key==='atlas'?'aria-current="page"':''}>${esc(t(key))}</a>`).join('');
+ document.getElementById('navigation').innerHTML=[['atlas','#/'],['map','#/map'],['availabilityNav','#/monitoring'],['history','#/history'],['navAlerts','#/alerts'],['assistantTitle','#/application']].filter(([key])=>!publicSite||key!=='assistantTitle').map(([key,url])=>`<a href="${url}" ${page===key||page==='monitoring'&&key==='availabilityNav'||page==='alerts'&&key==='navAlerts'||page==='application'&&key==='assistantTitle'||page==='buildings'&&key==='atlas'?'aria-current="page"':''}>${esc(t(key))}</a>`).join('');
  document.getElementById('product-navigation').innerHTML=[["navHousing", "./"], ["navMonitor", "dashboard.html"], ["navGis", "gis.html"], ["navHistory", "#/history"], ["navValidation", "validation.html"], ["navAlerts", "dashboard.html#alerts"]].filter(([key])=>!document.body.dataset.publicSite||key==='navHousing').map(([key,url])=>`<a href="${url}">${esc(t(key))}</a>`).join('');
  document.getElementById('product-navigation').hidden=publicSite;
  document.getElementById('footer').textContent=t('footer');
@@ -116,11 +117,11 @@ function renderBuilding(id){
  if(b.latitude!==null){try{map=createAtlasMap(document.getElementById('detail-map'),()=>{});map?.update([b]);}catch{map=null;}}else document.getElementById('detail-map').hidden=true;
  wireHistory(id);
 }
-function renderMonitoring(){main.innerHTML=`<section class="page-heading"><p class="eyebrow">Amsterdam Housing Intelligence</p><h1>${esc(t('monitoring'))}</h1><p>${esc(t('monitorIntro'))}</p></section><div class="monitor-grid">${buildings().filter(b=>profile(b.building_id).monitorSupported||snapshot?.monitorStatus.some(m=>m.building_id===b.building_id)).map(b=>`<section class="monitor-building"><h2><a href="${routeFor(b.building_id)}">${esc(b.name)}</a></h2><p class="availability">${esc(availability(b))}</p>${monitorCards(b)}</section>`).join('')}</div>`;}
+function renderMonitoring(){main.innerHTML=`<section class="page-heading"><p class="eyebrow">Amsterdam Housing Intelligence</p><h1>${esc(t('monitoring'))}</h1><p>${esc(t('monitorIntro'))}</p><p><a href="#/alerts">${esc(t('emailAlertsDetails'))}</a></p></section><div class="monitor-grid">${buildings().filter(b=>profile(b.building_id).monitorSupported||snapshot?.monitorStatus.some(m=>m.building_id===b.building_id)).map(b=>`<section class="monitor-building"><h2><a href="${routeFor(b.building_id)}">${esc(b.name)}</a></h2><p class="availability">${esc(availability(b))}</p>${monitorCards(b)}</section>`).join('')}</div>`;}
 function renderHistory(){main.innerHTML=`<section class="page-heading"><p class="eyebrow">Amsterdam Housing Intelligence</p><h1>${esc(t('history'))}</h1><p>${esc(t('historyIntro'))}</p><label>${esc(t('allBuildings'))}<select id="history-building"><option value="">${esc(t('allBuildings'))}</option>${buildings().map(b=>`<option value="${esc(b.building_id)}" ${historyBuilding===b.building_id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label></section><section class="history-page" id="history-results">${historyHTML(historyBuilding)}</section>`;document.getElementById('history-building').onchange=e=>{historyBuilding=e.target.value;historyLimit=30;document.getElementById('history-results').innerHTML=historyHTML(historyBuilding);wireHistory(historyBuilding);};wireHistory(historyBuilding);}
 function renderAlerts(){
  const localConsole=!document.body.dataset.publicSite;
- main.innerHTML=`<section class="page-heading"><h1>${esc(t('navAlerts'))}</h1><p>${esc(t('alertsHelp'))}</p>${localConsole?'<a href="dashboard.html#alerts">'+esc(t('navAlerts'))+' →</a>':''}</section>`;
+ main.innerHTML=`<section class="page-heading"><h1>${esc(t('navAlerts'))}</h1><p>${esc(t(localConsole?'alertsHelp':subscriptionPortal?'publicAlertsPortalHelp':'publicAlertsUnavailable'))}</p>${localConsole?'<a href="dashboard.html#alerts">'+esc(t('navAlerts'))+' →</a>':subscriptionPortal?link(subscriptionPortal,t('openSubscriptionPortal'),'button'):''}</section>`;
 }
 function render(){
  map?.destroy();map=null;navigation();document.title='Amsterdam Housing Intelligence';
@@ -162,4 +163,9 @@ document.getElementById('language').onchange=e=>{setLanguage(e.target.value);ren
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLive();});
 // Re-evaluate freshness even without a successful refresh; read-only, never starts monitoring.
 setInterval(()=>{if(!document.hidden)refreshLive();},60000);
-await loadCatalog();refreshLive();
+await loadCatalog();
+if(document.body.dataset.publicSite)client.readSubscriptionPortal().then(url=>{
+ subscriptionPortal=url;
+ if(route().page==='alerts'&&catalog)renderPreservingView();
+}).catch(()=>{}); // Missing or invalid portal configuration stays closed.
+refreshLive();
