@@ -16,6 +16,23 @@ Real-source collection remains disabled until the project owner and network engi
 
 ## Retired policy locations
 
+## 原始政策行号索引
+
+以下行号对应本次审计的基线 `161fe92952cfe896b380c91ea1862d8398fc574c`，便于追溯；它们不是新生效条款。
+
+- `AGENTS.md:18,35,38,40`：Gate C 职责/状态及重复采集审批语句。
+- 九个 `.codex/agents/*.toml:6`：重复的供应商访问授权条件；`data_engineering_lead.toml:8` 还有 Gate C 职责名称；`data_validation.toml:2,8` 的“来源许可”职责描述已改为来源信息验证。
+- `docs/v1.1-gate-c-qualification.md:19-34`：旧来源资格、书面许可、请求次数/时间窗、URL/到期配置及生产发布审批流程。
+- `docs/v1-railway-staging.md:76-85`：每目标书面证据与资格步骤。
+- `docs/v1.1-release-gates.md:63`：独立 per-target Gate C approval。
+- `docs/v1.1-autonomous-progress.md:15,25-28`：已完成 E2-B 之前的旧验收计划及书面许可待办。
+- `docs/v1.1-monitoring-launch.md:25,47`：旧 Gate C 端点/频率/预算流程和独立授权表述。
+- `docs/v1-cloud-pilot.md:59-64`：逐目标批准与资格步骤。
+- `docs/cloud-architecture.md:25,111`：轮询许可指令及作为当前 blocker 的来源许可审查。
+- `docs/v1-beta-readiness.md:20`：Gate C 字样仅用于 Beta 不采集测试边界，改为现状描述。
+- `docs/email-outbox.md:17`：代码资格清单说明已改为遗留 fail-closed 技术保护。
+- 未合并历史分支：`feature/hierarchical-agent-collaboration` 保留早期 Gate C 指引；`sprint/unified-closed-beta` 的 `docs/v1.1-gate-c-qualification.md:19-70` 含后续 Agent 编写的 risk-based/source-bar 条款。本分支未导入这些活动规则；分支本身未被修改。
+
 | Location | Retired instructions removed from active use | Treatment |
 |---|---|---|
 | `AGENTS.md` | Gate C as a qualification duty; source-access/republication approvals as repeated project rules | Single human policy pointer; technical refusal, privacy, truth and isolation retained |
