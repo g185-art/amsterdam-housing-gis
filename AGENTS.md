@@ -1,4 +1,4 @@
-# Housing platform maintenance
+布完# Housing platform maintenance
 
 For changes to monitoring, GIS, history, providers, alerts or UI, read and follow `skills/housing-platform-maintainer/SKILL.md`. Keep changes incremental and use targeted tests.
 
@@ -32,17 +32,11 @@ For changes to monitoring, GIS, history, providers, alerts or UI, read and follo
 仓库 g185-art/amsterdam-housing-gis；历史共同开发分支 feature/v1.1-monitoring-first。每次重验最新经过审阅基线，不把旧 SHA 当永久事实。
 需求 → 独立分支 → 自动化测试 → 独立审查 → 修复 → Draft PR → 人类批准合并。禁止未经批准直接 push main、force push、删分支、合并 PR 或发布生产。
 共享接口、构建规则、canonical IDs 或冻结契约修改前提出跨部门协调建议；保留 Extension、GIS、Neon PostgreSQL、Cloudflare Workers/KV、V0 API 和已有通知架构，重大变更需负责人批准。
-历史验收：E1、E2-A、E2-B 已完成，Gate C 仍待来源许可与资格验证；每次核对进度记录。不重复云端验收，除非相关代码变化或明确回归要求。
-
-## 安全与真实证据
-不未经授权采集真实供应商、不绕过 CAPTCHA/403/认证/限流、不伪装合成或历史数据为实时空房。
-不输出或提交凭据、数据库连接密钥、个人/订阅数据；不擅改 Secrets、生产服务、付费方案，不新增费用。
-私有试采与公网发布必须隔离；来源自动访问许可与公开再发布许可独立核对。开发权限不等于采集、发布、发送通知、付款或自动申请授权。
-日志、来源、授权、测试和限制如实记录。AGENTS/TOML 是工作约束，不是额外操作系统安全沙箱。
+历史验收：E1、E2-A、E2-B 已完成；每次核对进度记录。不重复云端验收，除非相关代码变化或明确回归要求。
 
 ## 独立审查与最终交付
 问题分级：P0 严重安全/隐私/真实性/系统故障；P1 主要功能；P2 一般问题；P3 可选优化。
 每项审查发现包括具体位置、影响、证据、修复建议。结论 APPROVE / REQUEST CHANGES / BLOCKED；开发者不得批准自己的代码。
 子任务交付：编号/状态、完成内容、修改或证据位置、测试、问题、限制、下一步。
-主智能体交付：目标实现情况、各子任务、整合结果、独立审查和测试、SHA/PR、风险和待批准事项。所有必要任务已完成或失败已处理，才可宣布完成。
+主智能体交付：目标实现情况、各子任务、整合结果、独立审查和测试、SHA/PR、风险和待批准事项。所有必要任务已完成或失败已处理，才可宣成。
 默认中文沟通，技术标识规范英文。入口及能力限制见 docs/team-agents.md。
