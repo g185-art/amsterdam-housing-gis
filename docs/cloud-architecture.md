@@ -22,7 +22,7 @@ All five adapters are callable from Node/headless Linux in code; NONE is adverti
 
 `official provider → cloud transport → existing adapter → existing history reducer → PostgreSQL transaction → read-only API`
 
-- `cloud/config.js`: active targets imported from the existing registry; environment controls enablement, transport and interval. Defaults: OD 60 seconds, SE 90 seconds, Xior 120 seconds; minimum 60 seconds. Confirm each provider's permitted polling before deployment.
+- `cloud/config.js`: active targets imported from the existing registry; environment controls enablement, transport and interval. Defaults: OD 60 seconds, SE 90 seconds, Xior 120 seconds; minimum 60 seconds. These are runtime settings, not acquisition authorization. Real-source collection remains disabled while ACQUISITION_POLICY.md is pending human authorship.
 - `cloud/transport.js`: direct HTTP parsed with LinkeDOM; headless Chromium only for configured dynamic targets. Fresh isolated browser contexts; no user's Chrome profile. Bounded requests and graceful close; failures remain errors/unverified.
 - `cloud/worker.js`: always-on process, independent target loops. Persisted next-check times; failed checks back off to three intervals (maximum 15 minutes). Not a cron job.
 - `cloud/store.js`: per-target PostgreSQL advisory lock covers request + storage. Multiple worker processes cannot sample the same target concurrently. State, observations and events commit atomically. A restart loads the persisted reducer state and next-check time.
@@ -108,7 +108,7 @@ Official references: [Railway Compose migration](https://docs.railway.com/guides
 
 ## Deployment blockers
 
-Provider permission/rate-limit review; OD/Xior 403 and site verification; SE missing Amsterdam source content; real Xior positive unit response; headless Linux image validation; continuous-run verification; production resource sizing/backups/retention. No deployment or notification integration has occurred.
+Historical source observations: OD/Xior HTTP 403, site verification, missing SE Amsterdam structure and no verified live-positive Xior unit evidence. The prior source-qualification workflow is retired; these observations remain evidence, not authorization. Headless Linux image validation, continuous-run verification and production resource sizing/backups/retention are technical deployment work. No deployment or notification integration has occurred.
 
 Verification artifacts: `work/cloud/http-audit.json`, `work/cloud/browser-audit.json`, `work/cloud/postgres-verification.json`. Broad regression: 64 Node tests, 10 Python GIS tests, 13 legacy parser checks and legacy background/profile checks passed. Later disabled-target configuration checks were rerun separately.
 

@@ -56,10 +56,11 @@ actual host before raising concurrency.
 4. Build and inspect the static artifact. Publish behind a reviewed HTTPS
    edge serving the static site and forwarding only GET /api/v0. Test HTTP 503,
    offline browsing, contract shape and public denial of internal routes.
-5. Enable one explicitly approved target at a time. Monitor errors, stale
-   observations, latency, DB size, memory, restart counts and usage. Qualify
-   each source only after reviewing real positive and empty-state evidence
-   and a sustained run. Leave Email and WhatsApp disabled.
+5. Keep MONITOR_TARGETS empty while ACQUISITION_POLICY.md is pending human
+   authorship. The former target-by-target approval and qualification procedure
+   is retired and archived. The technical runtime protections and historical
+   source observations remain documented; Email and WhatsApp stay disabled in
+   this pilot configuration.
 6. Set spending alerts before enabling workers. Start with one replica and
    measured resource limits. Roll back by disabling collection and pinning
    the previous tested API/image and static artifact. Keep the DB volume.

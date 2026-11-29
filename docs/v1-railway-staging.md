@@ -73,16 +73,12 @@ GET / and static assets load, GET /api/v0 responds, and other API routes and
 private artifacts are blocked. Check that public health responses and HTML
 contain no secrets. Keep DB, API and Worker without public domains.
 
-C. Obtain separate approval for one target, with written permission evidence,
-interval, daily request budget including subrequests, resource estimate and
-stop criteria. Start with a single observed sample. OD South East needs
-floorplan and unit corroboration, OD Diemen needs table and unit corroboration,
-SE Minervahaven needs correct property and academic-term inventory structure,
-and each Xior building needs its own official property/room mapping plus
-positive and empty response evidence. Compare to the official UI and retain
-timestamp and sanitized evidence. Stop on challenge, 403 or unclear structure.
-Only propose qualification after repeatable correct results. No target is
-qualified by this preparation.
+C. The former source-specific approval and qualification procedure is retired
+   and archived; this section is not an active collection policy. Real-source
+   collection remains off while ACQUISITION_POLICY.md is pending human authorship.
+   Historical source observations are retained in the archived qualification
+   record and cloud-architecture.md. The technical runtime continues to fail
+   closed on access denial, challenge, invalid structure and unverified data.
 
 Schedule daily volume backups after approval. Railway snapshot restore stages a
 replacement volume in the same project/environment and retains the old volume.
