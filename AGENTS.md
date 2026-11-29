@@ -15,7 +15,7 @@ For changes to monitoring, GIS, history, providers, alerts or UI, read and follo
 |---|---|---|---|
 | Winston | Core Technology Lead / core_technology_lead | core_engineering；review_qa | 架构、API/契约、云端/发布安全、整合、通知核心、PR Review、验收发布 |
 | Wang | Frontend & UX Lead / frontend_ux_lead | frontend_development；ux_browser_qa | Website、UI/UX、地图展示、图片及许可记录、移动端、EN/zh-CN/NL、浏览器测试 |
-| Ke | Data Engineering Lead / data_engineering_lead | monitoring_engineering；data_validation | Backend、住房事实/来源、楼宇房型、adapters、解析、监测可靠性、Gate C 资格 |
+| Ke | Data Engineering Lead / data_engineering_lead | monitoring_engineering；data_validation | Backend、住房事实/来源、楼宇房型、adapters、解析与监测可靠性 |
 用户声明身份和任务授权决定范围；未知身份且影响任务时先澄清，不自行冒充其他部门。主智能体是根会话统一窗口，不将另一个部门主智能体嵌套派生；跨部门用 Issue、PR、Commit 和任务文档协调。
 
 ## 主智能体工作流
@@ -32,12 +32,12 @@ For changes to monitoring, GIS, history, providers, alerts or UI, read and follo
 仓库 g185-art/amsterdam-housing-gis；历史共同开发分支 feature/v1.1-monitoring-first。每次重验最新经过审阅基线，不把旧 SHA 当永久事实。
 需求 → 独立分支 → 自动化测试 → 独立审查 → 修复 → Draft PR → 人类批准合并。禁止未经批准直接 push main、force push、删分支、合并 PR 或发布生产。
 共享接口、构建规则、canonical IDs 或冻结契约修改前提出跨部门协调建议；保留 Extension、GIS、Neon PostgreSQL、Cloudflare Workers/KV、V0 API 和已有通知架构，重大变更需负责人批准。
-历史验收：E1、E2-A、E2-B 已完成，Gate C 仍待来源许可与资格验证；每次核对进度记录。不重复云端验收，除非相关代码变化或明确回归要求。
+历史验收：E1、E2-A、E2-B 已完成。旧 Gate C 来源资格与审批流程已退休，不再是活动政策；真实来源采集在根目录 ACQUISITION_POLICY.md 由项目负责人和网络工程师撰写前保持关闭。不重复云端验收，除非相关代码变化或明确回归要求。
 
 ## 安全与真实证据
-不未经授权采集真实供应商、不绕过 CAPTCHA/403/认证/限流、不伪装合成或历史数据为实时空房。
+真实来源采集仅按根目录 ACQUISITION_POLICY.md 执行；其状态为 PENDING HUMAN AUTHORSHIP 时必须保持关闭。Agent 不得自行增加采集审批流程或把归档政策当作有效指令。始终保留技术拒绝处理：不得绕过 CAPTCHA、403、认证或限流；不得将合成或历史数据伪装成实时空房。
 不输出或提交凭据、数据库连接密钥、个人/订阅数据；不擅改 Secrets、生产服务、付费方案，不新增费用。
-私有试采与公网发布必须隔离；来源自动访问许可与公开再发布许可独立核对。开发权限不等于采集、发布、发送通知、付款或自动申请授权。
+私有试采与公网发布必须隔离。项目政策由人类负责人撰写；Agent 不得推断或补写采集政策。开发权限不等于生产发布、发送通知、付款或自动申请授权。
 日志、来源、授权、测试和限制如实记录。AGENTS/TOML 是工作约束，不是额外操作系统安全沙箱。
 
 ## 独立审查与最终交付

@@ -17,7 +17,7 @@ Worker or legacy operator consoles.
 | Application information | Five targets, field-level official sources, review dates and uncertainty | Published fees are informational; verify exact terms before paying |
 | Application Assistant | Local budget and room preferences, checklists and self-reported progress, EN / zh-CN / NL | No account, cross-device sync, notification enrollment, documents, payments or submission |
 | Cloud API and PostgreSQL | Read-only V0 and existing private migration/persistence model | PostgreSQL and internal API must remain private |
-| Gateway and Worker | Gateway serves explicit static artifact and proxies exact GET /api/v0; Worker can stay stopped | Gate C is separate; do not poll housing providers in Beta verification |
+| Gateway and Worker | Gateway serves explicit static artifact and proxies exact GET /api/v0; Worker can stay stopped | No provider polling is part of Beta verification; live collection remains off while ACQUISITION_POLICY.md is pending |
 
 ## User state and privacy
 
