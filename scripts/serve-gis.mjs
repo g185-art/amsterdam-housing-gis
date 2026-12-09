@@ -6,7 +6,15 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
 const server=http.createServer(async(req,res)=>{
  try{
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405).end();return;}
-  const url=new URL(req.url,'http://localhost'),relative=decodeURIComponent(url.pathname)==='/'?'index.html':url.pathname==='/favicon.ico'?'icon.png':decodeURIComponent(url.pathname).slice(1);
+  const url=new URL(req.url,'http://localhost');
+  if(process.env.HOUSING_SNAPSHOT_FILE && url.pathname==='/api/v0'){
+    const {snapshot}=JSON.parse(await fs.readFile(process.env.HOUSING_SNAPSHOT_FILE,'utf8'));
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:JSON.stringify(snapshot));return;
+  }
+  if(process.env.HOUSING_SNAPSHOT_FILE && url.pathname==='/website/config.json'){
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:JSON.stringify({v0Endpoint:'/api/v0'}));return;
+  }
+  const relative=decodeURIComponent(url.pathname)==='/'?'index.html':url.pathname==='/favicon.ico'?'icon.png':decodeURIComponent(url.pathname).slice(1);
   const file=path.resolve(root,relative);
   if(!file.startsWith(root+path.sep) || !Object.hasOwn(types,path.extname(file))){res.writeHead(404).end();return;}
   const data=await fs.readFile(file);res.writeHead(200,{'Content-Type':types[path.extname(file)],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:data);

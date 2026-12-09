@@ -1,0 +1,12 @@
+[Unit]
+Description=Housing chrome
+After=network-online.target graphical-session.target
+
+[Service]
+EnvironmentFile=%h/.config/housing/snapshot.env
+ExecStart=/bin/sh -c 'exec google-chrome-stable --user-data-dir="$HOME/.local/share/housing/chrome" --no-first-run'
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

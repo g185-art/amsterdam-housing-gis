@@ -335,7 +335,16 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   }).then(respond, error => respond({error:String(error.message || error)}));
   return true;
 });
-chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === POLL) serialized(() => tick()); });
+async function exportLocalSnapshot() {
+  if (!(await chrome.storage.local.get('housingSnapshotEnabled')).housingSnapshotEnabled) return;
+  try {
+    const snapshot=await serialized(()=>readV0Service());
+    const response=await fetch('http://127.0.0.1:8766/ingest', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot),signal:AbortSignal.timeout(10000)});
+    if(!response.ok) throw Error('snapshot service rejected export');
+    await chrome.storage.local.set({housingSnapshotStatus:{last_export_at:new Date().toISOString(),error:null}});
+  } catch(error) {const previous=(await chrome.storage.local.get('housingSnapshotStatus')).housingSnapshotStatus||{};await chrome.storage.local.set({housingSnapshotStatus:{...previous,error:String(error.message||error)}});}
+}
+chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === POLL) serialized(() => tick()); if(alarm.name==='housing-snapshot') exportLocalSnapshot(); });
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 chrome.notifications.onClicked.addListener(async id => {
   const key = id.split(":")[1];
@@ -376,4 +385,5 @@ serialized(async () => {
   if(chrome.storage.local.setAccessLevel)await chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
   if(chrome.storage.session?.setAccessLevel)await chrome.storage.session.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
   const s = await load(); await setupAlarm(s);
+  await chrome.alarms.create('housing-snapshot',{periodInMinutes:1});
 });
