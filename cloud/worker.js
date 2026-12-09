@@ -1,6 +1,8 @@
 import {setTimeout as sleep} from 'node:timers/promises';
 import {configuration} from './config.js';import {poolFor,migrate,seed} from './database.js';
 import {transport} from './transport.js';import {runTarget} from './store.js';
+// Legacy Node acquisition is opt-in. Never run it alongside the extension.
+if(process.env.LEGACY_NODE_COLLECTOR_ENABLED!=='true') throw Error('Legacy Node collector disabled; use Chrome extension collection');
 const config=configuration({...process.env,MONITOR_TARGETS:process.env.MONITOR_TARGETS ?? ''}),pool=poolFor(config.databaseUrl),collector=transport(),stop=new AbortController();
 for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>stop.abort());
 try{await migrate(pool);await seed(pool,config.targets);

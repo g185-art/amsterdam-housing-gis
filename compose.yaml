@@ -28,12 +28,14 @@ services:
         condition: service_healthy
     restart: unless-stopped
   worker:
+    profiles: ["legacy-node-collector"]
     build:
       context: .
       dockerfile: cloud/Dockerfile
     command: ["node", "cloud/worker.js"]
     environment:
       DATABASE_URL: postgresql://housing:${POSTGRES_PASSWORD}@db:5432/housing
+      LEGACY_NODE_COLLECTOR_ENABLED: "true"
       MONITOR_TARGETS: ${MONITOR_TARGETS:-}
       DOMAIN_INTERVAL_SECONDS: ${DOMAIN_INTERVAL_SECONDS:-}
       DOMAIN_DIEMEN_INTERVAL_SECONDS: ${DOMAIN_DIEMEN_INTERVAL_SECONDS:-}
