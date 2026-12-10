@@ -1,10 +1,10 @@
 [Unit]
-Description=Housing snapshot
-After=network-online.target graphical-session.target
+Description=Housing local snapshot receiver
+After=network-online.target
 
 [Service]
 EnvironmentFile=%h/.config/housing/snapshot.env
-ExecStart=/bin/sh -c 'exec node "$HOUSING_ROOT/scripts/snapshot-service.mjs"'
+ExecStart=/bin/sh -c 'exec "$$NODE_BIN" "$$HOUSING_ROOT/scripts/snapshot-service.mjs"'
 Restart=on-failure
 RestartSec=10
 

@@ -1,12 +1,14 @@
 [Unit]
-Description=Housing chrome
-After=network-online.target graphical-session.target
+Description=Housing Chromium collector (graphical session)
+Requires=housing-snapshot.service
+After=graphical-session.target housing-snapshot.service
+PartOf=graphical-session.target
 
 [Service]
 EnvironmentFile=%h/.config/housing/snapshot.env
-ExecStart=/bin/sh -c 'exec google-chrome-stable --user-data-dir="$HOME/.local/share/housing/chrome" --no-first-run'
+ExecStart=/bin/sh -c 'exec "$$HOUSING_ROOT/deploy/cloud-computer/housing-browser.sh"'
 Restart=on-failure
-RestartSec=10
+RestartSec=15
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+case "${1:-}" in
+ start)
+  systemctl --user start housing-snapshot.service housing-website.service
+  if ! systemctl --user is-active --quiet graphical-session.target; then echo 'No graphical session: log in to the desktop before starting Chromium' >&2; exit 1; fi
+  systemctl --user start housing-chrome.service;;
+ stop) systemctl --user stop housing-chrome.service housing-website.service housing-snapshot.service;;
+ status)
+  systemctl --user --no-pager --full status housing-snapshot.service housing-website.service housing-chrome.service || true
+  config="${HOME}/.config/housing/snapshot.env"
+  [ -r "$config" ] || { echo 'Missing snapshot.env' >&2; exit 1; }
+  set -a; . "$config"; set +a
+  "$NODE_BIN" "$HOUSING_ROOT/deploy/cloud-computer/snapshot-status.mjs" "$HOUSING_SNAPSHOT_FILE";;
+ *) echo 'Usage: housingctl {start|stop|status}' >&2; exit 2;;
+esac

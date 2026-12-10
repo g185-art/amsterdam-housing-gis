@@ -1,10 +1,11 @@
 [Unit]
-Description=Housing website
-After=network-online.target graphical-session.target
+Description=Housing local website
+Requires=housing-snapshot.service
+After=housing-snapshot.service
 
 [Service]
 EnvironmentFile=%h/.config/housing/snapshot.env
-ExecStart=/bin/sh -c 'exec node "$HOUSING_ROOT/scripts/serve-gis.mjs"'
+ExecStart=/bin/sh -c 'exec "$$NODE_BIN" "$$HOUSING_ROOT/scripts/serve-gis.mjs"'
 Restart=on-failure
 RestartSec=10
 
