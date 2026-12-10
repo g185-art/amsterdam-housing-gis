@@ -58,6 +58,12 @@ console.log('PASS verification pauses refreshing and preserves last valid result
 await report('domain',{error:null,plans:[available]});assert.equal(state().sites.domain.paused,false);
 assert.equal(notifications.filter(n=>n.id==='housing:domain:available').length,1);
 console.log('PASS human-resolved verification resumes without duplicate vacancy');
+const beforePartial=structuredClone(saved['housingHistoryV1:domain']);
+await report('domain',{error:null,partial:true,plans:[unavailable],complete_unit_types:['test']});
+assert.equal(state().sites.domain.errorType,'structure');
+assert.equal(saved['housingHistoryV1:domain'].events.length,beforePartial.events.length);
+assert.equal(state().sites.domain.plans['Standard Studio'].status,'available');
+console.log('PASS partial reports do not manufacture availability changes');
 await report('domain',{error:null,plans:[]});assert.equal(state().sites.domain.errorType,'missing-target');
 assert.equal(state().sites.domain.plans['Standard Studio'].status,'available');
 console.log('PASS missing target is an error, not an empty-stock update');
@@ -137,3 +143,10 @@ assert.ok((await request({type:'housing-data-v0'},{url:extension+'gis.html',fram
 const extensionV0=await request({type:'housing-data-v0'},{url:extension+'gis.html',frameId:0});
 assert.equal(extensionV0.contractVersion,'0');
 console.log('PASS V0 extension/local bridge reads do not write storage, create tabs or start alarms; foreign pages and frames denied');
+
+// A new browser session restores once; verification pauses remain in place.
+await request({type:'start'});state().sites.domain.paused=true;const pausedId=state().sites.domain.tabId;
+const sessionData={};chrome.storage.session={get:async()=>structuredClone(sessionData),set:async v=>Object.assign(sessionData,structuredClone(v))};
+const beforeSession=tabs.size;handlers.startup();await flush();assert.equal(state().sites.domain.paused,true);assert.equal(state().sites.domain.tabId,pausedId);assert.equal(tabs.size,beforeSession+4);
+const restoredCount=tabs.size;handlers.startup();await flush();assert.equal(tabs.size,restoredCount);
+console.log('PASS browser session restores monitors once and retains verification pause');

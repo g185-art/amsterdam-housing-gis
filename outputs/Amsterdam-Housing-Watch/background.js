@@ -92,6 +92,7 @@ async function acceptReport(s, key, result) {
   r.diagnostics=diagnostics(result,r.lastChecked);
   if (!result || !Array.isArray(result.plans)) return markError(s, key, "structure", "返回的数据无效，不能判断空房。");
   if (result.error) return markError(s, key, result.error, result.message || "无法读取房源", result.error === "verification");
+  if(result.partial) return markError(s,key,'structure','来源页面不完整，保留上次结果并暂停确认。');
   try {
     const ids=new Set();
     for(const plan of result.plans){const row=SITES[key].normalize(plan,Date.now());
@@ -337,12 +338,14 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
 });
 async function exportLocalSnapshot() {
   if (!(await chrome.storage.local.get('housingSnapshotEnabled')).housingSnapshotEnabled) return;
+  const attemptedAt=new Date().toISOString();let stage='projection';
   try {
     const snapshot=await serialized(()=>readV0Service());
+    stage='receiver';
     const response=await fetch('http://127.0.0.1:8766/ingest', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot),signal:AbortSignal.timeout(10000)});
     if(!response.ok) throw Error('snapshot service rejected export');
-    await chrome.storage.local.set({housingSnapshotStatus:{last_export_at:new Date().toISOString(),error:null}});
-  } catch(error) {const previous=(await chrome.storage.local.get('housingSnapshotStatus')).housingSnapshotStatus||{};await chrome.storage.local.set({housingSnapshotStatus:{...previous,error:String(error.message||error)}});}
+    await chrome.storage.local.set({housingSnapshotStatus:{last_attempt_at:attemptedAt,last_export_at:new Date().toISOString(),error:null}});
+  } catch(error) {const previous=(await chrome.storage.local.get('housingSnapshotStatus')).housingSnapshotStatus||{};await chrome.storage.local.set({housingSnapshotStatus:{...previous,last_attempt_at:attemptedAt,error:stage==='receiver'?'receiver_unavailable_or_rejected':'projection_failed'}});}
 }
 chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === POLL) serialized(() => tick()); if(alarm.name==='housing-snapshot') exportLocalSnapshot(); });
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
@@ -365,25 +368,30 @@ chrome.runtime.onInstalled.addListener(() => serialized(async () => {
   const s = await load(); await save(s); await setupAlarm(s); await badge(s);
   await chrome.runtime.openOptionsPage();
 }));
-chrome.runtime.onStartup.addListener(() => serialized(async () => {
-  const s = await load();
-  await setupAlarm(s);
-  // Tab IDs are session-specific. Create fresh monitors instead of reloading a
-  // restored tab which may now contain a user's application.
-  if (s.enabled) {
-    for (const key of Object.keys(ACTIVE_SITES)) {
-      try {await newMonitor(s,key);} catch {await markError(s,key,"open","无法打开专用监测页，请重试。",true);}
+async function restoreBrowserSession() {
+  // session storage survives service-worker suspension, but is cleared on browser restart.
+  const area=chrome.storage.session;
+  if(area?.get && (await area.get('housingBrowserSessionReady')).housingBrowserSessionReady) return;
+  const s=await load();
+  if(s.enabled){
+    for(const key of Object.keys(ACTIVE_SITES)){
+      // A verification pause is intentional and must survive a restart.
+      if(s.sites?.[key]?.paused) continue;
+      try {await newMonitor(s,key);} catch {await markError(s,key,'open','无法打开专用监测页，请重试。',true);}
     }
-    log(s, "restart", "system", "Chrome 已重启，已重新打开专用监测页；关闭期间无法监测。");
+    log(s,'restart','system','Chrome 会话已重启；关闭期间无法监测。');
     await save(s);
   }
+  if(area?.set) await area.set({housingBrowserSessionReady:true});
   await badge(s);
-}));
+}
+chrome.runtime.onStartup.addListener(() => serialized(restoreBrowserSession));
 serialized(async () => {
   // Tenant profile data stays in extension pages/background, never generally
   // readable by content scripts. Login jobs release only one authorized email.
   if(chrome.storage.local.setAccessLevel)await chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
   if(chrome.storage.session?.setAccessLevel)await chrome.storage.session.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
+  if(chrome.storage.session?.get) await restoreBrowserSession();
   const s = await load(); await setupAlarm(s);
-  await chrome.alarms.create('housing-snapshot',{periodInMinutes:1});
+  if((await chrome.storage.local.get('housingSnapshotEnabled')).housingSnapshotEnabled) await chrome.alarms.create('housing-snapshot',{periodInMinutes:1});
 });
