@@ -1,4 +1,5 @@
 export const messages={
+focusLegend:{en:'Browser alerts · leave rooms empty for all types', 'zh-CN':'浏览器提醒 · 不选房型表示全部',nl:'Browsermeldingen · geen selectie betekent alle kamertypes'},
 "navHousing":{"en": "Housing Website", "zh-CN": "住房网站", "nl": "Woningwebsite"},
 "navMonitor":{"en": "Monitor Console", "zh-CN": "监测控制台", "nl": "Monitorconsole"},
 "navGis":{"en": "GIS", "zh-CN": "GIS 地图", "nl": "GIS"},

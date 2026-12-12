@@ -9,10 +9,10 @@
 <p id="message" role="status" aria-live="polite"></p>
 <section id="management" hidden>
 <h2 data-i18n="selectTarget">Select a target</h2>
-<form id="subscribe"><label><span data-i18n="targetLabel">Target</span> <select id="target" required></select></label> <button data-i18n="subscribeButton">Subscribe</button></form>
+<form id="subscribe"><label><span data-i18n="targetLabel">Target</span> <select id="target" required></select></label> <div id="rooms"></div><button data-i18n="subscribeButton">Subscribe</button></form>
 <h2 data-i18n="subscriptionsTitle">Your subscriptions</h2><ul id="subscriptions"></ul>
 <button id="forget" type="button" data-i18n="forgetButton">End this management session</button>
 </section>
 <p data-i18n="queue">Earlier subscriptions are dispatched first for each target. Inbox arrival order is not guaranteed. Disabling preserves your place; unsubscribing and subscribing again puts you at the end.</p>
-<p data-i18n="disclaimer">Availability alerts remain disabled until cloud source qualification and sending are explicitly approved. An alert does not reserve a room.</p>
+<p data-i18n="disclaimer">Email delivery depends on monitoring and mail service availability. An alert does not reserve a room.</p>
 </main><script src="/subscriptions.js" defer></script></body></html>

@@ -68,8 +68,8 @@ export function createRelay(config){
    }
    if(req.url==='/verify')return reply(200,{session:await store.verify(body.token)});
    if(req.url==='/subscriptions/list')return reply(200,{targets:subscriptionTargets,subscriptions:await store.list(session)});
-   if(req.url==='/subscriptions/create')return reply(200,await store.subscribe(session,body.monitor_id));
-   if(req.url==='/subscriptions/update')return reply(200,await store.update(session,body.subscription_id,body.enabled));
+   if(req.url==='/subscriptions/create')return reply(200,await store.subscribe(session,body.monitor_id,body.rooms));
+   if(req.url==='/subscriptions/update')return reply(200,await store.update(session,body.subscription_id,body.enabled,body.rooms));
    if(req.url==='/subscriptions/unsubscribe')return reply(200,await store.unsubscribe(session,body.subscription_id));
    return reply(404,{});
   }catch(error){

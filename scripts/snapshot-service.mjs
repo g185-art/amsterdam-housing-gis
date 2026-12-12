@@ -21,7 +21,7 @@ export async function writeSnapshot(file,input,{now=()=>new Date(),rename=fs.ren
  finally{await fs.unlink(temporary).catch(()=>{});}
  return JSON.parse(data);
 }
-export function createSnapshotServer({file,extensionId}){
+export function createSnapshotServer({file,extensionId,alerts}){
  if(!/^[a-p]{32}$/.test(extensionId||''))throw Error('Set SNAPSHOT_EXTENSION_ID to the installed extension ID');
  return http.createServer(async(req,res)=>{
   const reply=(code,body)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(body));};
@@ -29,13 +29,20 @@ export function createSnapshotServer({file,extensionId}){
   if(req.headers.origin!==`chrome-extension://${extensionId}`||req.headers['content-type']!=='application/json')return reply(403,{error:'forbidden'});
   let chunks=[],size=0;try{
    for await(const chunk of req){size+=chunk.length;if(size>2_000_000)return reply(413,{error:'too large'});chunks.push(chunk);}
-   const result=await writeSnapshot(file,JSON.parse(Buffer.concat(chunks)));
+   const input=JSON.parse(Buffer.concat(chunks));
+   if(alerts)await alerts(input);
+   const result=await writeSnapshot(file,input);
    reply(200,{exportedAt:result.exportedAt});
   }catch{return reply(400,{error:'invalid or unwritable snapshot'});}
  });
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const file=process.env.HOUSING_SNAPSHOT_FILE;if(!file||!path.isAbsolute(file))throw Error('HOUSING_SNAPSHOT_FILE must be an absolute path');
- const server=createSnapshotServer({file,extensionId:process.env.SNAPSHOT_EXTENSION_ID});server.listen(8766,'127.0.0.1',()=>console.log('Local snapshot receiver listening on 127.0.0.1:8766'));
- for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close());
+ let alerts;
+ if(process.env.AHI_ALPHA_STATE){
+  const {startPrivateAlpha}=await import('../cloud/private-alpha.js');
+  alerts=await startPrivateAlpha(process.env.AHI_ALPHA_STATE);
+ }
+ const server=createSnapshotServer({file,extensionId:process.env.SNAPSHOT_EXTENSION_ID,alerts:alerts?.ingest});server.listen(8766,'127.0.0.1',()=>console.log('Local snapshot receiver listening on 127.0.0.1:8766'));
+ for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{alerts?.close();server.close();});
 }

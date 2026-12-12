@@ -48,7 +48,7 @@ now+=60000;handlers.alarm({name:'housing-watch-poll'});await flush();
 assert.equal(reloads.filter(r=>r.id===state().sites.domain.tabId && r.at===now).length,1);
 console.log('PASS successful content reports do not postpone the next reload');
 await report('domain',{error:null,plans:[available]});await report('domain',{error:null,plans:[available]});
-assert.equal(notifications.filter(n=>n.id==='housing:domain:available').length,1);
+assert.equal(notifications.filter(n=>n.id==='housing:domain:available:domain-south-east:room-type:name:standard%20studio').length,1);
 console.log('PASS vacancy notification is deduplicated');
 await report('domain',{error:'verification',message:'manual verification',plans:[]});
 assert.equal(state().sites.domain.paused,true);assert.equal(state().sites.domain.plans['Standard Studio'].status,'available');
@@ -56,7 +56,7 @@ const before=reloads.length;now+=60000;handlers.alarm({name:'housing-watch-poll'
 assert.equal(reloads.slice(before).filter(r=>r.id===state().sites.domain.tabId).length,0);
 console.log('PASS verification pauses refreshing and preserves last valid result');
 await report('domain',{error:null,plans:[available]});assert.equal(state().sites.domain.paused,false);
-assert.equal(notifications.filter(n=>n.id==='housing:domain:available').length,1);
+assert.equal(notifications.filter(n=>n.id==='housing:domain:available:domain-south-east:room-type:name:standard%20studio').length,1);
 console.log('PASS human-resolved verification resumes without duplicate vacancy');
 const beforePartial=structuredClone(saved['housingHistoryV1:domain']);
 await report('domain',{error:null,partial:true,plans:[unavailable],complete_unit_types:['test']});

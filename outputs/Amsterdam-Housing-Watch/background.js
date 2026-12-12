@@ -1,3 +1,6 @@
+import {canonicalRoomId} from './model/v0-projection.js';
+import {TARGETS as alertTargets} from './providers/registry.js';
+import {matchesFocus,validateFocus} from './notifications/focus.js';
 import {notifyHistory,LocalEmailTransport} from './notifications/history.js';
 import {readV0Service} from './model/v0-service.js';
 import {loadRegistry} from './gis/registry.js';
@@ -113,8 +116,11 @@ async function acceptReport(s, key, result) {
     const {next, event} = transition(previous, plan);
     r.plans[planKey] = {...next, checkedAt:Date.now()};
     if(event==='available'){
+      const listing=SITES[key].normalize(plan,Date.now());
+      const room=canonicalRoomId(listing,key,alertTargets[key].building_id);
+      if(!matchesFocus(s.settings.focus?.[key],room))continue;
       const eventData=availabilityEvent(SITES[key].normalize(plan,Date.now()),key);
-      await notify(s,key,event,formatAvailability(eventData),eventData.applicationUrl);
+      await notify(s,key,event,formatAvailability(eventData),eventData.applicationUrl,room);
     }
     if (event && event!=='available') await notify(s, key, event, `${SITES[key].name}\n${plan.name}\n${event === "unknown" ? "状态无法识别，请人工查看：" : ""}${plan.evidence}${plan.rent ? " · " + plan.rent : ""}\n${plan.availableDate || "入住日期未知"}\n${plan.bookingUrl || SITES[key].url}\n${new Date(Date.now()).toISOString()}`, plan.bookingUrl || SITES[key].url);
 
@@ -247,6 +253,7 @@ async function command(message) {
     case "settings": {
       const value = message.value || {};
       if (![60,120,300].includes(value.interval) || !["single","basic","all"].includes(value.campusMode) || typeof value.sound !== "boolean") throw new Error("设置无效");
+      if(value.focus!==undefined)s.settings.focus=validateFocus(value.focus);
       s.settings = {...s.settings,interval:value.interval,campusMode:value.campusMode,sound:value.sound};
       for (const key of Object.keys(ACTIVE_SITES)) {
         const r = siteState(s, key);
@@ -283,6 +290,7 @@ async function command(message) {
     default: throw new Error("未知操作");
   }
   await save(s); await setupAlarm(s); await badge(s);
+  if (message.type==='stop')void exportLocalSnapshot();
   if (message.type==="start") await tick(true,true);
   if (message.type==="resume") await tick(true);
   if(message.type==='validate-now') await tick(true,true);
@@ -291,7 +299,7 @@ async function command(message) {
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.target === "offscreen") return false;
   if(message?.type==='housing-data-v0'){
-    const allowed=['gis.html','dashboard.html','history.html','validation.html'].some(page=>sender.url===chrome.runtime.getURL(page));
+    const allowed=['gis.html','dashboard.html','history.html','validation.html'].some(page=>sender.url?.split('#')[0]===chrome.runtime.getURL(page));
     if(!allowed||(sender.frameId!==undefined&&sender.frameId!==0)){respond({error:'V0 access denied'});return false;}
     serialized(()=>readV0Service()).then(respond,()=>respond({error:'V0 snapshot unavailable; inspect stored schema/source identities'}));return true;
   }
@@ -329,6 +337,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       await acceptReport(s, key, message.result);
       updateValidationRun(s);
       await save(s); await badge(s);
+      void exportLocalSnapshot();
       return {ok:true};
     }
     if (!sender.url?.startsWith(chrome.runtime.getURL(""))) throw new Error("操作来源无效");
@@ -336,12 +345,28 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   }).then(respond, error => respond({error:String(error.message || error)}));
   return true;
 });
-async function exportLocalSnapshot() {
+let exporting=false,exportAgain=false;
+async function exportLocalSnapshot(){
+ if(exporting){exportAgain=true;return;}
+ exporting=true;
+ try{
+  do{exportAgain=false;await sendLocalSnapshot();}while(exportAgain);
+ }catch{console.warn('Local export storage unavailable');}
+ finally{exporting=false;}
+}
+async function sendLocalSnapshot() {
   if (!(await chrome.storage.local.get('housingSnapshotEnabled')).housingSnapshotEnabled) return;
   const attemptedAt=new Date().toISOString();let stage='projection';
   try {
     const snapshot=await serialized(()=>readV0Service());
     stage='receiver';
+    // Replay the latest durable opening per listing until superseded. Never export the history archive.
+    const openings=new Map();
+    for(const event of snapshot.history){
+      if(['NEW_LISTING','LISTING_RETURNED'].includes(event.type)&&event.after==='available')
+        openings.set(event.listing_id,event);
+    }
+    snapshot.history=[...openings.values()];
     const response=await fetch('http://127.0.0.1:8766/ingest', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot),signal:AbortSignal.timeout(10000)});
     if(!response.ok) throw Error('snapshot service rejected export');
     await chrome.storage.local.set({housingSnapshotStatus:{last_attempt_at:attemptedAt,last_export_at:new Date().toISOString(),error:null}});

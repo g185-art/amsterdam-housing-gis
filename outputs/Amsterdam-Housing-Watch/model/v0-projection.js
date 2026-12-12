@@ -11,6 +11,11 @@ function issues(l){
 /** Pure, deterministic projection of ONE local stream. Never writes or calls adapters.
  * proof is a reviewed deployment qualification, never caller-controlled over the bridge.
  * Default empty: no target is silently promoted based on fixture tests alone. */
+export function canonicalRoomId(l,targetId,buildingId){
+ const native=l.room_type_id??(l.entity_type==='floorplan'&&targetId!=='student-experience'?l.source_id:null);
+ const name=l.room_type_name||l.room_type;
+ return native!=null||l.entity_type==='floorplan'&&name?roomTypeIdV0(buildingId,native,name):null;
+}
 export function projectV0({properties,targets,state=null,histories={},now=Date.now(),verifiedTargets=[]}){
  const buildings=properties.map(p=>validateV0('Building',select('Building',{...p,building_id:p.id??p.building_id})));
  const byBuilding=new Map(buildings.map(b=>[b.building_id,b]));
@@ -37,8 +42,7 @@ export function projectV0({properties,targets,state=null,histories={},now=Date.n
    if(!building||!byBuilding.has(building.id))throw Error('Unresolved V0 building for '+l.listing_id);
    const native=l.room_type_id??(l.entity_type==='floorplan'&&targetId!=='student-experience'?l.source_id:null);
    const typeName=l.room_type_name||l.room_type;
-   const canType=native!=null||l.entity_type==='floorplan'&&!!typeName;
-   const roomId=canType?roomTypeIdV0(building.id,native,typeName):null;
+   const roomId=canonicalRoomId(l,targetId,building.id);
    if(roomId){
     const room=validateV0('RoomType',select('RoomType',{room_type_id:roomId,building_id:building.id,provider:target.provider,source_id:native==null?null:String(native),identity_basis:native==null?'normalized_room_type_name':'provider_room_type_id',name:typeName}));
     const rank=`${l.observed_at}|${l.listing_id}`,previous=roomMap.get(roomId);
@@ -49,7 +53,7 @@ export function projectV0({properties,targets,state=null,histories={},now=Date.n
    const row=select('Listing',{...l,monitor_id:targetId,provider:target.provider,building_id:building.id,room_type_id:roomId,unit_id:l.entity_type==='floorplan'?null:l.unit_id,academic_term_id:l.academic_term_id??null,rent_basis:rentBasis,observation_fresh:eligible,current_available:eligible&&l.availability_status==='available'});
    row.source_values=sourceValues(l);row.projection_issues=issues(l);
    if(rentBasis!==l.rent_basis)row.projection_issues.push('rent_basis normalized to observed granularity; original retained');
-   if(native==null&&canType)row.projection_issues.push('Name fallback identity is lower-confidence and migration-sensitive');
+   if(native==null&&roomId)row.projection_issues.push('Name fallback identity is lower-confidence and migration-sensitive');
    validateV0('Listing',row);if(m)validateCurrentAvailabilityV0(row,m);
    if(lookup.has(row.listing_id))throw Error('Duplicate listing identity across partitions');
    listings.push(row);lookup.set(row.listing_id,row);

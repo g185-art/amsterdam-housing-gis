@@ -167,6 +167,7 @@ try{
  await deployed.unroute('**/website/config.json');
  assert.equal((await deployed.request.get(deployment+'dashboard.html')).status(),404);
  await deployed.goto(deployment+'#/buildings/domain-south-east');
+ await deployed.waitForSelector('#monitor a[href="https://alerts.example/subscriptions#building=domain-south-east"]');
  await deployed.locator('#apply a[href="#/application/domain-south-east"]').click();
  await deployed.waitForSelector('#assistant-form');
  assert.equal(await deployed.locator('input[name=building]').count(),5);

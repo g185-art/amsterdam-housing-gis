@@ -6,8 +6,8 @@ export function httpsOrigin(value){
  try{const url=new URL(value);if(url.protocol!=='https:'||url.username||url.password||url.origin!==value)throw Error();return url;}
  catch{throw Error('An exact HTTPS origin is required');}
 }
-const publicSubscription=s=>Object.fromEntries(['subscription_id','monitor_id','subscribed_at','enabled','created_at','updated_at'].map(k=>[k,s[k]]));
-export function createSubscriptionAPI({publicOrigin,allowedOrigins=[publicOrigin],store,tls,verificationEnabled=false,reserveVerification,sendVerification,rateLimit}){
+const publicSubscription=s=>Object.fromEntries(['subscription_id','monitor_id','rooms','subscribed_at','enabled','created_at','updated_at'].map(k=>[k,s[k]]));
+export function createSubscriptionAPI({publicOrigin,allowedOrigins=[publicOrigin],simulation=false,store,tls,verificationEnabled=false,reserveVerification,sendVerification,rateLimit}){
  const publicURL=httpsOrigin(publicOrigin);if(!Array.isArray(allowedOrigins)||!allowedOrigins.length)throw Error('Explicit allowed origins required');
  const origins=new Set(allowedOrigins.map(value=>httpsOrigin(value).origin));
  if(typeof rateLimit!=='function')throw Error('Persistent API rate limiter required');
@@ -22,7 +22,8 @@ export function createSubscriptionAPI({publicOrigin,allowedOrigins=[publicOrigin
    if(req.headers.origin&&!origins.has(req.headers.origin))return reply(403,{error:'Forbidden request'});
    const script=req.url==='/subscriptions.js';
    try{let content=await readFile(new URL(script?'../scripts/email-subscriptions-ui.js':'../scripts/email-subscriptions-ui.html',import.meta.url),'utf8');
-    content=content.replace('This local V0 service requires the relay and monitoring extension to stay running.','Availability alerts remain disabled until cloud source qualification and sending are explicitly approved.').replace('open the link on this computer.','open the verification link.');
+
+    if(simulation&&!script)content=content.replace('<main>','<main><strong>Private Alpha · 模拟邮件 · @example.invalid · verification.txt</strong>');
     res.writeHead(200,{'Content-Type':script?'text/javascript; charset=utf-8':'text/html; charset=utf-8'});return res.end(content);
    }catch{return reply(503,{error:'Subscription portal unavailable'});}
   }
@@ -37,12 +38,15 @@ export function createSubscriptionAPI({publicOrigin,allowedOrigins=[publicOrigin
    let raw='',size=0;for await(const chunk of req){size+=Buffer.byteLength(chunk);if(size>16384)return reply(413,{error:'Request too large'});raw+=chunk;}
    let body;try{body=JSON.parse(raw);}catch{return reply(400,{error:'Invalid JSON'});}
    if(!body||typeof body!=='object'||Array.isArray(body))return reply(400,{error:'Invalid request'});
-   if(req.url==='/subscriptions/targets')return reply(200,{targets:subscriptionTargets,verificationEnabled});
+   if(req.url==='/subscriptions/targets')return reply(200,{targets:store.catalog?await store.catalog():subscriptionTargets,verificationEnabled});
    if(req.url==='/request-verification'){
     if(!verificationEnabled)return reply(503,{error:'Verification sending is disabled'});
+    if(simulation&&!/^[^@]+@example\.invalid$/i.test(body.email))return reply(400,{error:'Simulation addresses only'});
     const challenge=await store.challenge(body.email,body.monitor_ids);
     if(!await reserveVerification())return reply(429,{error:'Message budget exhausted'});
-    const result=await sendVerification({email:challenge.email,url:`${publicOrigin}/subscriptions#verify=${challenge.token}`});
+    const selected=subscriptionTargets.find(t=>t.building_id&&t.building_id===body.building_id);
+    const choice=selected?'&building='+encodeURIComponent(selected.building_id):'';
+    const result=await sendVerification({email:challenge.email,url:`${publicOrigin}/subscriptions#verify=${challenge.token}${choice}`});
     if(result?.accepted!==true)return reply(502,{error:'Verification not acknowledged'});
     return reply(200,{ok:true});
    }
@@ -50,8 +54,8 @@ export function createSubscriptionAPI({publicOrigin,allowedOrigins=[publicOrigin
    const match=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'');if(!match)return reply(401,{error:'Email proof required'});
    const session=match[1];
    if(req.url==='/subscriptions/list')return reply(200,{targets:subscriptionTargets,subscriptions:(await store.list(session)).map(publicSubscription)});
-   if(req.url==='/subscriptions/create')return reply(200,publicSubscription(await store.subscribe(session,body.monitor_id)));
-   if(req.url==='/subscriptions/update')return reply(200,publicSubscription(await store.update(session,body.subscription_id,body.enabled)));
+   if(req.url==='/subscriptions/create')return reply(200,publicSubscription(await store.subscribe(session,body.monitor_id,body.rooms)));
+   if(req.url==='/subscriptions/update')return reply(200,publicSubscription(await store.update(session,body.subscription_id,body.enabled,body.rooms)));
    if(req.url==='/subscriptions/unsubscribe')return reply(200,await store.unsubscribe(session,body.subscription_id));
    if(req.url==='/subscriptions/status')return reply(200,{deliveries:await store.deliverySummary(session)});
   }catch(error){return reply(/rate limit|Wait one minute/.test(error?.message||'')?429:401,{error:'Proof invalid, expired or request unavailable'});}
