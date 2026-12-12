@@ -9,11 +9,36 @@ function link(text,url){const n=el('a',text);n.href=url;n.target='_blank';n.rel=
 async function send(message){if(!connected())throw Error(t('preview'));const result=localPage()?await localMonitor(message.type,message.site):await chrome.runtime.sendMessage(message);if(result?.error)throw Error(result.error);return result;}
 function error(e){$('error').hidden=false;$('error').textContent=String(e.message || e);}
 async function act(message){if(pending)return;pending=true;try{await send(message);await refresh();}catch(e){error(e);}finally{pending=false;}}
+let focusControls;
+async function loadFocus(){
+ const snapshot=await send({type:'housing-data-v0'});
+ const controls={};
+ for(const target of Object.values(TARGETS).filter(t=>t.active)){
+   const saved=state.settings.focus?.[target.id];
+   const box=el('details'),summary=el('summary',target.name);
+   const enabled=el('input');enabled.type='checkbox';enabled.checked=saved?.enabled!==false;
+   enabled.setAttribute('aria-label',target.name);summary.prepend(enabled);box.append(summary);
+   const rooms=new Map((saved?.rooms||[]).map(id=>[id,id]));
+   for(const r of snapshot.roomTypes)if(r.building_id===target.building_id)rooms.set(r.room_type_id,r.name);
+   const inputs=[];
+   for(const [id,name] of rooms){
+     const label=el('label',name),input=el('input');input.type='checkbox';input.value=id;
+     input.checked=!!saved?.rooms.includes(id);label.prepend(input);box.append(label);inputs.push(input);
+   }
+   controls[target.id]={enabled,inputs};$('focus').append(box);
+ }
+ focusControls=controls;$('focus').hidden=false;
+}
+function readFocus(){
+ if(!focusControls)return undefined;
+ return Object.fromEntries(Object.entries(focusControls).map(([key,{enabled,inputs}])=>
+   [key,{enabled:enabled.checked,rooms:inputs.filter(i=>i.checked).map(i=>i.value)}]));
+}
 function render(){
  const s=monitorSnapshot(state);$('running').textContent=t(s.status);$('running').dataset.state=s.status;
  $('summary').textContent=`${t('configuredProviders')}: ${s.providerCount} · ${t('targets')}: ${s.rows.length} · ${t('lastCheck')}: ${time(s.lastCheck)}`;
  $('connection').textContent=state?'':t('preview');$('start').disabled=!state||state.enabled;$('stop').disabled=!state||!state.enabled;$('test').disabled=!state||localPage();$('save').disabled=!state||localPage();$('clear-profile').disabled=!state||localPage();
- if(state&&!initialized){$('interval').value=state.settings.interval;$('sound').checked=state.settings.sound;initialized=true;}
+ if(state&&!initialized){$('interval').value=state.settings.interval;$('sound').checked=state.settings.sound;initialized=true;if(!localPage())loadFocus().catch(error);}
  $('latest-detection').textContent=s.latestDetection?`${t('latest')}: ${time(s.latestDetection.at)}`:'';
  $('latest').replaceChildren(...(s.available.length?s.available.map(p=>{const row=el('p',`${p.property} · ${p.name} · ${t('available')} · `);row.append(link(t('apply'),officialLink(p.bookingUrl,p.target)||TARGETS[p.target].applicationUrl));return row;}):[el('p',t('none'))]));
  $('cards').replaceChildren(...s.rows.map(r=>{const card=el('article',null,'card');card.append(el('h2',r.name),el('p',t(r.status),'meta'),el('p',`${t('lastCheck')}: ${time(r.lastCheck)}`,'meta'),el('p',`${t('lastSuccess')}: ${time(r.lastSuccess)}`,'meta'));
@@ -28,7 +53,7 @@ function render(){
 async function refresh(){if(!connected()){state=null;render();return;}try{state=await send({type:'get-state'});$('error').hidden=!state.noticeError;$('error').textContent=state.noticeError || '';render();}catch(e){state=null;render();error(e);}}
 initI18n();globalThis.addEventListener('languagechange',render);
 $('start').onclick=()=>act({type:'start'});$('stop').onclick=()=>act({type:'stop'});$('test').onclick=()=>act({type:'test'});
-$('settings').onsubmit=e=>{e.preventDefault();act({type:'settings',value:{interval:Number($('interval').value),sound:$('sound').checked,campusMode:state?.settings.campusMode || 'single'}});};
+$('settings').onsubmit=e=>{e.preventDefault();act({type:'settings',value:{focus:readFocus(),interval:Number($('interval').value),sound:$('sound').checked,campusMode:state?.settings.campusMode || 'single'}});};
 $('clear-profile').onclick=()=>{if(confirm(t('confirmClear')))act({type:'clear-profile'});};
 if(localPage())try{await connectLocalMonitor();}catch(e){error(e);}
 await refresh();setInterval(refresh,5000);

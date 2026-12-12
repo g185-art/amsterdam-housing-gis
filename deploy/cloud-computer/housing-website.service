@@ -1,0 +1,13 @@
+[Unit]
+Description=Housing local website
+Requires=housing-snapshot.service
+After=housing-snapshot.service
+
+[Service]
+EnvironmentFile=%h/.config/housing/snapshot.env
+ExecStart=/bin/sh -c 'exec "$$NODE_BIN" "$$HOUSING_ROOT/scripts/serve-gis.mjs"'
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

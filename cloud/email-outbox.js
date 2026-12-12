@@ -34,7 +34,7 @@ export async function enqueueCommittedEvents(client,{runId,qualifiedTargets=QUAL
  const events=(await client.query('SELECT event_id FROM email_event_evidence WHERE run_id=$1 ORDER BY event_id',[runId])).rows;
  let added=0;
  for(const {event_id} of events){const e=await evidence(client,event_id,qualifiedTargets,now);if(!e)continue;
- const subscriptions=state.data.subscriptions.filter(s=>s.monitor_id===e.target_id&&s.verified===true&&s.enabled===true&&!s.unsubscribed_at&&s.email&&Date.parse(s.subscribed_at)<=new Date(e.observed_at).getTime());
+ const subscriptions=state.data.subscriptions.filter(s=>s.monitor_id===e.target_id&&s.verified===true&&!s.rooms?.length&&s.enabled===true&&!s.unsubscribed_at&&s.email&&Date.parse(s.subscribed_at)<=new Date(e.observed_at).getTime());
  subscriptions.sort((a,b)=>a.subscribed_at.localeCompare(b.subscribed_at)||a.subscription_id.localeCompare(b.subscription_id));
  const frozen=await client.query('INSERT INTO email_event_batches(event_id,recipient_count) VALUES($1,$2) ON CONFLICT DO NOTHING',[e.id,subscriptions.length]);if(!frozen.rowCount)continue;
  for(const s of subscriptions){const key=createHash('sha256').update(`cloud-email-v1:${e.id}:${s.subscription_id}`).digest('hex');
@@ -76,7 +76,7 @@ export async function dispatchOne(pool,options={}){
   const terminal=async(status,code)=>{await client.query('UPDATE email_outbox SET status=$2,last_code=$3,lease_until=NULL,lease_token=NULL WHERE id=$1',[job.id,status,code]);await client.query('COMMIT');inTransaction=false;return {status,id:job.id};};
   if(job.attempts>=MAX_ATTEMPTS||new Date(job.expires_at).getTime()<=now)return await terminal('failed','attempt_or_age_limit');
   const {rows:[state]}=await client.query('SELECT data FROM email_subscription_state WHERE id=1 FOR UPDATE');
-  const subscription=state.data.subscriptions.find(s=>s.subscription_id===job.subscription_id&&s.monitor_id===job.target_id&&s.verified===true&&s.enabled===true&&!s.unsubscribed_at&&s.email);
+  const subscription=state.data.subscriptions.find(s=>s.subscription_id===job.subscription_id&&s.monitor_id===job.target_id&&s.verified===true&&!s.rooms?.length&&s.enabled===true&&!s.unsubscribed_at&&s.email);
   if(!job.payload||!subscription||!await evidence(client,job.event_id,qualifiedTargets,now))return await terminal('skipped','ineligible');
   if(!await consumeBudget(client,now,dailyLimit,monthlyLimit))return await terminal('budget_exhausted','budget_limit');
   const lease=randomUUID();
@@ -85,7 +85,7 @@ export async function dispatchOne(pool,options={}){
   // Final authorization has a short preference lock. Requests authorized before a concurrent unsubscribe may already be in flight.
   await client.query('BEGIN');inTransaction=true;
   const {rows:[current]}=await client.query('SELECT data FROM email_subscription_state WHERE id=1 FOR UPDATE');
-  const recipient=current.data.subscriptions.find(s=>s.subscription_id===job.subscription_id&&s.monitor_id===job.target_id&&s.verified===true&&s.enabled===true&&!s.unsubscribed_at&&s.email);
+  const recipient=current.data.subscriptions.find(s=>s.subscription_id===job.subscription_id&&s.monitor_id===job.target_id&&s.verified===true&&!s.rooms?.length&&s.enabled===true&&!s.unsubscribed_at&&s.email);
   const e=await evidence(client,job.event_id,qualifiedTargets,options.now??Date.now());
   await client.query('COMMIT');inTransaction=false;
   let outcome;

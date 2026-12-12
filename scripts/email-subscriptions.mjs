@@ -1,6 +1,8 @@
 import {mkdir,readFile,writeFile,rename} from 'node:fs/promises';
 import {dirname} from 'node:path';
 import {randomBytes,randomUUID,createHash} from 'node:crypto';
+import {enqueueCurrent} from '../cloud/extension-alerts.js';
+import {validateRooms} from '../outputs/Amsterdam-Housing-Watch/notifications/focus.js';
 import {TARGETS} from '../outputs/Amsterdam-Housing-Watch/providers/registry.js';
 export const subscriptionTargets=Object.values(TARGETS).filter(t=>t.active&&t.monitoringSupported).map(t=>({monitor_id:t.id,building_id:t.building_id,name:t.name}));
 const validTarget=id=>subscriptionTargets.some(t=>t.monitor_id===id);
@@ -12,12 +14,14 @@ export const emailAddress=value=>{
 };
 // One relay process owns this file. Atomic replacement + serialization protect local concurrent requests.
 export class SubscriptionStore{
- constructor(path,{now=Date.now}={}){this.path=path;this.now=now;this.queue=Promise.resolve();}
+ constructor(path,{now=Date.now,privateAlpha=false}={}){this.privateAlpha=privateAlpha;this.path=path;this.now=now;this.queue=Promise.resolve();}
  transact(fn){
   const task=this.queue.then(async()=>{
    let db;try{db=JSON.parse(await readFile(this.path,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;db={version:1,subscriptions:[],challenges:[],sessions:[],batches:{}};}
    if(db.version!==1)throw Error('Unsupported subscription store');
+   const before=JSON.stringify(db);
    const result=await fn(db);
+   if(JSON.stringify(db)===before)return structuredClone(result);
    await mkdir(dirname(this.path),{recursive:true,mode:0o700});
    const temp=this.path+'.tmp';await writeFile(temp,JSON.stringify(db),{mode:0o600});await rename(temp,this.path);
    return structuredClone(result);
@@ -46,23 +50,29 @@ export class SubscriptionStore{
   const record=db.sessions.find(s=>s.hash===hash(session)&&s.expires>this.now());if(!record)throw Error('Email verification required');return record.email;
  }
  list(session){return this.transact(db=>{const email=this.owner(db,session);return db.subscriptions.filter(s=>s.email===email&&!s.unsubscribed_at);});}
- subscribe(session,monitor_id){return this.transact(db=>this.insert(db,this.owner(db,session),monitor_id));}
- insert(db,email,monitor_id){
-  if(!validTarget(monitor_id))throw Error('Invalid target');
+ subscribe(session,monitor_id,rooms){return this.transact(db=>this.insert(db,this.owner(db,session),monitor_id,rooms));}
+ insert(db,email,monitor_id,rooms){
+  if(!validTarget(monitor_id)||this.privateAlpha&&TARGETS[monitor_id].status==='experimental')throw Error('Invalid target');
   const existing=db.subscriptions.find(s=>s.email===email&&s.monitor_id===monitor_id&&!s.unsubscribed_at);if(existing)return existing;
   const latest=Math.max(0,...db.subscriptions.filter(s=>s.monitor_id===monitor_id).map(s=>Date.parse(s.subscribed_at)));
   const at=new Date(Math.max(this.now(),latest+1)).toISOString(),record={subscription_id:randomUUID(),email,monitor_id,subscribed_at:at,verified:true,enabled:true,created_at:at,updated_at:at,unsubscribed_at:null};
-  db.subscriptions.push(record);return record;
+  if(rooms!==undefined)record.rooms=validateRooms(monitor_id,rooms);
+  db.subscriptions.push(record);enqueueCurrent(db,record,this.now());return record;
  }
- update(session,id,enabled){return this.transact(db=>{
+ update(session,id,enabled,rooms){return this.transact(db=>{
   const email=this.owner(db,session),s=db.subscriptions.find(s=>s.subscription_id===id&&s.email===email&&!s.unsubscribed_at);
-  if(!s||typeof enabled!=='boolean')throw Error('Invalid subscription');s.enabled=enabled;s.updated_at=new Date(this.now()).toISOString();return s;
+  if(!s||typeof enabled!=='boolean')throw Error('Invalid subscription');if(rooms!==undefined)s.rooms=validateRooms(s.monitor_id,rooms);
+  s.enabled=enabled;s.updated_at=new Date(this.now()).toISOString();return s;
  });}
  unsubscribe(session,id){return this.transact(db=>{
   const email=this.owner(db,session),s=db.subscriptions.find(s=>s.subscription_id===id&&s.email===email&&!s.unsubscribed_at);
   if(!s)throw Error('Invalid subscription');s.enabled=false;s.unsubscribed_at=s.updated_at=new Date(this.now()).toISOString();return {ok:true};
  });}
  ordered(db,target){return db.subscriptions.filter(s=>s.monitor_id===target&&s.verified===true&&s.enabled===true&&!s.unsubscribed_at).sort((a,b)=>a.subscribed_at.localeCompare(b.subscribed_at)||a.subscription_id.localeCompare(b.subscription_id));}
+ async catalog(){
+  const rooms=await this.transact(db=>db.alerts?.rooms||[]);
+  return subscriptionTargets.map(t=>({...t,unavailable:this.privateAlpha&&TARGETS[t.monitor_id].status==='experimental',rooms:rooms.filter(r=>r.building_id===t.building_id)}));
+ }
  matching(target){return this.transact(db=>this.ordered(db,target));}
 }
 export function validateSubscriptionEvent(event){
@@ -78,7 +88,7 @@ export class SubscriptionDispatcher{
    const key=hash(`${this.streamId}:${target}:${event.id}`);
    const batch=await this.store.transact(db=>{
     if(db.batches[key]){const b=db.batches[key],empty=b.status==='finished'&&!b.receipts.length;return {duplicate:true,accepted:b.status==='finished'&&b.receipts.length>0&&b.receipts.every(r=>r.accepted===true),status:empty?'skipped':b.status,reason:empty?'no_recipients':null,count:b.receipts.length};}
-    const subscriptions=this.store.ordered(db,target).filter(s=>Date.parse(s.subscribed_at)<=Date.parse(event.detectedAt));
+    const subscriptions=this.store.ordered(db,target).filter(s=>!s.rooms?.length&&Date.parse(s.subscribed_at)<=Date.parse(event.detectedAt));
     db.batches[key]={event_id:event.id,monitor_id:target,subscriptions:subscriptions.map(s=>s.subscription_id),status:'pending',receipts:[]};return subscriptions;
    });
    if(batch.duplicate)return {...batch,id:key};
@@ -86,7 +96,7 @@ export class SubscriptionDispatcher{
    for(const subscription of batch){
     // Recheck enabled/unsubscribed status immediately before each dispatch.
     const current=(await this.store.matching(target)).find(s=>s.subscription_id===subscription.subscription_id);
-    if(!current)continue;
+    if(!current||current.rooms?.length)continue;
     try{validateSubscriptionEvent(event);receipts.push({subscription_id:current.subscription_id,...await this.deliver(event,current)});}
     catch{receipts.push({subscription_id:current.subscription_id,accepted:false});}
    }
