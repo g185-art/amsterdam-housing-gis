@@ -1,6 +1,6 @@
 # Amsterdam Student Housing Intelligence
 
-Public Beta 基础与发布边界见 [交付说明](docs/public-beta-foundation.md)，团队后续任务见 [下一轮分工](docs/team-next-sprint.md)。
+当前由 Winston 独立维护。请先阅读 [单机 Alpha 运行与验收](docs/internal-alpha.md)。此前 [公共网站交付记录](docs/public-beta-foundation.md) 和 [协作记录](docs/team-next-sprint.md) 仅供追溯。
 
 ## 独立网站前端
 

@@ -1,4 +1,5 @@
 // Private Alpha evidence. Only the loopback receiver calls ingest, never the public portal.
+import {recordChecks} from './ourdomain-health.js';
 import {createHash} from 'node:crypto';
 import {TARGETS} from '../outputs/Amsterdam-Housing-Watch/providers/registry.js';
 import {matchesFocus} from '../outputs/Amsterdam-Housing-Watch/notifications/focus.js';
@@ -56,6 +57,7 @@ function project(snapshot,now){
 export function ingest(store,snapshot){
  const now=store.now(),current=project(snapshot,now);
  return store.transact(db=>{
+  recordChecks(db,snapshot,now);
   const state=db.alerts??={seen:{},jobs:[],receipts:[],times:{}};
   for(const m of snapshot.monitorStatus){
    const at=Date.parse(m.evaluated_at);

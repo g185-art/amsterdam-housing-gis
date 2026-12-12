@@ -42,12 +42,16 @@ function navigation(){
  status.innerHTML=`<span class="connection-dot" aria-hidden="true"></span><span>${esc(t(!catalog?(catalogFailed?'catalogError':'catalogLoading'):connection==='connected'&&!snapshot?.monitorStatus.some(m=>m.status==='VERIFIED'&&freshMonitor(m))?'noVerifiedMonitoring':connection))}</span><button type="button" id="retry" ${loading||catalogBusy?'disabled':''}>${esc(t('retry'))}</button>`;
  document.getElementById('retry').onclick=()=>catalogFailed?loadCatalog():refreshLive();
 }
+function followBuilding(id){
+ if(!profile(id).monitorSupported||!subscriptionPortal)return '';
+ return link(subscriptionPortal+'#building='+encodeURIComponent(id),t('openSubscriptionPortal'),'button follow-building');
+}
 function card(b){const p=profile(b.building_id),photo=photosFor(b.building_id)[0];return `<article class="building-card">
  ${photo?propertyPhoto(photo,{className:'card-photo'}):`<div class="card-media"><span>${esc(t('photoMissing'))}</span></div>`}<div class="card-content">
  <div class="card-top"><span class="provider">${esc(providerName(b.provider))}</span><span class="mini-label">${esc(t(p.monitorSupported?'supported':'staticOnly'))}</span></div>
  <h3><a href="${routeFor(b.building_id)}">${esc(b.name)}</a></h3><p class="address">${esc(value(b.address))}</p>
  <div class="card-facts"><div><span>${esc(t('staticRent'))}</span><strong>${esc(price(b.rent_min,b.rent_max))}</strong></div><div><span>${esc(t('eligibility'))}</span><strong>${esc(b.student_only===true?t('studentOnly'):b.student_only===false?t('mixed'):t('unknown'))}</strong></div></div>
- <p class="availability">${esc(availability(b))}</p><a class="text-action" href="${routeFor(b.building_id)}">${esc(t('detail'))} <span aria-hidden="true">→</span></a></div></article>`;}
+ <p class="availability">${esc(availability(b))}</p><a class="text-action" href="${routeFor(b.building_id)}">${esc(t('detail'))} <span aria-hidden="true">→</span></a>${followBuilding(b.building_id)}</div></article>`;}
 function renderResults(){
  const filtered=buildings().filter(b=>(includeArchived||catalog.providers.find(p=>p.id===b.provider)?.showInPrimaryUI!==false)&&(!provider||b.provider===provider)&&(!query||`${b.name} ${b.address||''} ${providerName(b.provider)}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()))&&(!eligibility||eligibility==='students'&&b.student_only===true||eligibility==='mixed'&&b.student_only===false));
  document.getElementById('result-count').textContent=t('results',{count:filtered.length});
@@ -112,7 +116,7 @@ function renderBuilding(id){
  ${section('about','overview',`<dl class="facts-grid">${fact('staticRent',price(b.rent_min,b.rent_max))}${fact('eligibility',b.student_only===true?t('studentOnly'):b.student_only===false?t('mixed'):t('unknown'))}${fact('recorded',date(p.source_checked_at))}${fact('archive',p.status?t(p.status):null)}</dl><p class="small">${esc(t('rentNote'))}</p>${b.latitude===null?`<p>${esc(t('locationMissing'))}</p>`:''}`)}
  ${section('apply','apply',info?`${applicationGuidance(info)}<p><a class="button" href="#/application/${encodeURIComponent(id)}">${esc(t('assistantTitle'))}</a></p>`:`<h3>${esc(t('eligibility'))}</h3><p class="source-text">${esc(value(p.eligibility_summary||b.eligibility))}</p>${link(b.eligibility_source,t('source'))}<h3>${esc(t('allocation'))}</h3><p class="source-text">${esc(p.allocation_mode?t(p.allocation_mode):t('allocationMissing'))}</p>${link(p.allocation_source_url,t('source'))}<p>${esc(t('applyNote'))}</p>${link(b.application_url,t('application'),'button primary')}<p class="small">${esc(t('sourceText'))}</p>`)}
  ${section('rooms','rooms',`<h3>${esc(t('catalogRooms'))}</h3><p>${esc(t('catalogNote'))}</p><div class="room-grid">${p.catalogRooms?.length?p.catalogRooms.map(catalogRoom).join(''):`<p class="empty-copy">${esc(t('noRooms'))}</p>`}</div><h3>${esc(t('serviceCosts'))}</h3><p>${esc(price(p.service_cost_min,p.service_cost_max))}</p>${p.service_cost_note?`<p class="source-text">${esc(p.service_cost_note)}</p>`:''}${link(p.housing_source_url,t('source'))}<h3>${esc(t('liveRooms'))}</h3><p>${esc(value(snapshot?.roomTypes.filter(r=>r.building_id===id).map(r=>r.name).join(' · ')))}</p>`)}
- ${section('monitor','monitoring',`<p>${esc(t('monitorIntro'))}</p>${p.monitorSupported&&subscriptionPortal?link(subscriptionPortal+'#building='+encodeURIComponent(id),t('openSubscriptionPortal'),'button'):''}${monitorCards(b)}<h3>${esc(t('observations'))}</h3>${listingRows(b)}`)}
+ ${section('monitor','monitoring',`<p>${esc(t('monitorIntro'))}</p>${followBuilding(id)}${monitorCards(b)}<h3>${esc(t('observations'))}</h3>${listingRows(b)}`)}
  ${section('history','history',`<p>${esc(t('historyIntro'))}</p><div id="history-results">${historyHTML(id)}</div>`)}
  ${section('sources','sources',`<p>${esc(t('sourceText'))}</p><dl>${fact('recorded',date(p.source_checked_at))}${fact('rentChecked',date(p.rent_verified_at))}</dl><div class="source-links">${link(b.source_url,t('official'))}${link(b.eligibility_source,t('eligibility'))}${link(p.rent_source,t('staticRent'))}${link(p.allocation_source_url,t('allocation'))}</div>`)}
  </div><aside class="detail-aside"><h2>${esc(t('map'))}</h2><div id="detail-map" class="detail-map" aria-label="${esc(t('map'))}"></div><p id="map-warning" class="map-warning" hidden></p><p>${esc(t(b.latitude===null?'locationMissing':'mapNote'))}</p><p class="small source-text">${esc(p.location_note||'')}</p></aside></div></div>`;
@@ -250,5 +254,6 @@ await loadCatalog();
 if(document.body.dataset.publicSite)client.readSubscriptionPortal().then(url=>{
  subscriptionPortal=url;
  if(['alerts','buildings'].includes(route().page)&&catalog)renderPreservingView();
+ else if(catalog&&document.getElementById('building-list'))renderResults();
 }).catch(()=>{}); // Missing or invalid portal configuration stays closed.
 refreshLive();

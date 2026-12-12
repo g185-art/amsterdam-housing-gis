@@ -164,6 +164,8 @@ try{
  await deployed.reload();
  await deployed.waitForSelector('main a[href="https://alerts.example/subscriptions"]');
  assert.equal(await deployed.locator('main a.button').getAttribute('rel'),'noopener noreferrer');
+ await deployed.goto(deployment+'#/atlas');
+ await deployed.waitForSelector('.building-card .follow-building[href="https://alerts.example/subscriptions#building=domain-diemen"]');
  await deployed.unroute('**/website/config.json');
  assert.equal((await deployed.request.get(deployment+'dashboard.html')).status(),404);
  await deployed.goto(deployment+'#/buildings/domain-south-east');

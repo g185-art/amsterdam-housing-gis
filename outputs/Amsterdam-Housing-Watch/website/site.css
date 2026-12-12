@@ -62,3 +62,5 @@
   .discovery-layout[data-map="true"] { grid-template-columns: minmax(0, 1fr); }
   #discovery-map { grid-row: 1; min-height: 16rem; }
 }
+
+.building-card .follow-building { display:flex; margin-top:12px; justify-content:center; min-height:44px; white-space:normal; text-align:center; overflow-wrap:anywhere; }

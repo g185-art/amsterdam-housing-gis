@@ -81,6 +81,7 @@ async function markError(s, key, type, message, pause = false) {
   r.failures++;
   r.errorType = type;
   r.errorAt = Date.now();
+  r.lastChecked = r.errorAt; // Include failures that occurred before a content report.
   r.diagnostics=diagnostics({error:type,message,plans:[]});
   r.status = message;
   r.paused = pause;

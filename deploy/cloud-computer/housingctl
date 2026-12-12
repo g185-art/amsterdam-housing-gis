@@ -11,6 +11,7 @@ case "${1:-}" in
   config="${HOME}/.config/housing/snapshot.env"
   [ -r "$config" ] || { echo 'Missing snapshot.env' >&2; exit 1; }
   set -a; . "$config"; set +a
-  "$NODE_BIN" "$HOUSING_ROOT/deploy/cloud-computer/snapshot-status.mjs" "$HOUSING_SNAPSHOT_FILE";;
+  "$NODE_BIN" "$HOUSING_ROOT/deploy/cloud-computer/snapshot-status.mjs" "$HOUSING_SNAPSHOT_FILE"
+  if [ -n "${AHI_ALPHA_STATE:-}" ]; then "$NODE_BIN" "$HOUSING_ROOT/deploy/cloud-computer/alpha-status.mjs"; fi;;
  *) echo 'Usage: housingctl {start|stop|status}' >&2; exit 2;;
 esac

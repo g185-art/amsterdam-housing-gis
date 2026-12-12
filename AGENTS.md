@@ -10,13 +10,15 @@ For changes to monitoring, GIS, history, providers, alerts or UI, read and follo
 未知价格、地址、坐标、资格和日期不得猜测。GIS 楼宇存在不代表可租；UNKNOWN、ERROR、STALE、断线或空 listings 均不等于无房。缺失 DOM 行、CAPTCHA 不自动生成移除事件，重复观测不制造重复 HistoryEvent。
 不收集无必要的租房凭据、身份文件或敏感申请资料；通知层与采集分离。三语言使用集中翻译键，官方名称、地址、URL、ID 保持原值。
 
-## 三部门与沟通窗口
+## 单人维护与职责范围
+本阶段 Winston 独立承担以下全部工作。保留历史贡献与专业分区，不依赖其他成员交付或审批。优先使用现有设备、本地存储和离线验证，不产生新增费用。
+
 | 人类负责人 | 主智能体 | 两个专业子智能体 | 责任 |
 |---|---|---|---|
 | Winston | Core Technology Lead / core_technology_lead | core_engineering；review_qa | 架构、API/契约、云端/发布安全、整合、通知核心、PR Review、验收发布 |
-| Wang | Frontend & UX Lead / frontend_ux_lead | frontend_development；ux_browser_qa | Website、UI/UX、地图展示、图片及许可记录、移动端、EN/zh-CN/NL、浏览器测试 |
-| Ke | Data Engineering Lead / data_engineering_lead | monitoring_engineering；data_validation | Backend、住房事实/来源、楼宇房型、adapters、解析、监测可靠性、Gate C 资格 |
-用户声明身份和任务授权决定范围；未知身份且影响任务时先澄清，不自行冒充其他部门。主智能体是根会话统一窗口，不将另一个部门主智能体嵌套派生；跨部门用 Issue、PR、Commit 和任务文档协调。
+| Winston | Frontend & UX Lead / frontend_ux_lead | frontend_development；ux_browser_qa | Website、UI/UX、地图展示、图片及许可记录、移动端、EN/zh-CN/NL、浏览器测试 |
+| Winston | Data Engineering Lead / data_engineering_lead | monitoring_engineering；data_validation | Backend、住房事实/来源、楼宇房型、adapters、解析、监测可靠性、有效观测验证 |
+用户声明身份和任务授权决定范围；未知身份且影响任务时先澄清，不自行冒充其他部门。主智能体是根会话统一窗口，不将另一个部门主智能体嵌套派生；跨范围依赖记录在同一任务文档和 PR 中。
 
 ## 主智能体工作流
 理解目标 → 核对 GitHub/本地分支、SHA、工作树、相关代码及测试 → 判断复杂度 → 分解独立可验收任务 → 按依赖并行或顺序执行 → 等待必要结果 → 独立核实/解决冲突 → 汇总交付。
@@ -31,8 +33,8 @@ For changes to monitoring, GIS, history, providers, alerts or UI, read and follo
 ## GitHub、接口与发布边界
 仓库 g185-art/amsterdam-housing-gis；历史共同开发分支 feature/v1.1-monitoring-first。每次重验最新经过审阅基线，不把旧 SHA 当永久事实。
 需求 → 独立分支 → 自动化测试 → 独立审查 → 修复 → Draft PR → 人类批准合并。禁止未经批准直接 push main、force push、删分支、合并 PR 或发布生产。
-共享接口、构建规则、canonical IDs 或冻结契约修改前提出跨部门协调建议；保留 Extension、GIS、Neon PostgreSQL、Cloudflare Workers/KV、V0 API 和已有通知架构，重大变更需负责人批准。
-历史验收：E1、E2-A、E2-B 已完成，Gate C 仍待来源许可与资格验证；每次核对进度记录。不重复云端验收，除非相关代码变化或明确回归要求。
+共享接口、构建规则、canonical IDs 或冻结契约修改前说明兼容影响；保留 Extension、GIS、Neon PostgreSQL、Cloudflare Workers/KV、V0 API 和已有通知架构，重大变更需负责人批准。
+历史验收：E1、E2-A、E2-B 已完成，来源和新鲜度按实际观测核验；每次核对进度记录。不重复云端验收，除非相关代码变化或明确回归要求。
 
 ## 安全与真实证据
 不未经授权采集真实供应商、不绕过 CAPTCHA/403/认证/限流、不伪装合成或历史数据为实时空房。

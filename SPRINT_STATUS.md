@@ -1,4 +1,12 @@
-# AHI V1.0 Beta sprint status
+# AHI Internal Alpha · solo maintenance
+
+Winston owns all three current priorities. No additional maintainer sign-off is a prerequisite. Preserve independent technical review and the release boundaries in AGENTS.md. See [private rehearsal](docs/internal-alpha.md).
+
+- Delivery: local SQLite and private previews, with no provider calls. External delivery is unverified.
+- Monitoring: South East and Diemen have separate observed-check metrics. Scheduled uptime still requires live evidence.
+- Experience: building-specific links and mobile email management. No public deployment.
+
+## Archived V1.0 Beta sprint status
 
 Target: 2026-11-30. Evidence snapshot: 2026-11-28. This is a local integration candidate, not a public release.
 

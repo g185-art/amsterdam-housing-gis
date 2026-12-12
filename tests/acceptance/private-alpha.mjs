@@ -28,11 +28,16 @@ export async function checkAlpha(dir,snapshot){
  const link=await fs.readFile(join(dir,'verification.txt'),'utf8');
  const {session}=await api('/verify',{token:new URLSearchParams(new URL(link).hash.slice(1)).get('verify')});
  const sub=await api('/subscriptions/create',{monitor_id:listing.monitor_id,rooms:[listing.room_type_id]},session);
+ const out=join(dir,'simulated-outbox');
+ await fs.access(join(dir,'alpha.sqlite'));
  for(let i=0;i<30;i++){
-  const files=(await fs.readdir(dir)).filter(f=>/^[a-f0-9]{64}\.json$/.test(f));
+  const files=(await fs.readdir(out)).filter(f=>/^[a-f0-9]{64}\.json$/.test(f));
   if(files.length){
    assert.equal(files.length,1);
-   const mail=JSON.parse(await fs.readFile(join(dir,files[0])));
+   const mail=JSON.parse(await fs.readFile(join(out,files[0])));
+   const draft=await fs.readFile(join(out,files[0].replace('.json','.eml')),'utf8');
+   assert.match(draft,/Subject: .*Current availability/);
+   assert.doesNotMatch(draft,/^To:/mi);
    assert.ok(mail.simulation);assert.equal(mail.event.type,'CURRENT_AVAILABILITY');
    assert.equal(mail.event.detectedAt,listing.observed_at);
    await api('/subscriptions/unsubscribe',{subscription_id:sub.subscription_id},session);

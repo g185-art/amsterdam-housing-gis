@@ -1,7 +1,8 @@
 // One local process owns the private JSON state. No external transport or public bind.
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
-import {SubscriptionStore} from '../scripts/email-subscriptions.mjs';
+import {openSoloStore} from './solo-store.js';
+import {preview} from './mail-preview.js';
 import {createSubscriptionAPI} from './email-api.js';
 import {dispatchAlert,ingest} from './extension-alerts.js';
 
@@ -15,7 +16,9 @@ function minuteLimit(max){
 export async function startPrivateAlpha(dir){
  if(!isAbsolute(dir))throw Error('Use an absolute private Alpha directory');
  await mkdir(dir,{mode:0o700,recursive:true});
- const store=new SubscriptionStore(join(dir,'state.json'),{privateAlpha:true});
+ const store=openSoloStore(dir);
+ const out=join(dir,'simulated-outbox');
+ await mkdir(out,{recursive:true,mode:0o700});
  const origin='https://localhost:8843';
  const tls={cert:await readFile(join(dir,'localhost.crt')),key:await readFile(join(dir,'localhost.key'))};
  const portal=createSubscriptionAPI({
@@ -35,14 +38,11 @@ export async function startPrivateAlpha(dir){
   if(busy)return;
   busy=true;
   try{
-   const status=await dispatchAlert(store,async(event,recipient,key)=>{
-    await writeFile(join(dir,key+'.json'),JSON.stringify({simulation:true,event}),{mode:0o600});
-    return {status:'simulated'};
-   });
+   const status=await dispatchAlert(store,(event,recipient,key)=>preview(out,event,key));
    if(status!=='idle')console.info('Private Alpha:',status);
   }catch{console.error('Private Alpha queue unavailable');}
   finally{busy=false;}
  },1000).unref();
  console.info('Private Alpha simulation only: https://localhost:8843/subscriptions');
- return {ingest:input=>ingest(store,input),close(){clearInterval(timer);portal.close();}};
+ return {ingest:input=>ingest(store,input),close(){clearInterval(timer);portal.close(()=>store.close?.());}};
 }

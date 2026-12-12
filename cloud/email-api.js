@@ -13,11 +13,18 @@ export function createSubscriptionAPI({publicOrigin,allowedOrigins=[publicOrigin
  if(typeof rateLimit!=='function')throw Error('Persistent API rate limiter required');
  if(verificationEnabled&&(typeof reserveVerification!=='function'||typeof sendVerification!=='function'))throw Error('Budgeted verification transport required');
  const server=https.createServer(tls||{},async(req,res)=>{
-  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
   res.setHeader('Vary','Origin');
   const reply=(status,body)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(body===undefined?'':JSON.stringify(body));};
   // Forwarded headers never establish HTTPS, host authority or caller identity.
   if(req.socket?.encrypted!==true||req.headers.host!==publicURL.host)return reply(403,{error:'Forbidden request'});
+  if(req.method==='GET'&&req.url==='/subscriptions.css'){
+   if(req.headers.origin&&!origins.has(req.headers.origin))return reply(403,{error:'Forbidden origin'});
+   try{
+    const style=await readFile(new URL('../scripts/email-subscriptions-ui.css',import.meta.url));
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});return res.end(style);
+   }catch{return reply(503,{error:'Styles unavailable'});}
+  }
   if(req.method==='GET'&&['/subscriptions','/subscriptions.js'].includes(req.url)){
    if(req.headers.origin&&!origins.has(req.headers.origin))return reply(403,{error:'Forbidden request'});
    const script=req.url==='/subscriptions.js';
@@ -38,7 +45,7 @@ export function createSubscriptionAPI({publicOrigin,allowedOrigins=[publicOrigin
    let raw='',size=0;for await(const chunk of req){size+=Buffer.byteLength(chunk);if(size>16384)return reply(413,{error:'Request too large'});raw+=chunk;}
    let body;try{body=JSON.parse(raw);}catch{return reply(400,{error:'Invalid JSON'});}
    if(!body||typeof body!=='object'||Array.isArray(body))return reply(400,{error:'Invalid request'});
-   if(req.url==='/subscriptions/targets')return reply(200,{targets:store.catalog?await store.catalog():subscriptionTargets,verificationEnabled});
+   if(req.url==='/subscriptions/targets')return reply(200,{targets:store.catalog?await store.catalog():subscriptionTargets,verificationEnabled,simulation});
    if(req.url==='/request-verification'){
     if(!verificationEnabled)return reply(503,{error:'Verification sending is disabled'});
     if(simulation&&!/^[^@]+@example\.invalid$/i.test(body.email))return reply(400,{error:'Simulation addresses only'});

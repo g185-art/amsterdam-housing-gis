@@ -49,15 +49,21 @@ function renderSubscriptions(){
   return row;
  }));$('management').hidden=false;
 }
-async function refresh(){const data=await api('/subscriptions/list');subscriptions=data.subscriptions||[];renderSubscriptions();}
+async function refresh(){const data=await api('/subscriptions/list');subscriptions=data.subscriptions||[];renderSubscriptions();$('target').onchange();}
 async function initialize(){
  translate();
  $('language').onchange=()=>{if(copy[$('language').value])language=$('language').value;try{localStorage.setItem('housingLanguage',language);}catch{}translate();const legend=$('rooms').querySelector('legend');if(legend)legend.textContent=t('rooms');if($('message').dataset.key)$('message').textContent=t($('message').dataset.key);if(session)renderSubscriptions();};
+ const status=await api('/subscriptions/targets');
+ if(status.simulation){
+  copy.en.verificationRequested='Simulation only. Open the local verification.txt link.';
+  copy['zh-CN'].verificationRequested='仅本地模拟，请打开 verification.txt 中的验证链接。';
+  copy.nl.verificationRequested='Lokale simulatie. Open de link in verification.txt.';
+ }
+ targets=Array.isArray(status.targets)?status.targets:[];verificationEnabled=status.verificationEnabled===true;
  const params=new URLSearchParams(location.hash.slice(1));
  const token=params.get('verify');
  const building=params.get('building');
  if(token){history.replaceState(null,'','/subscriptions');save((await api('/verify',{token})).session);$('message').dataset.key='verified';}
- const status=await api('/subscriptions/targets');targets=Array.isArray(status.targets)?status.targets:[];verificationEnabled=status.verificationEnabled===true;
  $('target').replaceChildren(...targets.map(target=>{const option=document.createElement('option');option.value=target.monitor_id;option.disabled=!!target.unavailable;option.textContent=target.name+(target.unavailable?' · '+t('disabled'):'');return option;}));
  const target=targets.find(t=>t.building_id&&t.building_id===building);
  if(target)$('target').value=target.monitor_id;
@@ -65,7 +71,9 @@ async function initialize(){
  $('target').onchange=()=>{
   const chosen=targets.find(t=>t.monitor_id===$('target').value);
   $('subscribe').querySelector('button').disabled=!chosen||!!chosen.unavailable;
-  roomOptions($('rooms'),$('target').value);
+  const current=subscriptions.find(s=>s.monitor_id===chosen?.monitor_id);
+  $('subscribe').querySelector('button').textContent=t(current?'apply':'subscribeButton');
+  roomOptions($('rooms'),$('target').value,current?.rooms);
  };
  $('target').onchange();
  $('verify-request').hidden=!verificationEnabled||!!session;
@@ -73,6 +81,11 @@ async function initialize(){
  else{$('message').dataset.key=verificationEnabled?'verificationReady':'verificationDisabled';$('message').textContent=t($('message').dataset.key);}
 }
 $('verify-request').onsubmit=event=>{event.preventDefault();action(async()=>{await api('/request-verification',{email:new FormData(event.target).get('email'),building_id:new URLSearchParams(location.hash.slice(1)).get('building')});$('message').dataset.key='verificationRequested';$('message').textContent=t('verificationRequested');});};
-$('subscribe').onsubmit=event=>{event.preventDefault();action(async()=>{await api('/subscriptions/create',{monitor_id:$('target').value,rooms:selection($('rooms'))});await refresh();$('message').dataset.key='saved';$('message').textContent=t('saved');});};
+$('subscribe').onsubmit=event=>{event.preventDefault();action(async()=>{
+ const monitor_id=$('target').value,rooms=selection($('rooms'));
+ const current=subscriptions.find(s=>s.monitor_id===monitor_id);
+ if(current)await api('/subscriptions/update',{subscription_id:current.subscription_id,enabled:current.enabled,rooms});
+ else await api('/subscriptions/create',{monitor_id,rooms});
+ await refresh();$('message').dataset.key='saved';$('message').textContent=t('saved');});};
 $('forget').onclick=()=>{save(null);subscriptions=[];$('management').hidden=true;$('subscriptions').replaceChildren();$('verify-request').hidden=!verificationEnabled;$('message').dataset.key='sessionRemoved';$('message').textContent=t('sessionRemoved');};
 initialize().catch(()=>{save(null);$('verify-request').hidden=!verificationEnabled;$('message').dataset.key='unavailable';$('message').textContent=t('unavailable');});

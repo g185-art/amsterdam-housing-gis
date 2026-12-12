@@ -39,6 +39,12 @@ export function createRelay(config){
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   const reply=(status,body)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(body));};
   if(req.headers.host!=='127.0.0.1:8767')return reply(403,{error:'Forbidden host'});
+  if(req.method==='GET'&&req.url==='/subscriptions.css'){
+   try{
+    const style=await readFile(new URL('./email-subscriptions-ui.css',import.meta.url));
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});return res.end(style);
+   }catch{return reply(503,{error:'Styles unavailable'});}
+  }
   if(req.method==='GET'&&['/','/subscriptions','/subscriptions.js'].includes(req.url)){
    const script=req.url==='/subscriptions.js';
    try{const body=await readFile(new URL(script?'./email-subscriptions-ui.js':'./email-subscriptions-ui.html',import.meta.url));res.writeHead(200,{'Content-Type':script?'text/javascript; charset=utf-8':'text/html; charset=utf-8'});return res.end(body);}
