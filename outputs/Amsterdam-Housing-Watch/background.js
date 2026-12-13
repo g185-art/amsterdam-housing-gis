@@ -77,6 +77,10 @@ async function archiveReport(s, key, result) {
 }
 async function markError(s, key, type, message, pause = false, restriction=null) {
   const r = siteState(s, key);
+  // Multiple DOM mutations from one page are a single failed check. Never
+  // suppress a denial, or a failure after a new navigation.
+  if(!pause&&type==='structure'&&r.errorType===type&&r.failures&&
+     r.errorAt>=(r.pendingSince||0)&&Date.now()<r.nextAt)return;
   await archiveReport(s,key,{error:type,plans:[]});
   const first = r.failures === 0 || r.errorType !== type;
   r.failures++;
@@ -142,6 +146,7 @@ async function acceptReport(s, key, result) {
   }catch{return markError(s,key,'structure','房型数据结构无效或重复，未发送有房提醒。');}
   if(!result.plans.length) return markError(s,key,'missing-target','未读取到房型，不能判断空房。');
   if(result.partial)return reviewPartial(s,key,result,r);
+  if(result.plans.every(p=>p.status==='unknown'))return markError(s,key,'structure','未能确认房型状态，保留上次有效观测。');
   await archiveReport(s,key,result);
   const wanted = SITES[key].discoverAll ? result.plans.map(p=>p.name) : targetNames(key, s.settings);
   const matched = SITES[key].discoverAll ? result.plans : wanted.map(name => result.plans.find(p => p.name === name));
@@ -198,7 +203,7 @@ async function newMonitor(s, key) {
   const tab = await chrome.tabs.create({url:SITES[key].url, active:false});
   r.tabId = tab.id; r.paused = false; r.sessionStart=Date.now(); r.pendingSince = Date.now(); r.nextAt = Date.now() + s.settings.interval * 1000;
   r.status = "正在打开专用监测页";
-  // Prevent Chrome Memory Saver from voluntarily discarding these two tabs.
+  // Prevent Chrome Memory Saver from voluntarily discarding dedicated tabs.
   await chrome.tabs.update(tab.id, {autoDiscardable:false});
 }
 async function tick(force = false, sampleExisting = false, only = null) {
@@ -211,7 +216,7 @@ async function tick(force = false, sampleExisting = false, only = null) {
   s.lastTick = now;
   for (const key of selectedIds(s)) {
     const r = siteState(s, key);
-    if ((only&&key!==only)||r.paused || (!force && now < r.nextAt - 1500)) continue;
+    if ((only&&key!==only)||r.paused || ((!force || r.failures) && now < r.nextAt - 1500)) continue;
     let tab;
     try { tab = await chrome.tabs.get(r.tabId); }
     catch { await markError(s, key, "closed", "专用监测页已关闭，请点击恢复。", true); continue; }
@@ -227,19 +232,27 @@ async function tick(force = false, sampleExisting = false, only = null) {
       if (tab.status === "loading") {
         if (now - (r.pendingSince || now) <= 45000) continue;
         await markError(s, key, "network", "页面加载超时，正在延长重试间隔。");
-      } else if (!only && (sampleExisting || !r.lastChecked || r.lastChecked < (r.pendingSince || 0))) {
-        const result = await chrome.tabs.sendMessage(tab.id, {type:"sample"});
+      } else if (!only && !r.failures && (sampleExisting || !r.lastChecked || r.lastChecked < (r.pendingSince || 0))) {
+        // A stalled content script must not hold the serialized queue indefinitely.
+        let timer, result;
+        try {
+          result = await Promise.race([
+            chrome.tabs.sendMessage(tab.id, {type:"sample"}),
+            new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Sample timeout")),15000);})
+          ]);
+        } finally {clearTimeout(timer);}
         await acceptReport(s, key, result);
-        if (r.paused) continue;
+        if (r.paused || r.failures) continue;
       }
     } catch {
       await markError(s, key, "network", "无法读取页面，可能断网或加载失败；正在延长重试间隔。");
-      // One normal navigation retry per backoff period, no challenge bypass.
+      // Wait until the next backoff deadline before navigating.
+      continue;
     }
     try {
       await chrome.tabs.reload(tab.id);
       r.pendingSince = Date.now();
-      if (!r.failures) r.nextAt = Date.now() + s.settings.interval * 1000;
+      r.nextAt = Math.max(r.nextAt||0, Date.now() + s.settings.interval * 1000);
     } catch { await markError(s, key, "network", "页面刷新失败，将延后重试。"); }
   }
   updateValidationRun(s);
@@ -253,7 +266,7 @@ async function command(message) {
     case "validate-now": {
       const startedAt=Date.now(),targetIds=validateSelection(selectedIds(s));s.enabled=true;
       s.validationRun={id:crypto.randomUUID(),startedAt,status:'running',completedAt:null,targetIds};
-      for(const key of targetIds){const r=siteState(s,key);if(r.paused)continue;let tab;try{tab=await chrome.tabs.get(r.tabId);}catch{}
+      for(const key of targetIds){const r=siteState(s,key);if(r.paused||(r.failures&&r.nextAt>Date.now()))continue;let tab;try{tab=await chrome.tabs.get(r.tabId);}catch{}
         if(!tab||!(expectedURL(tab.url,key)||expectedURL(tab.pendingUrl,key)))try{await newMonitor(s,key);}catch{await markError(s,key,'open','监测页暂时无法打开，请重试。',false);}
         else{r.paused=false;r.nextAt=0;}}
       log(s,'validation-run','system','已开始对全部监测目标进行即时验证。');break;
@@ -315,7 +328,7 @@ async function command(message) {
         if(SITES[key].pageOnly)continue;
         const wanted = targetNames(key, s.settings);
         for (const name of Object.keys(r.plans)) if (!SITES[key].discoverAll && !wanted.includes(name)) delete r.plans[name];
-        r.nextAt = 0;
+        if(!r.failures)r.nextAt = 0;
       }
       break;
     }

@@ -1,6 +1,8 @@
 import test from 'node:test';
+import vm from 'node:vm';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {OPTIONS,ACTIVE_SITES,selectedIds,validateSelection} from '../outputs/Amsterdam-Housing-Watch/config.js';
+import {OPTIONS,ACTIVE_SITES,DEFAULT_SETTINGS,selectedIds,validateSelection} from '../outputs/Amsterdam-Housing-Watch/config.js';
 import {controllerStatus} from '../outputs/Amsterdam-Housing-Watch/monitoring/controller.js';
 const canvas=OPTIONS['canvas-diemen'];
 const closed='We don’t have any homes available at the moment';
@@ -9,6 +11,10 @@ function parse(innerText,action='',overrides={}){
  return canvas.parse({title:'Canvas Student Amsterdam Diemen',location:{href:canvas.url},body:{innerText},querySelectorAll:()=>action?[link]:[],...overrides});
 }
 test('selection retains old active targets and rejects invalid or archived ids',()=>{
+ assert.deepEqual(DEFAULT_SETTINGS.targetIds,Object.keys(ACTIVE_SITES));
+ assert.equal(DEFAULT_SETTINGS.targetIds.length,5);
+ assert.deepEqual(selectedIds({settings:{targetIds:['domain']}}),['domain']);
+ assert.deepEqual(selectedIds({settings:{targetIds:[]}}),[]);
  assert.deepEqual(selectedIds({settings:{}}),Object.keys(ACTIVE_SITES));
  assert.ok(!selectedIds({}).includes(canvas.id));
  assert.ok(OPTIONS['xior-brinktoren']&&!ACTIVE_SITES['xior-brinktoren']);
@@ -57,4 +63,26 @@ test('a 403 on an explicit sample stops subsequent mutation and timer lookups',a
  revision++;
  mutate();await timers.get(700)();await timers.get(10000)();
  assert.equal(lookups,2);
+});
+
+test('late access denial reaches the background even after the sample caller leaves',async()=>{
+ const timers=new Map(),reports=[];
+ let listener,resolveLate,version=1;
+ const adapter={id:'domain',matches:()=>true,enrich:async(_,result)=>version===1?result:new Promise(done=>{resolveLate=done;})};
+ const runtime={onMessage:{addListener:fn=>{listener=fn;}},sendMessage:async m=>{
+  if(m.type==='monitor-ready')return {authorized:true};
+  if(m.type==='report')reports.push(m.result);
+ }};
+ vm.runInNewContext(fs.readFileSync(new URL('../outputs/Amsterdam-Housing-Watch/content.js',import.meta.url),'utf8'),{
+  chrome:{runtime},HousingProviders:{domain:adapter},HousingParser:{parse:()=>({version,plans:[]})},
+  HousingSourceEvidence:{inspect:()=>null},document:{getElementById:()=>null},location:{href:OPTIONS.domain.url},
+  MutationObserver:class{observe(){}},setTimeout:(fn,ms)=>timers.set(ms,fn)
+ });
+ await timers.get(1800)();
+ version++;
+ assert.equal(listener({type:'sample'},null,()=>{}),true);
+ resolveLate({requests:[{http_status:403}],plans:[]});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(reports.at(-1).requests[0].http_status,403);
+ assert.equal(listener({type:'sample'},null,()=>{}),false);
 });

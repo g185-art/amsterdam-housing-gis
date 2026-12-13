@@ -77,5 +77,32 @@ test('real background wiring: migration, adapters, archive errors, sender valida
   now+=120000;await report('domain');
   assert.equal(notices.filter(n=>n.id.startsWith('housing:domain:available:')).length,count);
   assert.equal(state().sites.domain.plans['Standard Studio'].status,'available');
+
+  const previousGood=state().sites.domain.lastGood;
+  now+=60000;
+  await report('domain',{plans:[{...domainPlan,status:'unknown'}]});
+  assert.equal(state().sites.domain.lastGood,previousGood);
+  assert.equal(state().sites.domain.errorType,'structure');
+  const retry=state().sites.domain.nextAt;
+  now+=5000;
+  await report('domain',{plans:[{...domainPlan,status:'unknown'}]});
+  assert.equal(state().sites.domain.nextAt,retry);
+  assert.equal(state().sites.domain.failures,1);
+  await report('domain');
+  // One unresponsive page must not strand later targets or the command queue.
+  const stuck=state().sites.domain,other=state().sites['domain-diemen'];
+  now+=120000;
+  Object.assign(stuck,{pendingSince:now-50000,lastChecked:0,nextAt:0});
+  Object.assign(other,{lastChecked:now,nextAt:0,paused:false,failures:0});
+  const realTimer=globalThis.setTimeout,send=chrome.tabs.sendMessage;
+  globalThis.setTimeout=(fn,ms,...args)=>realTimer(fn,ms===15000?1:ms,...args);
+  chrome.tabs.sendMessage=id=>id===stuck.tabId?new Promise(()=>{}):send(id);
+  reloads.length=0;
+  const poll=async()=>{handlers.alarm({name:'housing-watch-poll'});await request({type:'get-state'});};
+  try{await poll();}finally{globalThis.setTimeout=realTimer;chrome.tabs.sendMessage=send;}
+  assert.equal(state().sites.domain.errorType,'network');
+  assert.ok(!reloads.includes(stuck.tabId)&&reloads.includes(other.tabId));
+  now+=60000;await poll();assert.ok(!reloads.includes(stuck.tabId));
+  now+=60000;await poll();assert.ok(reloads.includes(stuck.tabId));
  } finally {Date.now=originalNow;}
 });

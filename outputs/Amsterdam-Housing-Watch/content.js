@@ -15,6 +15,9 @@
       // Applies to explicit samples, mutation reports and timers alike.
       if(result.requests?.some(r=>[401,403,429].includes(r.http_status))){
         authorized=false;
+        // Even when the watchdog has stopped waiting for its sample, a late
+        // denial must pause this tab. The background ignores duplicate reports.
+        void chrome.runtime.sendMessage({type:"report",site,result}).catch(()=>{});
         return result;
       }
       result.sourceEvidence=HousingSourceEvidence.inspect(document,site,result);

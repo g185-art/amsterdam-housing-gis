@@ -5,7 +5,7 @@ export const SITES=providers;
 export const WATCH_SITES = Object.freeze({...providers,'canvas-diemen':globalThis.CanvasWatch});
 import {activeAdapters,TARGETS} from './providers/registry.js';
 export const ACTIVE_SITES = activeAdapters;
-export const DEFAULT_SETTINGS = {interval: 60, sound: true, campusMode: "single",targetIds:ACTIVE_SITES===activeAdapters?[]:Object.keys(ACTIVE_SITES)};
+export const DEFAULT_SETTINGS = {interval: 60, sound: true, campusMode: "single",targetIds:Object.keys(ACTIVE_SITES)};
 export function loginURL(site) { return SITES[site].url.replace("floorplans.aspx", "guestlogin.aspx"); }
 export function expectedLoginURL(url, site) {
   try { const a=new URL(url),b=new URL(loginURL(site));return a.origin===b.origin && a.pathname.toLowerCase()===b.pathname.toLowerCase(); } catch {return false;}
