@@ -43,3 +43,31 @@ test('a visible verification panel pauses a Xior target without querying rooms',
  panel.getClientRects=()=>[];
  assert.equal(globalThis.HousingProviders['xior-brinktoren'].parse(document).error,null);
 });
+
+test('manual review requires visible results for the selected type and a numeric unit',()=>{
+ const a=globalThis.HousingProviders['xior-brinktoren'];
+ const document=doc(card('1','A').replace('name="room_type"','name="room_type" type="radio" checked')+card('2','B'));
+ const step=document.querySelector('[data-step="2"]');
+ assert.equal(a.manualResult(document,'1').error,'verification');
+ step.innerHTML='<label><input type="radio" name="selected_room" value="44" data-apply-url="https://example.securerc.co.uk/oleapplication.aspx?UnitID=44"></label>';
+ assert.equal(a.manualResult(document,'1').error,'verification');
+ step.getClientRects=()=>[{}];
+ assert.equal(a.manualResult(document,'1').error,'verification');
+ step.querySelector('label').getClientRects=()=>[{}];
+ const r=a.manualResult(document,'1');
+ assert.equal(r.partial,true);
+ assert.ok(r.plans.every(p=>p.bookingUrl===a.url));
+ assert.equal(a.manualResult(document,'2').error,'verification');
+ assert.deepEqual(a.reviewCards(r).map(c=>c.bookingUrl),[a.url]);
+ step.querySelector('input').setAttribute('value','45');
+ assert.ok(a.manualResult(document,'1').error);
+});
+
+test('hidden or stale fully booked markup cannot become a new manual observation',()=>{
+ const a=globalThis.HousingProviders['xior-karspeldreef'];
+ const d=doc(card('1','A',true)+'<div data-step="fullybooked"><p class="modal-fullybooked__text">Karspeldreef is fully booked at the moment.</p></div>');
+ assert.equal(a.manualResult(d,'1').error,'verification');
+ d.querySelector('p').getClientRects=()=>[{}];
+ assert.equal(a.manualResult(d,null).error,'verification');
+ assert.equal(a.manualResult(d,'1').plans[0].status,'unavailable');
+});

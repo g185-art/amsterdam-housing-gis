@@ -102,18 +102,51 @@ async function markError(s, key, type, message, pause = false, restriction=null)
   updateValidationRun(s);
   if (first && type!=='restricted') await notify(s, key, "error", SITES[key].name + "：" + message);
 }
+// Focus stays per canonical room. Browser notices must not replace a different lease.
+function noticeKey(room,card){
+  return card.academicTermId?room+':term:'+card.academicTermId:room;
+}
+// Local card evidence is separate from V0 inventory. Never infer removal
+// from an absent, unknown or conflicting card. Keep only bounded, public fields.
+async function trackCards(s,key,result,r,cards){
+  const adapter=SITES[key];
+  const oldCards=new Map((r.cardSignals||[]).map(c=>[c.id,c]));
+  const confirmed=cards.concat(result.plans.filter(p=>p.status==='unavailable'&&p.entityType!=='unit'));
+  for(const card of confirmed){
+    const old=oldCards.get(card.sourceId),count=card.remainingStudioCount??null;
+    if(card.status==='unavailable'){
+      const room=canonicalRoomId(adapter.normalize(card,r.lastChecked),key,adapter.building_id);
+      for(const kind of ['review','available']){
+        const id=['housing',key,kind,noticeKey(room,card)].join(':');
+        if(!card.bookingUrl||s.notificationLinks?.[id]!==card.bookingUrl)continue;
+        delete s.notificationLinks[id];
+        try{await chrome.notifications.clear(id);}catch{}
+      }
+    }
+    if(old?.status!==card.status||old.count!==count){
+      const signal={id:card.sourceId,status:card.status,count,at:r.lastChecked};
+      oldCards.set(card.sourceId,signal);
+      r.cardChanges=[{...signal,previous:old?.status??null,previousCount:old?.count??null},...(r.cardChanges||[])].slice(0,60);
+    }
+  }
+  r.cardSignals=[...oldCards.values()].sort((a,b)=>b.at-a.at).slice(0,200);
+}
 async function reviewPartial(s,key,result,r){
   const adapter=SITES[key];
   const cards=adapter.reviewCards(result);
   const seen=new Set(r.reviewedCards||[]);
+  const previousSignals=new Map((r.cardSignals||[]).map(c=>[c.id,c.status]));
+  await trackCards(s,key,result,r,cards);
   for(const p of result.plans)if(p.status==='unavailable')seen.delete(p.sourceId);
   r.reviewHints=[];
   for(const card of cards){
     const room=canonicalRoomId(adapter.normalize(card,r.lastChecked),key,adapter.building_id);
     if(!matchesFocus(s.settings.focus?.[key],room))continue;
-    r.reviewHints.push({name:card.name,url:card.bookingUrl});
-    if(!seen.has(card.sourceId)&&!Object.values(r.plans).some(old=>old.sourceId===card.sourceId&&old.lastConfirmedStatus==='available')){
-      const delivered=await notify(s,key,'review',adapter.name+' · '+card.name+' · Check the official page',card.bookingUrl,room);
+    r.reviewHints.push({name:card.name,url:card.bookingUrl,observedAt:r.lastChecked,
+      remaining:card.remainingStudioCount??null,term:card.academicTermId??null});
+    const priorAvailable=Object.values(r.plans).some(old=>old.sourceId===card.sourceId&&old.lastConfirmedStatus==='available');
+    if(!seen.has(card.sourceId)&&(!priorAvailable||previousSignals.get(card.sourceId)==='unavailable')){
+      const delivered=await notify(s,key,'review',adapter.name+' · '+card.name+' · Check the official page',card.bookingUrl,noticeKey(room,card));
       if(delivered)seen.add(card.sourceId);
     }
   }
@@ -152,12 +185,28 @@ async function acceptReport(s, key, result) {
     }
   }catch{return markError(s,key,'structure','房型数据结构无效或重复，未发送有房提醒。');}
   if(!result.plans.length) return markError(s,key,'missing-target','未读取到房型，不能判断空房。');
-  if(result.partial)return reviewPartial(s,key,result,r);
+  if(result.partial){
+    if(SITES[key].provider==='xior'&&result.plans.every(p=>p.status==='unknown'))
+      return markError(s,key,'structure','No confirmed room type');
+    return reviewPartial(s,key,result,r);
+  }
   if(result.plans.every(p=>p.status==='unknown'))return markError(s,key,'structure','未能确认房型状态，保留上次有效观测。');
+  const reopened=new Set();
+  if(SITES[key].reviewCards){
+    for(const signal of r.cardSignals||[])if(signal.status==='unavailable')reopened.add(signal.id);
+    await trackCards(s,key,result,r,result.plans.filter(p=>p.status==='available'&&p.entityType!=='unit'));
+  }
   await archiveReport(s,key,result);
   const wanted = SITES[key].discoverAll ? result.plans.map(p=>p.name) : targetNames(key, s.settings);
   const matched = SITES[key].discoverAll ? result.plans : wanted.map(name => result.plans.find(p => p.name === name));
   const notifiedRooms=new Set();
+  if(SITES[key].provider==='xior'){
+    // A full report may list the unit before its already-notified parent.
+    for(const plan of result.plans){
+      if(plan.entityType!=='unit'&&plan.status==='available'&&r.reviewedCards?.includes(plan.sourceId))
+        notifiedRooms.add(canonicalRoomId(SITES[key].normalize(plan,r.lastChecked),key,alertTargets[key].building_id));
+    }
+  }
   // Process any intact targets even when another target disappears.
   for (const plan of matched.filter(Boolean)) {
     if (!["available","unavailable","unknown"].includes(plan.status)) continue;
@@ -165,7 +214,8 @@ async function acceptReport(s, key, result) {
     if(r.plans[planKey]?.sourceId && plan.sourceId && r.plans[planKey].sourceId!==plan.sourceId)planKey+=' · '+plan.sourceId;
     const previous=plan.sourceId ? Object.values(r.plans).find(p=>p.sourceId===plan.sourceId) : r.plans[planKey];
     if(plan.sourceId)for(const [oldKey,old] of Object.entries(r.plans))if(old.sourceId===plan.sourceId&&oldKey!==planKey)delete r.plans[oldKey];
-    const {next, event} = transition(previous, plan);
+    const {next,event:change}=transition(previous,plan);
+    const event=plan.status==='available'&&reopened.has(plan.sourceId)?'available':change;
     r.plans[planKey] = {...next, checkedAt:Date.now()};
     if(r.reviewedCards?.includes(plan.sourceId)&&plan.status!=='unknown'){
       r.reviewedCards=r.reviewedCards.filter(id=>id!==plan.sourceId);
@@ -180,7 +230,7 @@ async function acceptReport(s, key, result) {
         notifiedRooms.add(room);
       }else{
         const eventData=availabilityEvent(listing,key);
-        await notify(s,key,event,formatAvailability(eventData),eventData.applicationUrl,room);
+        await notify(s,key,event,formatAvailability(eventData),eventData.applicationUrl,noticeKey(room,plan));
       }
     }
     if (event && event!=='available') await notify(s, key, event, `${SITES[key].name}\n${plan.name}\n${event === "unknown" ? "状态无法识别，请人工查看：" : ""}${plan.evidence}${plan.rent ? " · " + plan.rent : ""}\n${plan.availableDate || "入住日期未知"}\n${plan.bookingUrl || SITES[key].url}\n${new Date(Date.now()).toISOString()}`, plan.bookingUrl || SITES[key].url);
@@ -347,6 +397,23 @@ async function command(message) {
       if (!tab || !expectedURL(tab.url, message.site)) await newMonitor(s, message.site);
       else {
         if(tab.pendingUrl&&!expectedURL(tab.pendingUrl,message.site))throw Error('Page changed');
+        if(r.paused&&r.errorType==='verification'&&SITES[message.site].manualResult){
+          // A reload here discards the user's completed room lookup.
+          if(tab.pendingUrl||tab.status!=='complete')return {ok:false,paused:true};
+          let timer,result;
+          try{
+            result=await Promise.race([
+              chrome.tabs.sendMessage(tab.id,{type:'read-manual-result'},{frameId:0}),
+              new Promise(resolve=>{timer=setTimeout(()=>resolve(null),3000);})
+            ]);
+          }finally{clearTimeout(timer);}
+          if(!result||result.error||!result.plans?.length)return {ok:false,paused:true};
+          r.paused=false;
+          r.nextAt=Date.now()+s.settings.interval*1000;
+          await acceptReport(s,message.site,result);
+          await save(s);await badge(s);void exportLocalSnapshot();
+          return {ok:true};
+        }
         r.paused=false;
         r.nextAt=0;
       }
@@ -363,11 +430,14 @@ async function command(message) {
       const r = siteState(s, message.site);
       if (message.monitor && r.tabId) {
         try {
+          const current=await chrome.tabs.get(r.tabId);
+          if(!expectedURL(current.url,message.site)||current.pendingUrl)return {ok:false};
           const tab = await chrome.tabs.update(r.tabId, {active:true});
           await chrome.windows.update(tab.windowId, {focused:true});
           return {ok:true};
         } catch {}
       }
+      if(message.monitor&&r.paused&&SITES[message.site].manualResult)return {ok:false};
       await chrome.tabs.create({url:SITES[message.site].url});
       return {ok:true};
     }

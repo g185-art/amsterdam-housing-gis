@@ -38,6 +38,40 @@
  if(input.disabled||result.plans.some(p=>p.entityType==='unit'&&p.roomTypeId===id))complete.add(id);else break;
  }}finally{cache.get(doc).running=false;}
  },
+ // Only read a result already displayed by the official UI. No query,
+ // form submission, cached unit list or verification token is needed here.
+ manualSelection(doc){
+  const form=doc.querySelector('#yardi-modal-form');
+  if(!form||[...form.querySelectorAll('[data-step="2"],[data-step="fullybooked"]')].some(e=>e.getClientRects?.().length))return null;
+  const input=form.querySelector('input[name="room_type"]:checked');
+  return input&&!input.disabled?input.getAttribute('data-room-id'):null;
+ },
+ manualResult(doc,requested){
+  const result=this.parseDOM(doc);
+  if(result.error)return result;
+  const types=result.plans.filter(p=>!p.entityType);
+  const units=result.plans.filter(p=>p.entityType==='unit');
+  const step=doc.querySelector('#yardi-modal-form [data-step="2"]');
+  const selected=doc.querySelector('#yardi-modal-form input[name="room_type"]:checked')?.getAttribute('data-room-id');
+  if(!requested||!types.some(t=>t.sourceId===requested))return fail('Missing room selection','verification');
+  const visibleUnits=requested===selected&&step?.getClientRects?.().length&&units.length&&
+    units.every(p=>p.roomTypeId===selected&&p.providerListingId&&
+      [...step.querySelectorAll('input[name="selected_room"]')].some(input=>
+       input.value===p.providerListingId&&!input.disabled&&input.closest('label')?.getClientRects?.().length));
+  const sold=doc.querySelector('#yardi-modal-form [data-step="fullybooked"] .modal-fullybooked__text');
+  const visibleSold=sold?.getClientRects?.().length&&/fully booked at the moment/i.test(clean(sold.textContent))&&
+    types.every(p=>p.status==='unavailable');
+  if(!visibleUnits&&!visibleSold)return fail('Waiting for an official availability result','verification');
+  if(units.length&&!visibleUnits)return fail('Room selection changed','verification');
+  return {...result,plans:result.plans.map(p=>({...p,bookingUrl:this.url})),
+    partial:types.some(p=>p.status==='unknown'),complete_unit_types:[]};
+ },
+ reviewCards(result){
+  if(result.error||!result.partial)return [];
+  return result.plans.filter(p=>p.status==='available'&&!p.entityType&&
+   result.plans.some(u=>u.entityType==='unit'&&u.roomTypeId===p.sourceId&&u.providerListingId))
+   .map(p=>({...p,bookingUrl:this.url}));
+ },
  parseDOM(doc){
  if(/just a moment|access denied|verify you are human/i.test(doc.title))return fail('Manual verification required','verification');
  const form=doc.querySelector('#yardi-modal-form');if(!form)return fail('No published room selector','not-released');
@@ -61,7 +95,7 @@
  bookingUrl:valid[0]?.url.href || this.url,providerListingId:null,evidence:no?'Not available':valid.length?'Official room list loaded':'Availability query not confirmed',fingerprint:no?'unavailable':valid.map(x=>x.url.searchParams.get('UnitID')).sort().join(',')};plans.push(p);
  for(const {e,url} of valid){if(e.hasAttribute('data-room-id'))continue; // old templates are not native unit rows
  const native=url.searchParams.get('UnitID'),row=e.closest('label'),value=clean(row?.querySelector('.modal-room-option__detail--room .modal-room-option__text')?.textContent);
- if(!/^\d+$/.test(e.value || e.getAttribute('value') || '')||String(e.value || e.getAttribute('value'))!==native)return fail('Unit identity mismatch');
+ if(!row||!/^\d+$/.test(e.value || e.getAttribute('value') || '')||String(e.value || e.getAttribute('value'))!==native)return fail('Unit identity mismatch');
  plans.push({...p,sourceId:'unit_'+native,roomTypeId:id,roomTypeName:name,name:name+' · '+(value || native),entityType:'unit',providerListingId:native,roomNumber:value&&value!==name?value:null,
  ...root.RentCafe.measurements(clean(row.querySelector('.modal-room-option__detail--size .modal-room-option__text')?.textContent)),
  rent:'€ '+clean(row.querySelector('.modal-room-option__detail--price .modal-room-option__text')?.textContent),fromPrice:false,bookingUrl:url.href,availableDate:(()=>{const raw=clean(row.querySelector('.modal-room-option__detail--date .modal-room-option__text')?.textContent);return /^\d{4}-\d{2}-\d{2}$/.test(raw)&&Number.isFinite(Date.parse(raw))&&new Date(raw).toISOString().slice(0,10)===raw?raw:null;})()});

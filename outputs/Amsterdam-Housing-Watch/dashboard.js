@@ -51,7 +51,11 @@ function render(){
  if(r.paused||r.errorType)card.append(el('p',issueLabel(r.errorType,r.restriction),'important'));
  if(TARGETS[r.id]?.status==='experimental')card.append(el('p',t('experimental'),'important'));
  for(const p of r.plans){const row=el('p',`${p.name} · ${r.status==='healthy'?t(TARGETS[r.id]?.status==='experimental'?'experimentShort':p.status):t('stale')} · ${p.rent || t('unknown')}`);card.append(row);}
- card.append(link(t('siteLink'),r.applicationUrl));const retry=el('button',t('checkAgain'));retry.disabled=!state?.enabled;retry.onclick=()=>act({type:'resume',site:r.id});card.append(retry);return card;}));
+ const official=link(t('siteLink'),r.applicationUrl);
+ if(!localPage()&&r.provider==='xior'&&r.paused&&r.errorType==='verification'){
+  official.onclick=event=>{event.preventDefault();return act({type:'open-site',site:r.id,monitor:true});};
+ }
+ card.append(official);const retry=el('button',t('checkAgain'));retry.disabled=!state?.enabled;retry.onclick=()=>act({type:'resume',site:r.id});card.append(retry);return card;}));
  $('pending').replaceChildren(...Object.values(TARGETS).filter(r=>r.showInPrimaryUI&&!r.active&&!r.localOnly).map(r=>el('p',`${r.name} · ${t(r.status)}`)));
  $('events').replaceChildren(...((state?.events || []).length?state.events.map(e=>el('p',`${time(e.at)} · ${e.message}`)):[el('p',t('noEvents'))]));
  $('browser-status').textContent=t('browser')+' · '+(!state?t('disconnected'):state.noticeError?t('degraded'):t('unknown'));

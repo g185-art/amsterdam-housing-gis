@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Amsterdam Housing Intelligence",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "description": "Housing monitoring, official application navigation, observation history and GIS intelligence.",
   "minimum_chrome_version": "116",
   "permissions": [

@@ -4,6 +4,16 @@
   if (!adapter) return;
   const site = adapter.id;
   let timer,authorized=false,sampleTask=null,cached=null,cacheKey=null,cacheAt=0;
+  // Do not re-date a stale page on resume. Only the user's availability
+  // check in this tab starts a short window to read the displayed result.
+  let checkedManuallyAt=0,manualSelection=null;
+  if(adapter.manualResult)document.addEventListener('click',event=>{
+    const button=event.target?.closest?.('#yardi-modal-form button.js-yardi-next[data-current-step="1"]');
+    if(event.isTrusted&&button?.type==='button'&&!button.disabled){
+      manualSelection=adapter.manualSelection(document);
+      checkedManuallyAt=Date.now();
+    }
+  },true);
   async function sample(){
     if(adapter.pageOnly)return adapter.parse(document);
     const raw=HousingParser.parse(document,site);
@@ -49,6 +59,15 @@
   });
   observer.observe(document.getElementById("floorPlanDataContainer") || document.body, {childList:true, subtree:true, characterData:true,attributes:true,attributeFilter:["disabled","style"]});
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
+    if(message?.type==='read-manual-result'&&adapter.manualResult){
+      const age=Date.now()-checkedManuallyAt;
+      if(!authorized||!checkedManuallyAt||!adapter.matches(location.href)||age<0||age>120000){
+        respond({error:'verification',plans:[]});return false;
+      }
+      const result=adapter.manualResult(document,manualSelection);
+      if(!result.error)checkedManuallyAt=0;
+      respond(result);return false;
+    }
     if (message?.type === "sample") {
       if(!authorized||Date.now()-openedAt>60000){
         respond({error:'network',message:'Waiting for a fresh authorized page',plans:[]});return false;

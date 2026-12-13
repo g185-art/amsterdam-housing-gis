@@ -36,6 +36,12 @@ async function refresh(){
     const target=OPTIONS[row.id],box=document.createElement('div');
     const link=document.createElement('a'),retry=document.createElement('button');
     link.href=target.url;link.target='_blank';link.rel='noopener';link.textContent=target.name+' · '+t('siteLink');
+    if(target.manualResult&&row.errorType==='verification'){
+     link.onclick=event=>{
+      event.preventDefault();
+      return command(()=>chrome.runtime.sendMessage({type:'open-site',site:row.id,monitor:true}));
+     };
+    }
     retry.textContent=t('checkAgain');
     retry.onclick=()=>command(async()=>{
      const result=await chrome.runtime.sendMessage({type:'resume',site:row.id});
