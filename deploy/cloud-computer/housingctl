@@ -4,14 +4,24 @@ case "${1:-}" in
  start)
   systemctl --user start housing-snapshot.service housing-website.service
   if ! systemctl --user is-active --quiet graphical-session.target; then echo 'No graphical session: log in to the desktop before starting Chromium' >&2; exit 1; fi
-  systemctl --user start housing-chrome.service;;
- stop) systemctl --user stop housing-chrome.service housing-website.service housing-snapshot.service;;
+  systemctl --user start housing-chrome.service
+  if systemctl --user is-enabled --quiet housing-coverage.timer; then systemctl --user start housing-coverage.timer; fi;;
+ stop)
+  if systemctl --user is-active --quiet housing-coverage.timer; then systemctl --user stop housing-coverage.timer housing-coverage.service; fi
+  systemctl --user stop housing-chrome.service housing-website.service housing-snapshot.service;;
  status)
   systemctl --user --no-pager --full status housing-snapshot.service housing-website.service housing-chrome.service || true
   config="${HOME}/.config/housing/snapshot.env"
   [ -r "$config" ] || { echo 'Missing snapshot.env' >&2; exit 1; }
   set -a; . "$config"; set +a
-  "$NODE_BIN" "$HOUSING_ROOT/deploy/cloud-computer/snapshot-status.mjs" "$HOUSING_SNAPSHOT_FILE"
-  if [ -n "${AHI_ALPHA_STATE:-}" ]; then "$NODE_BIN" "$HOUSING_ROOT/deploy/cloud-computer/alpha-status.mjs"; fi;;
+  result=0
+  for unit in housing-snapshot housing-website housing-chrome; do systemctl --user is-active --quiet "$unit.service" || result=1; done
+  if [ -n "${AHI_COVERAGE_DIR:-}" ]; then
+   systemctl --user is-active --quiet housing-coverage.timer || result=1
+   "$NODE_BIN" "$HOUSING_ROOT/deploy/cloud-computer/coverage.mjs" status || result=1
+  fi
+  "$NODE_BIN" "$HOUSING_ROOT/deploy/cloud-computer/snapshot-status.mjs" "$HOUSING_SNAPSHOT_FILE" || result=1
+  if [ -n "${AHI_ALPHA_STATE:-}" ]; then "$NODE_BIN" "$HOUSING_ROOT/deploy/cloud-computer/alpha-status.mjs" || result=1; fi
+  exit "$result";;
  *) echo 'Usage: housingctl {start|stop|status}' >&2; exit 2;;
 esac

@@ -79,7 +79,7 @@ export function ingest(store,snapshot){
 }
 
 // Reserve before I/O. A lost receipt stays uncertain, never automatically replayed.
-export async function dispatchAlert(store,transport){
+export async function dispatchAlert(store,transport,reserve=()=>true){
  const task=await store.transact(db=>{
   const state=db.alerts,now=store.now();
   const i=state?.jobs.findIndex(j=>j.next<=now);
@@ -105,6 +105,11 @@ export async function dispatchAlert(store,transport){
    return {status:wait.length?'waiting':'skipped'};
   }
   const id=digest([job.subscriber,ready.map(p=>p.opening).sort()]);
+  if(reserve(db,now,'alert')!==true){
+   state.receipts.push({id,status:'skipped',at:now,reason:'budget_exhausted'});
+   state.receipts=state.receipts.slice(-1000);
+   return {status:'budget_exhausted'};
+  }
   state.receipts.push({id,status:'uncertain',at:now});
   state.receipts=state.receipts.slice(-1000);
   const t=TARGETS[s.monitor_id];

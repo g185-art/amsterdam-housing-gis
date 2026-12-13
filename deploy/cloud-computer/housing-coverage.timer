@@ -1,0 +1,10 @@
+[Unit]
+Description=Observe local V0 coverage once per minute
+
+[Timer]
+OnActiveSec=15
+OnUnitActiveSec=60
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target

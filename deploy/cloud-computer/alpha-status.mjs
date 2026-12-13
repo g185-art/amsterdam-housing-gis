@@ -15,6 +15,6 @@ const sources=Object.entries(state.ourDomain||{}).map(([target,r])=>({
  target,status:r.expires<now?'stale':r.status,observedChecks:r.checks,validChecks:r.valid,
  maxGapSeconds:r.maxGapMs/1000,lastValid:r.lastValid?new Date(r.lastValid).toISOString():null
 }));
-console.log(JSON.stringify({mode:'simulation',sources,queued:state.alerts?.jobs.length||0,
+console.log(JSON.stringify({mode:'simulation',previewBudget:state.previewBudget,sources,queued:state.alerts?.jobs.length||0,
  uncertain:(state.alerts?.receipts||[]).filter(r=>r.status==='uncertain').length},null,2));
 if(sources.length!==2||sources.some(s=>s.status!=='ok'))process.exitCode=1;

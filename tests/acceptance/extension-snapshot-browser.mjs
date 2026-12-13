@@ -5,7 +5,9 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';import path from 'node:path';import {spawn} from 'node:child_process';
 const root=fileURLToPath(new URL('../../',import.meta.url)),tmp=await fs.mkdtemp('/private/tmp/housing-chain-'),ext=path.join(tmp,'extension'),profile=path.join(tmp,'profile'),file=path.join(tmp,'snapshot.json');
-await fs.cp(path.join(root,'outputs/Amsterdam-Housing-Watch'),ext,{recursive:true});
+import {build} from '../../deploy/cloud-computer/ourdomain-build.mjs';
+if(process.argv.includes('--ourdomain'))await build(ext);
+else await fs.cp(path.join(root,'outputs/Amsterdam-Housing-Watch'),ext,{recursive:true});
 const bg=path.join(ext,'background.js');await fs.writeFile(bg,(await fs.readFile(bg,'utf8')).replace("chrome.runtime.onMessage.addListener((message, sender, respond) => {","chrome.runtime.onMessage.addListener((message, sender, respond) => { if(message?.type===\"fixture-isolated\")return false;"));
 await fs.appendFile(path.join(ext,'background.js'),`\n// Present only in the isolated fixture copy.\nchrome.runtime.onMessage.addListener((m,s,reply)=>{if(m?.type!=='fixture-isolated'||!s.url?.startsWith(chrome.runtime.getURL('fixture-test.html')))return false;serialized(async()=>{const state=await load();state.enabled=true;const site=siteState(state,'domain');site.tabId=123;const names=targetNames('domain',state.settings);await acceptReport(state,'domain',{plans:names.map((name,i)=>({sourceId:String(4000+i),name,status:m.available&&i===0?'available':'unavailable',rent:'',evidence:'ISOLATED SYNTHETIC FIXTURE'}))});if(m.available){
  const diemen=siteState(state,'domain-diemen');diemen.tabId=124;
@@ -44,6 +46,9 @@ try{
  for(const source of status.sources){assert.equal(source.validChecks,3);assert.equal(source.observedChecks,3);}
  console.log('PASS three offline cycles for South East and Diemen');
 
+ if(process.argv.includes('--ourdomain')){
+  assert.deepEqual(await page.evaluate(async()=>Object.keys((await import('./config.js')).ACTIVE_SITES)),['domain','domain-diemen']);
+ }
  const dashboard=await ctx.newPage();await dashboard.goto('chrome-extension://'+id+'/dashboard.html#alerts');
  await dashboard.locator('#focus details').first().waitFor({timeout:5000});
  assert.equal(await dashboard.locator('#focus details').count(),5);

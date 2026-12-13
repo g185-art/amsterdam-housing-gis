@@ -1,4 +1,5 @@
-// One local process owns the private JSON state. No external transport or public bind.
+import {reservePreview} from './solo-budget.js';
+// One local process owns the private state. No external transport or public bind.
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
 import {openSoloStore} from './solo-store.js';
@@ -23,7 +24,7 @@ export async function startPrivateAlpha(dir){
  const tls={cert:await readFile(join(dir,'localhost.crt')),key:await readFile(join(dir,'localhost.key'))};
  const portal=createSubscriptionAPI({
   publicOrigin:origin,store,tls,verificationEnabled:true,simulation:true,
-  rateLimit:minuteLimit(100),reserveVerification:async()=>true,
+  rateLimit:minuteLimit(100),reserveVerification:()=>store.transact(db=>reservePreview(db,store.now(),'verification')),
   sendVerification:async({url,email})=>{
    if(!email.endsWith('@example.invalid'))return {accepted:false};
    await writeFile(join(dir,'verification.txt'),url,{mode:0o600});
@@ -38,7 +39,7 @@ export async function startPrivateAlpha(dir){
   if(busy)return;
   busy=true;
   try{
-   const status=await dispatchAlert(store,(event,recipient,key)=>preview(out,event,key));
+   const status=await dispatchAlert(store,(event,recipient,key)=>preview(out,event,key),reservePreview);
    if(status!=='idle')console.info('Private Alpha:',status);
   }catch{console.error('Private Alpha queue unavailable');}
   finally{busy=false;}

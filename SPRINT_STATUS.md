@@ -6,6 +6,8 @@ Winston owns all three current priorities. No additional maintainer sign-off is 
 - Monitoring: South East and Diemen have separate observed-check metrics. Scheduled uptime still requires live evidence.
 - Experience: building-specific links and mobile email management. No public deployment.
 
+Internal Alpha 0.2 adds the [two-building desktop runbook](docs/alpha02.md), independent time-window reporting and shared preview limits. Live operations remain untested.
+
 ## Archived V1.0 Beta sprint status
 
 Target: 2026-11-30. Evidence snapshot: 2026-11-28. This is a local integration candidate, not a public release.
