@@ -298,6 +298,12 @@ try{
  await publicV0.locator('#retry').click();
  await publicV0.waitForSelector('#connection.disconnected');
  await publicV0.waitForSelector('#discovery-results .empty-state');
+ assert.ok(await publicV0.locator('.directory a').count()>0);
+ assert.equal(await publicV0.locator('.discovery-row').count(),0);
+ await publicV0.fill('#listing-search','OurCampus');
+ assert.equal(await publicV0.locator('.directory a').count(),1);
+ assert.equal(await publicV0.locator('.directory a').getAttribute('href'),'#/buildings/campus-diemen');
+ await publicV0.fill('#listing-search','');
  assert.equal(await publicV0.locator('#product-navigation').isVisible(),false);
  await publicV0.screenshot({path:root+'work/website-verification/home-desktop.png'});
  await publicV0.setViewportSize({width:390,height:844});

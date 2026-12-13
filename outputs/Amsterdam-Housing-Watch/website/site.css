@@ -89,3 +89,11 @@
 .local-access li:before{content:counter(step);position:absolute;left:0;top:.65rem;color:white;background:var(--green);border-radius:50%;width:1.6rem;text-align:center;line-height:1.6rem}
 .local-access code{display:inline-block;user-select:all;padding:2px 7px;background:white;border-radius:5px}
 @media(max-width:720px){.discovery-entry{gap:.75rem;margin:1rem auto}.discovery-entry .page-heading p+p{display:none}}
+
+.discovery-entry~.filter-bar,.discovery-entry~.discovery-layout{max-width:80rem;margin:1rem auto}
+.directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem}
+.directory a{display:grid;gap:.4rem;padding:1rem;background:white;text-decoration:none;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.directory a:hover,.directory a:focus-visible{border-color:var(--green)}
+.directory span,.directory small{font-size:.86rem;color:var(--muted)}
+.directory small{color:var(--warning)}
+@media(max-width:720px){.discovery-entry,.discovery-entry~.filter-bar,.discovery-entry~.discovery-layout{margin-inline:.75rem}}

@@ -194,11 +194,21 @@ function renderDiscovery(){
   document.getElementById('discovery-map').textContent=t('mapMissing');
  }
  const update=()=>{
+  if(!snapshot&&document.body.dataset.publicSite){
+   const matches=buildings().filter(b=>(!listingProvider||b.provider===listingProvider)&&
+    [b.name,b.address,providerName(b.provider),b.building_id==='campus-diemen'?t('formerCampus'):''].join(' ').toLocaleLowerCase().includes(listingSearch.trim().toLocaleLowerCase()));
+   document.getElementById('listing-state').disabled=true;
+   map?.update(matches);
+   document.getElementById('discovery-results').innerHTML=`<div class="empty-state"><p>${esc(t('listingEmpty'))}</p></div>
+    <h2>${esc(t('buildingsNav'))} · ${esc(t('results',{count:matches.length}))}</h2>
+    <div class="directory">${matches.map(b=>`<a href="${routeFor(b.building_id)}"><strong>${esc(b.name)}</strong><span>${esc(b.address||providerName(b.provider))}</span><small>${esc(t('availabilityUnknown'))}</small></a>`).join('')||esc(t('noResults'))}</div>`;
+   return;
+  }
   const filtered=rows.filter(({l,status,name,room})=>(!listingProvider||l.provider===listingProvider)&&(!listingState||status===listingState)&&
    [name,room,l.unit_id,providerName(l.provider)].join(' ').toLocaleLowerCase().includes(listingSearch.trim().toLocaleLowerCase()));
   const matchingBuildings=new Set(filtered.map(row=>row.l.building_id));
   map?.update(buildings().filter(b=>!rows.length||matchingBuildings.has(b.building_id)));
-  document.getElementById('discovery-results').innerHTML=`<h2>${esc(t('results',{count:filtered.length}))}</h2>`+
+  document.getElementById('discovery-results').innerHTML=`<h2>${esc(t('observationCount',{count:filtered.length}))}</h2>`+
    (filtered.length?filtered.map(({l,monitor,status,name,room})=>`<article class="listing-row discovery-row">
    <span class="badge ${status==='confirmedListing'?'verified':'neutral'}">${esc(t(status))}</span>
    <h3><a href="${routeFor(l.building_id)}">${esc(room||name)}</a></h3><p>${esc(name)} · ${esc(providerName(l.provider))}</p>
