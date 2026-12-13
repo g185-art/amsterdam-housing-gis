@@ -29,7 +29,7 @@ export function projectV0({properties,targets,state=null,histories={},now=Date.n
   const proven=verifiedTargets.includes(t.id)&&t.status!=='experimental'&&!unknown&&['monitor_ok_available','monitor_ok_no_availability'].includes(r?.diagnostics?.status);
   const status=offline?'OFFLINE':error?'ERROR':proven?'VERIFIED':'EXPERIMENTAL';
   const reason=offline?'Monitoring inactive or unavailable':error?(r?.historyError||r?.diagnostics?.error||r?.status||'Missing, failed or stale observation'):!proven?'Live behavior is not fully qualified, or observation is partial':null;
-  return validateV0('MonitorStatus',select('MonitorStatus',{monitor_id:t.id,building_id:t.building_id,provider:t.provider,status,last_checked:iso(r?.lastChecked),last_success:iso(r?.lastGood),evaluated_at:iso(now),freshness_threshold_ms:threshold,reason,source_url:t.applicationUrl}));
+  return validateV0('MonitorStatus',select('MonitorStatus',{monitor_id:t.id,building_id:t.building_id,provider:t.provider,status,last_checked:iso(r?.lastChecked||null),last_success:iso(r?.lastGood||null),evaluated_at:iso(now),freshness_threshold_ms:threshold,reason,source_url:t.applicationUrl}));
  });
  const monitors=new Map(monitorStatus.map(m=>[m.monitor_id,m]));
  const roomMap=new Map(),listings=[],history=[],lookup=new Map();

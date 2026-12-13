@@ -8,6 +8,8 @@ Winston owns all three current priorities. No additional maintainer sign-off is 
 
 Internal Alpha 0.2 adds the [two-building desktop runbook](docs/alpha02.md), independent time-window reporting and shared preview limits. Live operations remain untested.
 
+[Internal Alpha 0.3](docs/alpha03.md) stopped on an access restriction. South East produced one valid saved snapshot. Diemen and 72-hour coverage remain unverified. No automatic retry.
+
 ## Archived V1.0 Beta sprint status
 
 Target: 2026-11-30. Evidence snapshot: 2026-11-28. This is a local integration candidate, not a public release.
