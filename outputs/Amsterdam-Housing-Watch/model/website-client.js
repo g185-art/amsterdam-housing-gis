@@ -39,6 +39,14 @@ export function createWebsiteClient({fetcher=globalThis.fetch,readLive=async()=>
    const config=await json(new URL('../website/config.json',import.meta.url));
    return validateSubscriptionPortal(config.subscriptionPortal);
   },
+  async readLocalStatus(){
+   if(location?.protocol!=='chrome-extension:'||location.pathname!=='/index.html'||
+      !location.hostname||location.hostname!==globalThis.chrome?.runtime?.id||globalThis.top!==globalThis.self)return null;
+   const config=await json(new URL('../website/config.json',import.meta.url));
+   if(config.allowLocalExtension===false||config.v0Endpoint)return null;
+   const status=await globalThis.chrome.runtime.sendMessage({type:'monitoring-status'});
+   return Array.isArray(status?.rows)?status:null;
+  },
   async readLive(){
    // Optional deployment-owned endpoint must supply V0, not the raw cloud API.
    const config=await json(new URL('../website/config.json',import.meta.url));

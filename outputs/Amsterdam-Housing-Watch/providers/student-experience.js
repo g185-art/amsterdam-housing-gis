@@ -74,6 +74,15 @@
   allocation_mode:'first_come_first_served',speed_sensitive:true,monitor_priority:'high',
   matches(value){try {const u=new URL(value);return u.origin==='https://studentexperience.com'&&u.pathname==='/studios'&&u.searchParams.get('locationId')==='2'&&u.searchParams.get('los')==='shortstay'&&!u.searchParams.has('academicTermId');}catch{return false;}},
   targetNames(){return [];},
+  // A complete card can justify a local check-page hint on a mixed page.
+  // Never use this as a complete inventory report.
+  reviewCards(result){
+   if(!result.partial||result.error)return [];
+   return result.plans.filter(p=>p.status==='available'&&Number.isSafeInteger(p.remainingStudioCount)&&
+    p.remainingStudioCount>0&&positiveId(p.roomTypeId)&&positiveId(p.academicTermId)&&
+    p.sourceId===p.roomTypeId+'_'+p.academicTermId&&
+    p.bookingUrl===officialOrigin+'/studio-types/'+p.roomTypeId+'?los=shortstay&academicTermId='+p.academicTermId);
+  },
   parse(doc){
    if(/just a moment|access denied|verify you are human/i.test(doc.title))return {error:'verification',message:'Manual verification required',plans:[]};
    const form=doc.querySelector('#filterForm');

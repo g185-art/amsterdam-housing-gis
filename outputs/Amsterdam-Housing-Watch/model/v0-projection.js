@@ -23,9 +23,9 @@ export function projectV0({properties,targets,state=null,histories={},now=Date.n
  const monitorStatus=Object.values(targets).filter(t=>t.active&&t.monitoringSupported).map(t=>{
   const r=state?.sites?.[t.id],threshold=Math.max(180000,(state?.settings?.interval||60)*2500),plans=Object.values(r?.plans||{});
   const failed=r?.paused||r?.failures||r?.historyError||r?.errorType||r?.diagnostics?.error||r?.diagnostics&&['monitor_network_error','monitor_parse_error'].includes(r.diagnostics.status);
-  const stale=!fresh(r?.lastGood,now,threshold)||!fresh(r?.lastChecked,now,threshold)||!plans.length||plans.some(p=>!fresh(p.checkedAt,now,threshold));
+  const stale=r?.lastGood<r?.sessionStart||!fresh(r?.lastGood,now,threshold)||!fresh(r?.lastChecked,now,threshold)||!plans.length||plans.some(p=>!fresh(p.checkedAt,now,threshold));
   const unknown=plans.some(p=>!['available','unavailable'].includes(p.status));
-  const offline=!state?.enabled;
+  const offline=!state?.enabled||(Array.isArray(state.settings?.targetIds)&&!state.settings.targetIds.includes(t.id));
   const error=!offline&&(failed||!r?.tabId||stale);
   const proven=verifiedTargets.includes(t.id)&&t.status!=='experimental'&&!unknown&&['monitor_ok_available','monitor_ok_no_availability'].includes(r?.diagnostics?.status);
   const status=offline?'OFFLINE':error?'ERROR':proven?'VERIFIED':'EXPERIMENTAL';

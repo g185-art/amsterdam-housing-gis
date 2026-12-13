@@ -12,8 +12,7 @@ export function localMonitor(action,site,timeoutMs=12000){
  if(action==='get-state')retry=setInterval(send,500);
  });
 }
-let initialized=false;
-export async function connectLocalMonitor(){
- await localMonitor('get-state');
- if(!initialized){await localMonitor('start');initialized=true;}
+// Connecting a dashboard or GIS reader must never open provider tabs.
+export function connectLocalMonitor(){
+ return localMonitor('get-state');
 }

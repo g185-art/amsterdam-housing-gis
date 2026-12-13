@@ -40,6 +40,7 @@ model/v0-client.js
 model/v0-projection.js
 model/v0-service.js
 model/website-client.js
+monitoring/chooser.js
 monitoring/controller.js
 monitoring/diagnostics.js
 monitoring/local-access.js
@@ -57,6 +58,7 @@ popup.css
 popup.html
 popup.js
 profile-schema.js
+providers/canvas.js
 providers/index.js
 providers/our-campus.js
 providers/our-domain-diemen.js

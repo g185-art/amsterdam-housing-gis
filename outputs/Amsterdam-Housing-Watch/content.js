@@ -1,10 +1,11 @@
 (() => {
   "use strict";
-  const adapter = Object.values(HousingProviders).find(p => p.matches(location.href));
+  const adapter = globalThis.CanvasWatch?.matches(location.href)?globalThis.CanvasWatch:Object.values(HousingProviders).find(p => p.matches(location.href));
   if (!adapter) return;
   const site = adapter.id;
   let timer,authorized=false,sampleTask=null,cached=null,cacheKey=null,cacheAt=0;
   async function sample(){
+    if(adapter.pageOnly)return adapter.parse(document);
     const raw=HousingParser.parse(document,site);
     if(!authorized||!adapter.enrich)return {...raw,sourceEvidence:HousingSourceEvidence.inspect(document,site,raw)};
     const key=JSON.stringify(raw);
@@ -15,6 +16,7 @@
   }
   const openedAt=Date.now();
   async function report() {
+    if(!authorized||Date.now()-openedAt>60000)return;
     try {
       const result=await sample();
       // Xior's initial DOM is a template until the official query returns.
@@ -27,7 +29,7 @@
   // Background messages also sample the DOM before reloading a dedicated tab.
   setTimeout(async () => {
     try{const permission=await chrome.runtime.sendMessage({type:'monitor-ready',site});authorized=permission?.authorized===true;if(authorized&&adapter.prepare)await adapter.prepare(document);}catch{}
-    await report();
+    if(authorized)await report();
   }, 1800);
   const observer = new MutationObserver(() => {
     clearTimeout(timer);
@@ -36,6 +38,9 @@
   observer.observe(document.getElementById("floorPlanDataContainer") || document.body, {childList:true, subtree:true, characterData:true,attributes:true,attributeFilter:["disabled","style"]});
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (message?.type === "sample") {
+      if(!authorized||Date.now()-openedAt>60000){
+        respond({error:'network',message:'Waiting for a fresh authorized page',plans:[]});return false;
+      }
       sample().then(respond,()=>respond({error:"network",message:"Sampling failed",plans:[]}));return true;
     }
   });

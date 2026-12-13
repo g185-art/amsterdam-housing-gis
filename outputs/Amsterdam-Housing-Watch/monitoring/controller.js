@@ -7,10 +7,10 @@ export function controllerStatus(state,now=Date.now()){
  else if(row.status==='degraded'&&r?.lastGood)errors.push({target:row.name,kind:'unverified',message:r.status});
  else if(!r?.lastGood&&r?.pendingSince&&now-r.pendingSince>45000)errors.push({target:row.name,kind:'network',message:'No successful response'});
  }
- const next=Object.values(state?.sites || {}).filter(r=>!r.paused&&r.nextAt>now).map(r=>r.nextAt);
- return {enabled:!!state?.enabled,status:!state?.enabled?'stopped':errors.length?'error':snapshot.status==='RUNNING'?'running':'starting',lastCheck:snapshot.lastCheck,nextCheck:state?.enabled&&next.length?Math.min(...next):null,errors};
+ const next=snapshot.rows.map(row=>state?.sites?.[row.id]).filter(Boolean).filter(r=>!r.paused&&r.nextAt>now).map(r=>r.nextAt);
+ return {targetIds:state?.settings?.targetIds,rows:snapshot.rows.map(({id,status,lastCheck,lastSuccess,paused,errorType,pageSignal,hints,expiresAt})=>({id,status,lastCheck,lastSuccess,paused,errorType,pageSignal,hints,expiresAt})),noticeError:!!state?.noticeError,enabled:!!state?.enabled,status:!state?.enabled?'stopped':errors.length?'error':snapshot.status==='RUNNING'?'running':'starting',lastCheck:snapshot.lastCheck,nextCheck:state?.enabled&&next.length?Math.min(...next):null,errors};
 }
-export async function sendCommand(type){const result=await chrome.runtime.sendMessage({type});if(result?.error)throw Error(result.error);return result;}
-export const startMonitoring=()=>sendCommand('start');
+export async function sendCommand(type,options={}){const result=await chrome.runtime.sendMessage({type,...options});if(result?.error)throw Error(result.error);return result;}
+export const startMonitoring=targetIds=>sendCommand('start',{targetIds});
 export const stopMonitoring=()=>sendCommand('stop');
 export const getMonitoringStatus=()=>sendCommand('monitoring-status');

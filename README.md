@@ -6,7 +6,7 @@
 
 从已构建网站的房源或监测页下载扩展 ZIP，解压到固定目录。打开 `chrome://extensions`，启用开发者模式，点击“加载已解压的扩展程序”，选择含 manifest.json 的文件夹。已安装的用户请保留原浏览器配置和原安装路径，先备份历史，再更新文件并重新加载。换路径、换配置或卸载可能导致旧记录不可见。
 
-扩展弹窗提供 Start Monitoring、Stop Monitoring 和打开本机房源三个入口。启动后请保持浏览器运行、设备唤醒并联网。暂停或访问受限时不得把缺失数据解释成无房。电脑休眠期间无法补查。历史留在此扩展的本机存储中。公共网站只读取独立配置的共享 V0，网页无法控制用户的监测。
+[1.5.0 安装说明及实站检查记录](docs/local-extension-1.5.md)。首次在扩展弹窗勾选公寓并点击 Start monitoring，再点 Open local listings。停止后可以调整目标。启动后请保持浏览器运行、设备唤醒并联网。暂停或访问受限时不得把缺失数据解释成无房。电脑休眠期间无法补查。历史留在此扩展的本机存储中。公共网站只读取独立配置的共享 V0，网页无法控制用户的监测。
 
 开发者通过 `node scripts/build-edge.mjs` 生成带共享 /api/v0 入口的网站和 `work/website-dist/website/ahi-extension.zip`。ZIP 只包含 scripts/extension-files.txt 列出的文件。新增运行时依赖后同步更新清单。运行 `node tests/acceptance/local-extension.mjs` 在独立 Chromium 配置中验证下载、安装和离线历史读取。需要 Playwright Chromium 和 unzip，无需访问房源。公开发布前需单独部署构建产物。本仓库未发布 Chrome 应用商店版本。
 
@@ -26,8 +26,8 @@
 
 当前维护版：**房源监测为主，GIS 与历史分析提供支持**。[本次审计、架构变更与限制](docs/maintenance-audit.md)。
 
-- 自动调度 **5 个楼盘 / 3 个平台**：OD South East、OD Diemen、SE Minervahaven、Xior Karspeldreef 和 Naritaweg。Xior 标记实验性；有房响应尚待实站验证。
-- Brinktoren 无可用公开选择器，保留资料但不计入自动监测。OurCampus 退出主要界面，保留原适配器与历史兼容。
+- 原有 **5 个楼盘 / 3 个平台** 可单独勾选：OD South East、OD Diemen、SE Minervahaven、Xior Karspeldreef 和 Naritaweg。Xior 标记实验性；有房响应尚待实站验证。
+- Brinktoren 恢复本机可选实验监测。Canvas Student Diemen 可单独监测官网公告，保留 OurCampus 历史，不据公告推算可租单元。
 - 18 条楼宇记录、15 个已定位参考点、3 条未定位记录均保留。地图名录不代表实时空房。
 - 首页显示真实监测状态和官方入口；不收集申请资料，不自动登录或提交申请。
 - EN / 简体中文 / Nederlands 可切换并记忆。Email / WhatsApp 接口已建立，尚未配置实际发送服务。

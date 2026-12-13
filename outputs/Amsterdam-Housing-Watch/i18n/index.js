@@ -9,6 +9,7 @@ export function translate(root=document){for(const n of root.querySelectorAll('[
 export function initI18n(){
  if(globalThis.location?.protocol==='chrome-extension:'){
   for(const a of document.querySelectorAll('a[data-i18n="navHousing"]'))a.href='index.html';
+  for(const a of document.querySelectorAll('a[data-i18n="navHistory"]'))a.href='index.html#/history';
  }
  let select=document.getElementById('language');if(!select){select=document.createElement('select');select.id='language';select.setAttribute('aria-label','Language');select.style.cssText='width:auto;max-width:150px;margin:8px;font-size:13px';
  for(const [value,label] of [['en','English'],['zh-CN','简体中文'],['nl','Nederlands']]){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);} (document.querySelector('header') || document.body).append(select);}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {transition} from '../../outputs/Amsterdam-Housing-Watch/state.js';
-import {SITES} from '../../outputs/Amsterdam-Housing-Watch/config.js';
+import {SITES,ACTIVE_SITES} from '../../outputs/Amsterdam-Housing-Watch/config.js';
 const unavailable={name:'Standard Studio',status:'unavailable',evidence:'Get Notified',fingerprint:'none',rent:'€ 498'};
 const available={...unavailable,status:'available',evidence:'Select Apartment',fingerprint:'one'};
 assert.equal(transition({},available).event,'available');
@@ -18,6 +18,7 @@ const extension='chrome-extension://test/';
 globalThis.chrome={
   storage:{local:{get:async key=>structuredClone(saved),set:async x=>{Object.assign(saved,structuredClone(x));}}},
   runtime:{getURL:path=>extension+path,getContexts:async()=>[{}],sendMessage:async()=>({ok:true}),openOptionsPage:async()=>{},onMessage:event('message'),onInstalled:event('installed'),onStartup:event('startup')},
+  webRequest:{onCompleted:event('response')},
   offscreen:{createDocument:async()=>{}},
   alarms:{get:async name=>alarms.get(name),create:async(name,x)=>{alarms.set(name,x);},clear:async name=>alarms.delete(name),onAlarm:event('alarm')},
   notifications:{getPermissionLevel:async()=>permission,create:async(id,options)=>{notifications.push({id,options});},onClicked:event('notification')},
@@ -38,7 +39,10 @@ const request=(message,sender={url:extension+'dashboard.html'})=>new Promise(res
 const state=()=>saved.housingWatchV1;
 const flush=()=>request({type:'get-state'});
 const report=async(key,result)=>request({type:'report',site:key,result},{url:SITES[key].url,frameId:0,tab:{id:state().sites[key].tabId}});
-await request({type:'start'});
+assert.ok((await request({type:'start'})).error);
+assert.ok((await request({type:'validate-now'})).error);
+assert.equal(tabs.size,0);
+await request({type:'start',targetIds:Object.keys(ACTIVE_SITES)});
 assert.equal(tabs.size,5);assert.equal(state().enabled,true);assert.equal(alarms.get('housing-watch-poll').periodInMinutes,1);
 const initialTabCount=tabs.size;await request({type:'start'});assert.equal(tabs.size,initialTabCount);assert.equal(alarms.size,1);
 console.log('PASS start creates exactly five dedicated monitor tabs and one-minute alarm');
@@ -153,3 +157,62 @@ const sessionData={};chrome.storage.session={get:async()=>structuredClone(sessio
 const beforeSession=tabs.size;handlers.startup();await flush();assert.equal(state().sites.domain.paused,true);assert.equal(state().sites.domain.tabId,pausedId);assert.equal(tabs.size,beforeSession+4);
 const restoredCount=tabs.size;handlers.startup();await flush();assert.equal(tabs.size,restoredCount);
 console.log('PASS browser session restores monitors once and retains verification pause');
+
+await request({type:'stop'});
+for(const targetIds of [[],['campus'],['domain','domain']]){
+ assert.ok((await request({type:'start',targetIds})).error);
+ assert.equal(state().enabled,false);
+}
+const pageId='canvas-diemen';
+const {OPTIONS}=await import('../../outputs/Amsterdam-Housing-Watch/config.js');
+const initialCount=tabs.size;
+await request({type:'start',targetIds:[pageId]});
+assert.equal(tabs.size,initialCount+1);
+assert.ok((await request({type:'start',targetIds:['domain']})).error);
+const sender={url:OPTIONS[pageId].url,frameId:0,tab:{id:state().sites[pageId].tabId}};
+const signal=pageSignal=>request({type:'report',site:pageId,result:{pageSignal,plans:[]}},sender);
+const reviews=()=>notifications.filter(n=>n.id.includes(':review'));
+await signal('noHomes');await signal('reviewOpening');await signal('reviewOpening');
+assert.equal(reviews().length,1);
+assert.equal(saved['housingHistoryV1:'+pageId],undefined);
+assert.ok((await request({type:'housing-data-v0'},{url:extension+'index.html',frameId:0})).monitorStatus.every(m=>m.status==='OFFLINE'));
+handlers.response({...sender,tabId:sender.tab.id,statusCode:403});
+await flush();
+assert.equal(state().sites[pageId].paused,true);
+assert.equal((await signal('noHomes')).ignored,true);
+const prior=reloads.length;now+=300000;handlers.alarm({name:'housing-watch-poll'});await flush();
+assert.equal(reloads.length,prior);
+await request({type:'stop'});
+const se='student-experience';
+await request({type:'start',targetIds:[se]});
+const card={name:'Signature',roomTypeId:'11',academicTermId:'1646',sourceId:'11_1646',remainingStudioCount:1,status:'available',bookingUrl:'https://studentexperience.com/studio-types/11?los=shortstay&academicTermId=1646'};
+const partialResult={plans:[card],partial:true};
+const previousHistory=structuredClone(saved['housingHistoryV1:'+se]);
+const originalSound=chrome.runtime.sendMessage;
+state().settings.sound=true;
+chrome.runtime.sendMessage=async()=>({ok:false,error:'test unavailable sound'});
+await report(se,partialResult);
+assert.match(state().noticeError,/test unavailable sound/);
+await report(se,partialResult);
+chrome.runtime.sendMessage=originalSound;
+assert.equal(reviews().length,2);
+assert.equal(state().sites[se].errorType,'partial');
+assert.deepEqual(saved['housingHistoryV1:'+se],previousHistory);
+assert.equal((await request({type:'monitoring-status'})).rows[0].hints.length,1);
+await report(se,{error:'structure',plans:[]});
+assert.equal((await request({type:'monitoring-status'})).rows[0].hints.length,0);
+await report(se,partialResult);
+assert.equal(reviews().length,2);
+await request({type:'stop'});
+console.log('PASS selected-only monitoring, 403 pause, Canvas and partial-card review deduplication without inventory');
+const xior='xior-karspeldreef';
+await request({type:'start',targetIds:[xior]});
+const floor={name:'Example',status:'available',sourceId:'123',bookingUrl:SITES[xior].url};
+const unit={...floor,sourceId:'unit_44',name:'Example · 44',roomTypeName:'Example',roomTypeId:'123',entityType:'unit',providerListingId:'44'};
+const count=reviews().length;
+await report(xior,{plans:[floor,unit]});
+await report(xior,{plans:[floor,unit]});
+assert.equal(reviews().length,count+1);
+assert.doesNotMatch(reviews().at(-1).options.message,/available/i);
+await request({type:'stop'});
+console.log('PASS Xior review hints grouped by room type without claiming confirmed availability');

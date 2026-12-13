@@ -74,6 +74,13 @@ test('read model joins legacy OD/OC without mutating history; gaps and provider 
  const stale=buildGISData({histories,properties,state,now:now+3600000});
  assert.equal(stale.features.filter(f=>f.properties.current_available).length,0);
  assert.equal(JSON.stringify(histories),before);
+ for(const provider of ['xior-karspeldreef','xior-naritaweg']){
+  const listing=providers[provider].normalize({sourceId:'1',name:'Example',status:'available'},at);
+  const history=reduceObservation(emptyHistory(provider),{provider,observed_at:at,listings:[listing]}).state;
+  const experiment=buildGISData({histories:{[provider]:history},properties,state:{enabled:true,sites:{[provider]:{lastGood:now}}},now});
+  const row=[...experiment.features,...experiment.unlocated][0];
+  assert.equal((row.properties||row).current_available,false);
+ }
 });
 
 test('portable client preserves static registry during Chrome failure and offline imports are not live',async()=>{

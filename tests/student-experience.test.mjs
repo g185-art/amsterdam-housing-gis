@@ -112,3 +112,13 @@ test('exact rent requires a monthly EUR amount without a starting-price label',(
   assert.equal(normalized(unverified).field_status.rent,'UNKNOWN');
  }
 });
+
+test('partial Minervahaven review hint requires a matching positive count and official active card',()=>{
+ const partial=first=>parse(first+card('12','Other','More info'));
+ const badge='<div class="badge-wrap"><span class="badge">Only 1 studios available</span></div>';
+ const positive=partial(card().replace('</a>',badge+'</a>'));
+ assert.equal(adapter.reviewCards(positive).length,1);
+ for(const r of [partial(card()),partial(card('11','A','More info').replace('</a>',badge+'</a>')),
+    partial(card().replace('</a>',badge.replace('1','0')+'</a>')),{...positive,error:'structure'},
+    {...positive,plans:[{...positive.plans[0],bookingUrl:'https://example.org'}]}])assert.deepEqual(adapter.reviewCards(r),[]);
+});

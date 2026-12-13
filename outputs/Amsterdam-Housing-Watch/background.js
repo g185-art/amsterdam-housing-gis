@@ -12,7 +12,7 @@ import {monitorSnapshot} from './monitoring/status.js';
 import {getGISData,geocodeProperties} from './gis/service.js';
 import {recordReport,readHistory} from './history/service.js';
 import {notify} from './notifications/browser.js';
-import {SITES, ACTIVE_SITES, DEFAULT_SETTINGS, expectedURL, targetNames} from "./config.js";
+import {selectedIds,validateSelection,OPTIONS,WATCH_SITES as SITES, ACTIVE_SITES, DEFAULT_SETTINGS, expectedURL, targetNames} from "./config.js";
 import {transition} from "./state.js";
 import {readProfile,clearProfile,openRegistration} from './assist.js';
 
@@ -33,7 +33,7 @@ function log(s, kind, site, message) {
   s.events = s.events.slice(0, 100);
 }
 async function badge(s) {
-  const records = Object.keys(ACTIVE_SITES).map(k=>s.sites[k]).filter(Boolean);
+  const records = selectedIds(s).filter(k=>alertTargets[k]?.status!=='experimental').map(k=>s.sites[k]).filter(Boolean);
   const bad = monitorSnapshot(s).status === 'DEGRADED';
   const available = records.some(r => Object.values(r.plans).some(p => p.status === "available"));
   const text = !s.enabled ? "停" : bad ? "!" : available ? "房" : "ON";
@@ -58,6 +58,7 @@ function updateValidationRun(s){
   if(run.targetIds.every(key=>{const site=s.sites?.[key];return Number(site?.lastChecked)>=run.startedAt||Number(site?.errorAt)>=run.startedAt;})){run.status='completed';run.completedAt=Date.now();}
 }
 async function archiveReport(s, key, result) {
+  if(SITES[key]?.pageOnly)return;
   const r=siteState(s,key);
   try {
     const recorded=await recordReport(key,result,Date.now(),s.settings.interval,!!r.historyError);
@@ -65,7 +66,7 @@ async function archiveReport(s, key, result) {
     r.historyError=null;
     const wanted=SITES[key].discoverAll ? null : targetNames(key,s.settings);
     const complete=!result.error && (!wanted || wanted.every(name=>result.plans.some(p=>p.name===name)));
-    if(complete)s.externalAlertStatus=await notifyHistory(recorded,key,new NotificationService([
+    if(complete&&alertTargets[key].status!=='experimental')s.externalAlertStatus=await notifyHistory(recorded,key,new NotificationService([
       new EmailChannel({enabled:s.settings.emailEnabled===true,transport:new LocalEmailTransport()})
     ]),{...s.settings.matchingRules,roomTypes:wanted});
   } catch(error) {
@@ -89,14 +90,43 @@ async function markError(s, key, type, message, pause = false) {
   updateValidationRun(s);
   if (first) await notify(s, key, "error", SITES[key].name + "：" + message);
 }
+async function reviewPartial(s,key,result,r){
+  const adapter=SITES[key];
+  const cards=adapter.reviewCards(result);
+  const seen=new Set(r.reviewedCards||[]);
+  for(const p of result.plans)if(p.status==='unavailable')seen.delete(p.sourceId);
+  r.reviewHints=[];
+  for(const card of cards){
+    const room=canonicalRoomId(adapter.normalize(card,r.lastChecked),key,adapter.building_id);
+    if(!matchesFocus(s.settings.focus?.[key],room))continue;
+    r.reviewHints.push({name:card.name,url:card.bookingUrl});
+    if(!seen.has(card.sourceId)&&!Object.values(r.plans).some(old=>old.sourceId===card.sourceId&&old.lastConfirmedStatus==='available')){
+      const delivered=await notify(s,key,'review',adapter.name+' · '+card.name+' · Check the official page',card.bookingUrl,room);
+      if(delivered)seen.add(card.sourceId);
+    }
+  }
+  r.reviewedCards=[...seen].slice(-200);
+  // Retry at the normal interval. No history transitions, inventory or email.
+  r.status='Partial page'; r.errorType='partial'; r.failures=0;
+}
 async function acceptReport(s, key, result) {
   const r = siteState(s, key);
   r.lastChecked = Date.now();
+  r.reviewHints=[];
+  if(SITES[key].pageOnly){
+    if(result?.error==='verification')return markError(s,key,'verification','Access restricted',true);
+    if(!['noHomes','reviewOpening'].includes(result?.pageSignal)||result.error)return markError(s,key,'structure','Canvas page could not be confirmed');
+    const previous=r.pageSignal;
+    Object.assign(r,{lastGood:r.lastChecked,failures:0,errorType:null,paused:false,pageSignal:result.pageSignal,status:result.pageSignal});
+    if(previous!==r.pageSignal&&r.pageSignal==='reviewOpening')await notify(s,key,'review','Canvas Diemen · Check the official page. No unit confirmed.',SITES[key].url);
+    return;
+  }
   r.sourceEvidence=result?.sourceEvidence||null;
   r.diagnostics=diagnostics(result,r.lastChecked);
   if (!result || !Array.isArray(result.plans)) return markError(s, key, "structure", "返回的数据无效，不能判断空房。");
+  if(result.error==='restricted'||result.requests?.some(x=>[401,403,429].includes(x.http_status)))return markError(s,key,'restricted','Access restricted',true);
   if (result.error) return markError(s, key, result.error, result.message || "无法读取房源", result.error === "verification");
-  if(result.partial) return markError(s,key,'structure','来源页面不完整，保留上次结果并暂停确认。');
+  if(result.partial&&!SITES[key].reviewCards) return markError(s,key,'structure','来源页面不完整，保留上次结果并暂停确认。');
   try {
     const ids=new Set();
     for(const plan of result.plans){const row=SITES[key].normalize(plan,Date.now());
@@ -104,9 +134,11 @@ async function acceptReport(s, key, result) {
     }
   }catch{return markError(s,key,'structure','房型数据结构无效或重复，未发送有房提醒。');}
   if(!result.plans.length) return markError(s,key,'missing-target','未读取到房型，不能判断空房。');
+  if(result.partial)return reviewPartial(s,key,result,r);
   await archiveReport(s,key,result);
   const wanted = SITES[key].discoverAll ? result.plans.map(p=>p.name) : targetNames(key, s.settings);
   const matched = SITES[key].discoverAll ? result.plans : wanted.map(name => result.plans.find(p => p.name === name));
+  const notifiedRooms=new Set();
   // Process any intact targets even when another target disappears.
   for (const plan of matched.filter(Boolean)) {
     if (!["available","unavailable","unknown"].includes(plan.status)) continue;
@@ -116,12 +148,21 @@ async function acceptReport(s, key, result) {
     if(plan.sourceId)for(const [oldKey,old] of Object.entries(r.plans))if(old.sourceId===plan.sourceId&&oldKey!==planKey)delete r.plans[oldKey];
     const {next, event} = transition(previous, plan);
     r.plans[planKey] = {...next, checkedAt:Date.now()};
+    if(r.reviewedCards?.includes(plan.sourceId)&&plan.status!=='unknown'){
+      r.reviewedCards=r.reviewedCards.filter(id=>id!==plan.sourceId);
+      if(event==='available')continue;
+    }
     if(event==='available'){
       const listing=SITES[key].normalize(plan,Date.now());
       const room=canonicalRoomId(listing,key,alertTargets[key].building_id);
       if(!matchesFocus(s.settings.focus?.[key],room))continue;
-      const eventData=availabilityEvent(SITES[key].normalize(plan,Date.now()),key);
-      await notify(s,key,event,formatAvailability(eventData),eventData.applicationUrl,room);
+      if(alertTargets[key].status==='experimental'){
+        if(!notifiedRooms.has(room))await notify(s,key,'review',SITES[key].name+' · '+(plan.roomTypeName||plan.name),SITES[key].url,room);
+        notifiedRooms.add(room);
+      }else{
+        const eventData=availabilityEvent(listing,key);
+        await notify(s,key,event,formatAvailability(eventData),eventData.applicationUrl,room);
+      }
     }
     if (event && event!=='available') await notify(s, key, event, `${SITES[key].name}\n${plan.name}\n${event === "unknown" ? "状态无法识别，请人工查看：" : ""}${plan.evidence}${plan.rent ? " · " + plan.rent : ""}\n${plan.availableDate || "入住日期未知"}\n${plan.bookingUrl || SITES[key].url}\n${new Date(Date.now()).toISOString()}`, plan.bookingUrl || SITES[key].url);
 
@@ -148,12 +189,12 @@ async function setupAlarm(s) {
 async function newMonitor(s, key) {
   const r = siteState(s, key);
   const tab = await chrome.tabs.create({url:SITES[key].url, active:false});
-  r.tabId = tab.id; r.paused = false; r.pendingSince = Date.now(); r.nextAt = Date.now() + s.settings.interval * 1000;
+  r.tabId = tab.id; r.paused = false; r.sessionStart=Date.now(); r.pendingSince = Date.now(); r.nextAt = Date.now() + s.settings.interval * 1000;
   r.status = "正在打开专用监测页";
   // Prevent Chrome Memory Saver from voluntarily discarding these two tabs.
   await chrome.tabs.update(tab.id, {autoDiscardable:false});
 }
-async function tick(force = false, sampleExisting = false) {
+async function tick(force = false, sampleExisting = false, only = null) {
   const s = await load();
   if (!s.enabled) return;
   const now = Date.now();
@@ -161,9 +202,9 @@ async function tick(force = false, sampleExisting = false) {
     log(s, "gap", "system", "检测到运行中断；休眠或浏览器关闭期间的房源无法补查。");
   }
   s.lastTick = now;
-  for (const key of Object.keys(ACTIVE_SITES)) {
+  for (const key of selectedIds(s)) {
     const r = siteState(s, key);
-    if (r.paused || (!force && now < r.nextAt - 1500)) continue;
+    if ((only&&key!==only)||r.paused || (!force && now < r.nextAt - 1500)) continue;
     let tab;
     try { tab = await chrome.tabs.get(r.tabId); }
     catch { await markError(s, key, "closed", "专用监测页已关闭，请点击恢复。", true); continue; }
@@ -203,9 +244,9 @@ async function command(message) {
     case "get-state": return s;
     case "validation-snapshot": return validationSnapshot(s);
     case "validate-now": {
-      const startedAt=Date.now(),targetIds=Object.keys(ACTIVE_SITES);s.enabled=true;
+      const startedAt=Date.now(),targetIds=validateSelection(selectedIds(s));s.enabled=true;
       s.validationRun={id:crypto.randomUUID(),startedAt,status:'running',completedAt:null,targetIds};
-      for(const key of targetIds){const r=siteState(s,key);let tab;try{tab=await chrome.tabs.get(r.tabId);}catch{}
+      for(const key of targetIds){const r=siteState(s,key);if(r.paused)continue;let tab;try{tab=await chrome.tabs.get(r.tabId);}catch{}
         if(!tab||!(expectedURL(tab.url,key)||expectedURL(tab.pendingUrl,key)))try{await newMonitor(s,key);}catch{await markError(s,key,'open','监测页暂时无法打开，请重试。',false);}
         else{r.paused=false;r.nextAt=0;}}
       log(s,'validation-run','system','已开始对全部监测目标进行即时验证。');break;
@@ -224,10 +265,16 @@ async function command(message) {
     case 'open-register': await openRegistration(message.site); return {ok:true};
     case 'launch-login': throw Error('Login assistance has been retired. Log in on the official website.');
     case "start":
-      if(s.enabled){await setupAlarm(s);await tick(true,true);return {ok:true};}
+      if(message.targetIds!==undefined){
+        if(s.enabled)throw Error('Stop monitoring before changing targets');
+        s.settings.targetIds=validateSelection(message.targetIds);
+      }
+      if(!selectedIds(s).length)throw Error('No configured targets');
+      if(s.enabled){await setupAlarm(s);return {ok:true};}
       s.enabled = true;
-      for (const key of Object.keys(ACTIVE_SITES)) {
+      for (const key of selectedIds(s)) {
         const r = siteState(s, key);
+        if(r.paused&&['verification','restricted'].includes(r.errorType))continue;
         let tab;
         try { tab = await chrome.tabs.get(r.tabId); } catch {}
         if (!tab || !expectedURL(tab.url, key)) {
@@ -242,7 +289,7 @@ async function command(message) {
       await save(s);await setupAlarm(s);
       // Close only dedicated tabs still on their authorized monitor page.
       // This also aborts content fetches and provider-owned page requests.
-      for(const key of Object.keys(ACTIVE_SITES)){
+      for(const key of selectedIds(s)){
         const r=siteState(s,key);
         try{const tab=await chrome.tabs.get(r.tabId);
           if((!tab.pendingUrl||expectedURL(tab.pendingUrl,key))&&(expectedURL(tab.url,key)||(!tab.url||tab.url==='about:blank')&&expectedURL(tab.pendingUrl,key)))await chrome.tabs.remove(tab.id);
@@ -256,8 +303,9 @@ async function command(message) {
       if (![60,120,300].includes(value.interval) || !["single","basic","all"].includes(value.campusMode) || typeof value.sound !== "boolean") throw new Error("设置无效");
       if(value.focus!==undefined)s.settings.focus=validateFocus(value.focus);
       s.settings = {...s.settings,interval:value.interval,campusMode:value.campusMode,sound:value.sound};
-      for (const key of Object.keys(ACTIVE_SITES)) {
+      for (const key of selectedIds(s)) {
         const r = siteState(s, key);
+        if(SITES[key].pageOnly)continue;
         const wanted = targetNames(key, s.settings);
         for (const name of Object.keys(r.plans)) if (!SITES[key].discoverAll && !wanted.includes(name)) delete r.plans[name];
         r.nextAt = 0;
@@ -265,7 +313,7 @@ async function command(message) {
       break;
     }
     case "resume": {
-      if (!ACTIVE_SITES[message.site]) throw new Error("未知站点");
+      if (!s.enabled||!selectedIds(s).includes(message.site)) throw new Error("未知站点");
       const r = siteState(s, message.site);
       let tab;
       try { tab = await chrome.tabs.get(r.tabId); } catch {}
@@ -292,8 +340,8 @@ async function command(message) {
   }
   await save(s); await setupAlarm(s); await badge(s);
   if (message.type==='stop')void exportLocalSnapshot();
-  if (message.type==="start") await tick(true,true);
-  if (message.type==="resume") await tick(true);
+  // Newly opened tabs report through content.js. Avoid reloading them a second time.
+  if (message.type==="resume") await tick(false,false,message.site);
   if(message.type==='validate-now') await tick(true,true);
   return {ok:true};
 }
@@ -328,12 +376,12 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     }
     if(message?.type === 'monitor-ready') {
       const s=await load(),key=message.site;
-      return {authorized:!!(s.enabled && ACTIVE_SITES[key] && sender.frameId===0 && sender.tab?.id===s.sites[key]?.tabId && expectedURL(sender.url,key))};
+      return {authorized:!!(s.enabled && selectedIds(s).includes(key) && !s.sites[key]?.paused && sender.frameId===0 && sender.tab?.id===s.sites[key]?.tabId && expectedURL(sender.url,key))};
     }
     if (message?.type === "report") {
       const s = await load();
       const key = message.site;
-      if (!s.enabled || !ACTIVE_SITES[key] || sender.frameId !== 0 || sender.tab?.id !== s.sites[key]?.tabId || !expectedURL(sender.url, key)) return {ignored:true};
+      if (!s.enabled || !selectedIds(s).includes(key) || (s.sites[key]?.paused&&s.sites[key]?.errorType!=='verification') || sender.frameId !== 0 || sender.tab?.id !== s.sites[key]?.tabId || !expectedURL(sender.url, key)) return {ignored:true};
       // A human may finish verification in a paused tab; its valid DOM resumes it.
       await acceptReport(s, key, message.result);
       updateValidationRun(s);
@@ -384,15 +432,27 @@ chrome.notifications.onClicked.addListener(async id => {
   }
   else await chrome.runtime.openOptionsPage();
 });
+// Observe HTTP status only for the selected dedicated page. Never collect headers or bodies.
+chrome.webRequest?.onCompleted.addListener(({tabId,url,statusCode})=>{
+ if(![401,403,429].includes(statusCode))return;
+ serialized(async()=>{
+  const s=await load();
+  if(!s.enabled)return;
+  const id=selectedIds(s).find(k=>s.sites[k]?.tabId===tabId&&expectedURL(url,k));
+  if(!id||s.sites[id].paused)return;
+  await markError(s,id,'restricted','HTTP '+statusCode,true);
+  await save(s);await badge(s);void exportLocalSnapshot();
+ });
+},{urls:Object.values(OPTIONS).map(t=>new URL(t.url).origin+'/*').filter((v,i,a)=>a.indexOf(v)===i),types:['main_frame']});
 chrome.tabs.onRemoved.addListener(id => serialized(async () => {
   const s = await load();
   if (!s.enabled) return;
-  for (const key of Object.keys(ACTIVE_SITES)) if (s.sites[key]?.tabId === id) await markError(s, key, "closed", "专用监测页已关闭，请在面板点击恢复。", true);
+  for (const key of selectedIds(s)) if (s.sites[key]?.tabId === id && !s.sites[key].paused) await markError(s, key, "closed", "专用监测页已关闭，请在面板点击恢复。", true);
   await save(s); await badge(s);
 }));
-chrome.runtime.onInstalled.addListener(() => serialized(async () => {
+chrome.runtime.onInstalled.addListener(details => serialized(async () => {
   const s = await load(); await save(s); await setupAlarm(s); await badge(s);
-  await chrome.runtime.openOptionsPage();
+  if(details?.reason==='install')await chrome.runtime.openOptionsPage();
 }));
 async function restoreBrowserSession() {
   // session storage survives service-worker suspension, but is cleared on browser restart.
@@ -400,7 +460,7 @@ async function restoreBrowserSession() {
   if(area?.get && (await area.get('housingBrowserSessionReady')).housingBrowserSessionReady) return;
   const s=await load();
   if(s.enabled){
-    for(const key of Object.keys(ACTIVE_SITES)){
+    for(const key of selectedIds(s)){
       // A verification pause is intentional and must survive a restart.
       if(s.sites?.[key]?.paused) continue;
       try {await newMonitor(s,key);} catch {await markError(s,key,'open','无法打开专用监测页，请重试。',true);}

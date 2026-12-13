@@ -38,7 +38,7 @@ try{
  await browser.close();browser=null;
  execFileSync('unzip',['-q',zip,'-d',ext]);
  const manifest=JSON.parse(await fs.readFile(join(ext,'manifest.json')));
- assert.equal(manifest.version,'1.4.5');
+ assert.equal(manifest.version,'1.5.0');
  ctx=await chromium.launchPersistentContext(join(tmp,'profile'),{headless:false,args:[...flags,'--disable-extensions-except='+ext,'--load-extension='+ext]});
  const external=[];
  await ctx.route(/^https?:/,r=>{const req=r.request(),url=new URL(req.url());
@@ -49,6 +49,25 @@ try{
  const popup=await ctx.newPage();
  await popup.goto(base+'popup.html');
  await popup.waitForSelector('#status[data-state=stopped]',{timeout:8000});
+ assert.equal(await popup.locator('input[name=target]').count(),7);
+ assert.equal(await popup.locator('input[name=target]:checked').count(),0);
+ await popup.click('#start');
+ assert.match(await popup.innerText('#detail'),/Select at least one/);
+ await popup.check('input[value=domain]');
+ await popup.check('input[value=canvas-diemen]');
+ assert.equal(await popup.innerText('#detail'),'');
+ await popup.setViewportSize({width:364,height:600});
+ assert.ok(await popup.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await popup.screenshot({path:'work/local-extension/popup.png',fullPage:true});
+ const dashboard=await ctx.newPage();
+ await dashboard.goto(base+'dashboard.html');
+ await dashboard.waitForSelector('#selection input[name=target]');
+ assert.equal(await dashboard.locator('#selection input[name=target]').count(),7);
+ assert.match(await dashboard.innerText('#summary'),/targets: 0/i);
+ await dashboard.check('#choices input[value=domain]');
+ assert.match(await dashboard.innerText('#summary'),/targets: 1/i);
+ await dashboard.screenshot({path:'work/local-extension/monitor.png'});
+ await dashboard.close();
  const open=ctx.waitForEvent('page',{timeout:8000});
  await popup.click('#open-listings');
  const page=await open;page.setDefaultTimeout(8000);
@@ -78,6 +97,34 @@ try{
  assert.equal(await page.locator('.monitor-building').count(),5);
  assert.deepEqual(external,[]);
  assert.ok(await page.evaluate(async()=>!(await chrome.alarms.get('housing-watch-poll'))));
+ // Render a disconnected, synthetic status only in this network-isolated test
+ // profile. No start command and no samples sent to the production adapter.
+ await page.evaluate(async()=>{
+  const {housingWatchV1:s}=await chrome.storage.local.get('housingWatchV1');
+  const now=Date.now();
+  s.settings.targetIds=['canvas-diemen','student-experience'];
+  s.enabled=true;
+  s.sites={'canvas-diemen':{tabId:9998,lastGood:now,lastChecked:now,pageSignal:'noHomes'},
+   'student-experience':{tabId:9997,lastChecked:now,errorType:'partial',reviewHints:[{name:'Offline test',url:'https://example.org/test'}]}};
+  await chrome.storage.local.set({housingWatchV1:s});
+ });
+ await page.reload();
+ await page.waitForSelector('.local-notice');
+ assert.equal(await page.locator('.local-notice').count(),2);
+ assert.doesNotMatch(await page.innerText('#connection'),/monitoring is off/);
+ assert.doesNotMatch((await page.locator('.local-notice').allInnerTexts()).join(' '),/Not recorded/i);
+ assert.equal(await page.locator('.monitor-building').count(),1);
+ assert.equal(await page.locator('.local-notice .verified').count(),0);
+ await page.evaluate(async()=>{
+  const {housingWatchV1:s}=await chrome.storage.local.get('housingWatchV1');
+  for(const r of Object.values(s.sites)){r.lastChecked-=200000;r.lastGood=r.lastChecked;}
+  await chrome.storage.local.set({housingWatchV1:s});
+ });
+ await page.reload();await page.waitForSelector('.local-notice');
+ assert.equal(await page.locator('.local-notice').count(),1);
+ assert.match(await page.innerText('.local-notice'),/status unknown/i);
+ await page.evaluate(()=>chrome.runtime.sendMessage({type:'stop'}));
+ assert.deepEqual(external,[]);
  console.log('PASS website ZIP download, real Chromium popup → local V0, archived Canvas history, aliases, no polling');
 }finally{
  await ctx?.close();await browser?.close();gateway.close();

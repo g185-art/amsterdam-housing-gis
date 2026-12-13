@@ -11,10 +11,10 @@ const rows=[
 const owner=id=>id==='domain-diemen'?'domain':id.startsWith('xior-')?'xior':id;
 export const TARGETS=Object.freeze(Object.fromEntries(Object.entries(adapters).map(([id,adapter])=>{
  const deprecated=id==='campus',pending=id==='xior-brinktoren',supported=!deprecated&&!pending;
- return [id,Object.freeze({id,name:adapter.name,provider:owner(id),active:supported,deprecated,
+ return [id,Object.freeze({id,name:adapter.name,provider:owner(id),active:supported,deprecated,localOnly:pending,
  monitoringSupported:supported,gisSupported:true,historicalDataSupported:true,
  providerUrl:rows.find(r=>r[0]===owner(id))[4],applicationUrl:adapter.url,
- adapter:id,status:deprecated?'archived':pending?'source-unavailable':id.startsWith('xior-')?'experimental':'supported',
+ adapter:id,status:deprecated?'archived':id.startsWith('xior-')?'experimental':'supported',
  showInPrimaryUI:!deprecated,building_id:adapter.building_id})];
 })));
 export const PROVIDER_REGISTRY=Object.freeze(rows.map(([id,name,short,color,providerUrl])=>{
