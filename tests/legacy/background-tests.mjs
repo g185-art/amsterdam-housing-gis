@@ -140,6 +140,9 @@ assert.deepEqual(saved,beforeV0);assert.equal(tabs.size,tabsBeforeV0);assert.equ
 assert.ok((await request({type:'local-monitor',action:'read-v0'},{...localSender,url:'https://example.com/gis.html'})).error);
 assert.ok((await request({type:'housing-data-v0'},{url:'https://example.com/gis.html',frameId:0})).error);
 assert.ok((await request({type:'housing-data-v0'},{url:extension+'gis.html',frameId:1})).error);
+assert.equal((await request({type:'housing-data-v0'},{url:extension+'index.html#/history',frameId:0})).contractVersion,'0');
+assert.ok((await request({type:'housing-data-v0'},{url:extension+'index.html',frameId:1})).error);
+assert.ok((await request({type:'housing-data-v0'},{url:'https://example.com/index.html',frameId:0})).error);
 const extensionV0=await request({type:'housing-data-v0'},{url:extension+'gis.html',frameId:0});
 assert.equal(extensionV0.contractVersion,'0');
 console.log('PASS V0 extension/local bridge reads do not write storage, create tabs or start alarms; foreign pages and frames denied');

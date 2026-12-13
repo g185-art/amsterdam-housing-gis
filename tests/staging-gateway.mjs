@@ -27,7 +27,12 @@ try {
   assert.match(headers.get('content-security-policy'),/connect-src 'self'.*frame-ancestors 'none'/);
   assert.equal(headers.get('referrer-policy'),'no-referrer');
   const config = await (await fetch(origin + '/website/config.json')).json();
-  assert.deepEqual(config, {v0Endpoint:'/api/v0',allowLocalExtension:false});
+  assert.deepEqual(config, {v0Endpoint:'/api/v0',allowLocalExtension:false,subscriptionPortal:null});
+  const archive=await fetch(origin+'/website/ahi-extension.zip');
+  assert.equal(archive.status,200);
+  assert.equal(archive.headers.get('content-type'),'application/zip');
+  assert.equal(Buffer.from(await archive.arrayBuffer()).readUInt32LE(),0x04034b50);
+  assert.equal((await fetch(origin+'/website/other.zip')).status,404);
   for (const url of ['/api/health', '/api/monitor/status', '/api/v0?extra=1',
     '/dashboard.html', '/subscriptions', '/manifest.json', '/.env',
     '/providers/registry.js', '/local-bridge.js', '/model/v0-client.js', '/%2e%2e%2fpackage.json']) {

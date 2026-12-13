@@ -5,7 +5,7 @@
     {
       "contract_version": "0",
       "building_id": "campus-diemen",
-      "name": "OurCampus Amsterdam Diemen",
+      "name": "Canvas Student Amsterdam Diemen",
       "provider": "campus",
       "city": "Diemen",
       "address": "Dalsteindreef 6002, 1112 XJ Diemen",
@@ -13,11 +13,11 @@
       "longitude": 4.95737819,
       "location_precision": "property_contact_address",
       "coordinate_source": "PDOK Locatieserver / BAG",
-      "source_url": "https://www.ourcampus.nl/en/faq",
+      "source_url": "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen",
       "application_url": null,
       "student_only": true,
-      "eligibility": "须有效在读并按要求提供在读证明；具体条件见官方 FAQ。",
-      "eligibility_source": "https://www.ourcampus.nl/en/faq",
+      "eligibility": "须在荷兰的教育机构正式在读。博士生和博士后不符合 Canvas Diemen 的入住条件。",
+      "eligibility_source": "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen",
       "rent_min": null,
       "rent_max": null
     },
@@ -360,7 +360,7 @@
     },
     {
       "id": "campus",
-      "name": "OurCampus",
+      "name": "Canvas Student (OurCampus)",
       "color": "#54719e",
       "showInPrimaryUI": false
     },
@@ -385,7 +385,7 @@
   ],
   "profiles": {
     "campus-diemen": {
-      "source_checked_at": "2026-09-23",
+      "source_checked_at": "2026-12-13",
       "rent_source": null,
       "rent_verified_at": null,
       "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
@@ -400,7 +400,7 @@
       "status": "active",
       "opening_date": null,
       "closing_date": null,
-      "location_note": "物业接待地址；OD Diemen 与 OC 共用接待地址，保留两个独立项目标识。",
+      "location_note": "原名 OurCampus Amsterdam Diemen（更早为 Campus Diemen Zuid）。与 OurDomain Amsterdam Diemen 共用接待地址，楼宇和历史记录各自独立。",
       "monitorSupported": false,
       "catalogRooms": []
     },

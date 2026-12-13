@@ -300,7 +300,7 @@ async function command(message) {
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.target === "offscreen") return false;
   if(message?.type==='housing-data-v0'){
-    const allowed=['gis.html','dashboard.html','history.html','validation.html'].some(page=>sender.url?.split('#')[0]===chrome.runtime.getURL(page));
+    const allowed=['index.html','gis.html','dashboard.html','history.html','validation.html'].some(page=>sender.url?.split('#')[0]===chrome.runtime.getURL(page));
     if(!allowed||(sender.frameId!==undefined&&sender.frameId!==0)){respond({error:'V0 access denied'});return false;}
     serialized(()=>readV0Service()).then(respond,()=>respond({error:'V0 snapshot unavailable; inspect stored schema/source identities'}));return true;
   }

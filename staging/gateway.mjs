@@ -50,7 +50,7 @@ export async function createGateway(directory, apiOrigin) {
 
     const pathname = req.url.split('?')[0];
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
-    const contentType = types[path.extname(relative)];
+    const contentType = relative==='website/ahi-extension.zip'?'application/zip':types[path.extname(relative)];
     if (!contentType || !pathname.startsWith('/') ||
         !relative.split('/').every(part => /^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(part))) return reply(404);
     try {

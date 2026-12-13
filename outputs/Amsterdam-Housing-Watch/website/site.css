@@ -64,3 +64,10 @@
 }
 
 .building-card .follow-building { display:flex; margin-top:12px; justify-content:center; min-height:44px; white-space:normal; text-align:center; overflow-wrap:anywhere; }
+
+.local-access{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:1rem 1.25rem;margin:0 auto 1.25rem;max-width:80rem;overflow-wrap:anywhere}
+.local-access>div{flex:1 1 24rem;min-width:0}
+.local-access h2{font-size:1.08rem;margin:0;color:var(--ink)}
+.local-access p,.local-access ol{font-size:.9rem;margin:.45rem 0}
+.local-access summary{cursor:pointer;color:var(--green);font-weight:600}
+.local-access a.button{display:inline-block;padding:.8rem 1rem;background:var(--green);color:white;text-decoration:none;border-radius:9px;font-weight:650}

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "\u963f\u59c6\u65af\u7279\u4e39\u623f\u6e90\u63d0\u9192",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "description": "Housing monitoring, official application navigation, observation history and GIS intelligence.",
   "minimum_chrome_version": "116",
   "permissions": [

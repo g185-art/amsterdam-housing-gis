@@ -8,13 +8,13 @@
 <section class="settings"><h2 data-i18n="settings"></h2><form id="settings"><label><span data-i18n="interval"></span><select id="interval"><option value="60">1</option><option value="120">2</option><option value="300">5</option></select></label><label class="check"><input id="sound" type="checkbox"><span data-i18n="sound"></span></label><fieldset id="focus" hidden><legend data-i18n="focusLegend"></legend></fieldset><button id="save" data-i18n="save"></button></form></section>
 <section id="alerts"><h2 data-i18n="alerts"></h2><p id="browser-status"></p><div id="email-alerts">
 <h3 data-i18n="emailAlerts"></h3>
-<p id="email-status" role="status" aria-live="polite"></p>
+<button id="email-connect" type="button" data-i18n="emailConnect"></button><div id="email-form" hidden><p id="email-status" role="status" aria-live="polite"></p>
 <form id="email-subscribe"><label><span data-i18n="emailAddress"></span> <input id="email-address" type="email" required autocomplete="email" maxlength="254"></label>
 <fieldset id="email-targets"><legend data-i18n="emailTargets"></legend><div id="email-target-options"></div></fieldset>
 <button id="email-submit" type="submit" data-i18n="emailSubscribe" disabled></button></form>
 <div id="email-management" hidden><h3 data-i18n="emailSubscriptions"></h3><ul id="email-subscriptions"></ul><button id="email-forget" type="button" data-i18n="emailForget"></button></div>
 <p class="meta" data-i18n="emailOrder"></p><button id="email-retry" type="button" data-i18n="retry"></button>
-</div><p>WhatsApp · <span data-i18n="notConfigured"></span></p></section>
+</div></div><p>WhatsApp · <span data-i18n="notConfigured"></span></p></section>
 <section><h2 data-i18n="prepare"></h2><p data-i18n="checklist"></p><p data-i18n="privacy"></p><button id="clear-profile" data-i18n="clearProfile" disabled></button></section>
 <section><h2 data-i18n="gis"></h2><p data-i18n="mapIntro"></p><a href="gis.html" data-i18n="gis"></a></section>
 <section><h2 data-i18n="records"></h2><div id="events" class="events"></div></section>

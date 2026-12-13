@@ -51,7 +51,7 @@ test('map renders every located building and routes clicks to inspector without 
   assert.equal(created.length,rows.filter(p=>p.geocode).length);
   const row=rows.find(p=>p.id==='domain-diemen');view.selectBuilding(row.id);
   assert.equal(selection.property.id,row.id);
-  assert.ok(created.some(m=>m.options.title.includes('OurCampus')));
+  assert.ok(created.some(m=>m.options.title.includes('Canvas Student Amsterdam Diemen')));
   assert.ok(created.every(m=>!('bindPopup' in m)));
  }finally{delete globalThis.L;}
 });
@@ -103,4 +103,15 @@ test('details use safe text and reject executable or credentialed URLs',async()=
 test('building coordinates live only in generated data, not frontend JS',()=>{
  const scripts=fs.readdirSync('outputs/Amsterdam-Housing-Watch/gis').filter(n=>n.endsWith('.js')).map(n=>fs.readFileSync('outputs/Amsterdam-Housing-Watch/gis/'+n,'utf8')).join('\n');
  for(const f of source().features)if(f.geometry)for(const c of f.geometry.coordinates)assert.ok(!scripts.includes(String(c)),`manually duplicated coordinate: ${c}`);
+});
+
+test('Canvas and both former names resolve only within the historical campus provider',async()=>{
+ const {propertyFor}=await import('../outputs/Amsterdam-Housing-Watch/gis/properties.js');
+ const rows=parseRegistry(source());
+ for(const building of ['Canvas Student Amsterdam Diemen','OurCampus Amsterdam Diemen','Campus Diemen Zuid']){
+  const row=propertyFor({provider:'campus',building},rows);
+  assert.equal(row.id,'campus-diemen');assert.equal(row.monitor_supported,false);
+  assert.equal(propertyFor({provider:'domain',building},rows),null);
+  assert.equal(propertyFor({provider:'campus',building,building_id:'domain-diemen'},rows),null);
+ }
 });

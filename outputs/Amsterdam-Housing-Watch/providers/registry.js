@@ -3,7 +3,7 @@ import {providers as adapters} from './index.js';
 const rows=[
  ['student-experience','Student Experience','SE','#946baf','https://studentexperience.com'],
  ['domain','OurDomain','OD','#167970','https://www.thisisourdomain.nl'],
- ['campus','OurCampus','OC','#54719e','https://www.ourcampus.nl'],
+ ['campus','Canvas Student (OurCampus)','CS','#54719e','https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen'],
  ['social-hub','The Social Hub','SH','#b17c1c','https://www.thesocialhub.co'],
  ['holland2stay','Holland2Stay','H2','#ba684d','https://holland2stay.com'],
  ['xior','Xior','XI','#5966aa','https://www.xiorstudenthousing.eu']

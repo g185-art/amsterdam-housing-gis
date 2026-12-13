@@ -1,3 +1,4 @@
+import {packageExtension} from './package-extension.mjs';
 import {propertyPhotos} from '../outputs/Amsterdam-Housing-Watch/website/property-photos.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -34,6 +35,7 @@ if(process.argv.includes('--check')){
  for(const file of ['index.html','navigation.css',...['app.js','application-info.js','assistant-state.js','assistant-view.js','catalog.json','config.json','map.js','messages.js','site.css','property-photos.js'].map(f=>'website/'+f),'vendor/leaflet',...Object.values(propertyPhotos).flat().map(photo=>'website/photos/'+photo.file),'model/website-client.js','model/data-contract-v0.js']){
   const to=path.join(destination,file);await fs.mkdir(path.dirname(to),{recursive:true});await fs.cp(path.join(source,file),to,{recursive:true});
  }
+ await packageExtension(source,path.join(destination,'website/ahi-extension.zip'));
  const endpoint=process.env.WEBSITE_V0_ENDPOINT||null;
  if(endpoint){const relative=endpoint.startsWith('/')&&!endpoint.startsWith('//');const url=new URL(endpoint,'https://public.invalid');if((!relative&&url.protocol!=='https:')||url.username||url.password||url.search||url.hash)throw Error('Use a public HTTPS or same-origin V0 endpoint without credentials or query parameters');}
  await fs.writeFile(path.join(destination,'website/config.json'),JSON.stringify({v0Endpoint:endpoint,allowLocalExtension:false,subscriptionPortal})+'\n');

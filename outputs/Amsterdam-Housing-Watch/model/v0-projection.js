@@ -1,3 +1,4 @@
+import {propertyFor} from '../gis/properties.js';
 import {CONTRACT_VERSION,ENTITIES,roomTypeIdV0,validateV0,validateCurrentAvailabilityV0} from './data-contract-v0.js';
 const iso=v=>v===null||v===undefined?null:new Date(v).toISOString();
 const select=(entity,source)=>Object.fromEntries(Object.keys(ENTITIES[entity]).map(k=>[k,k==='contract_version'?CONTRACT_VERSION:source[k]??null]));
@@ -38,7 +39,7 @@ export function projectV0({properties,targets,state=null,histories={},now=Date.n
   if(!target||h.schema_version!==1||h.provider!==targetId||!h.listings||!Array.isArray(h.events))throw Error('Unsupported V0 history partition: '+targetId);
   for(const record of Object.values(h.listings)){
    const l=record.listing;if(!l||typeof l.listing_id!=='string'||(l.monitor_id||l.provider)!==targetId)throw Error('Invalid V0 listing partition: '+targetId);
-   const building=properties.find(p=>p.id===l.building_id&&p.provider===target.provider)||(!l.building_id&&properties.find(p=>p.provider===target.provider&&(p.monitor_building_name||p.name)===l.building));
+   const building=propertyFor({...l,provider:target.provider},properties);
    if(!building||!byBuilding.has(building.id))throw Error('Unresolved V0 building for '+l.listing_id);
    const native=l.room_type_id??(l.entity_type==='floorplan'&&targetId!=='student-experience'?l.source_id:null);
    const typeName=l.room_type_name||l.room_type;

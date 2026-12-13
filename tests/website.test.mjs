@@ -108,3 +108,22 @@ test('rebuild removes obsolete output and excludes unlisted website files',async
   await fs.access(new URL('website/app.js',dist));
  }finally{await fs.unlink(extra);}
 });
+
+test('only this extension index can read local V0, with offline guard and original freshness',async()=>{
+ const original=globalThis.chrome,hostname='a'.repeat(32);
+ globalThis.chrome={runtime:{id:hostname}};
+ let calls=0;
+ const data=websiteFixture(now);
+ const client=(overrides={},flag=true)=>createWebsiteClient({
+  location:{protocol:'chrome-extension:',hostname,pathname:'/index.html',...overrides},
+  fetcher:async()=>Response.json({allowLocalExtension:flag}),readLive:async()=>{calls++;return data;}
+ });
+ try{
+  const local=await client().readLive();
+  assert.equal(buildingAvailability(local,'domain-south-east',now).kind,'available');
+  assert.equal(buildingAvailability(local,'domain-south-east',now+180001).kind,'unverified');
+  for(const c of [client({},false),client({hostname:'b'.repeat(32)}),client({pathname:'/other.html'}),client({protocol:'https:'})])
+   await assert.rejects(c.readLive(),/no public V0/);
+  assert.equal(calls,1);
+ }finally{if(original)globalThis.chrome=original;else delete globalThis.chrome;}
+});

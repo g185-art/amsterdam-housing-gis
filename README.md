@@ -2,6 +2,14 @@
 
 当前由 Winston 独立维护。请先阅读 [单机 Alpha 运行与验收](docs/internal-alpha.md)。此前 [公共网站交付记录](docs/public-beta-foundation.md) 和 [协作记录](docs/team-next-sprint.md) 仅供追溯。
 
+## 在自己的电脑上监测
+
+从已构建网站的房源或监测页下载扩展 ZIP，解压到固定目录。打开 `chrome://extensions`，启用开发者模式，点击“加载已解压的扩展程序”，选择含 manifest.json 的文件夹。已安装的用户请保留原浏览器配置和原安装路径，先备份历史，再更新文件并重新加载。换路径、换配置或卸载可能导致旧记录不可见。
+
+扩展弹窗提供 Start Monitoring、Stop Monitoring 和打开本机房源三个入口。启动后请保持浏览器运行、设备唤醒并联网。暂停或访问受限时不得把缺失数据解释成无房。电脑休眠期间无法补查。历史留在此扩展的本机存储中。公共网站只读取独立配置的共享 V0，网页无法控制用户的监测。
+
+开发者通过 `node scripts/build-edge.mjs` 生成带共享 /api/v0 入口的网站和 `work/website-dist/website/ahi-extension.zip`。ZIP 只包含 scripts/extension-files.txt 列出的文件。新增运行时依赖后同步更新清单。运行 `node tests/acceptance/local-extension.mjs` 在独立 Chromium 配置中验证下载、安装和离线历史读取。需要 Playwright Chromium 和 unzip，无需访问房源。公开发布前需单独部署构建产物。本仓库未发布 Chrome 应用商店版本。
+
 ## 独立网站前端
 
 **Windows 用户：解压整个项目后，双击根目录的 `Start-Website.cmd`。它会自动进入项目目录并尝试打开浏览器，使用期间保持黑色窗口运行。** 需要 Node.js 22 或更新版本；如果提示端口占用，先关闭之前的网站窗口。

@@ -23,7 +23,7 @@ export function buildGISData({histories={},properties=[],state={},errors={},now=
       const fresh=['healthy','partial'].includes(h?.status) && !errors[provider] && Number.isFinite(observedAt) && now-observedAt>=0 && now-observedAt<=h.threshold && !record.uncertain_since;
       const current=!!fresh && l.availability_status==='available';
       const latestEpisode=record.episodes?.at(-1);
-      const item={...l,property_id:p?.id || null,building_id:p?.id || null,address:l.address || p?.address || null,
+      const item={...l,building:p?.name||l.building,property_id:p?.id || null,building_id:p?.id || null,address:l.address || p?.address || null,
         latitude:point?.latitude ?? null,longitude:point?.longitude ?? null,
         location_precision:ownGeometry?'listing_coordinate':point?p?.location_precision:null,
         coordinate_source:ownGeometry?'listing':geoOK?geo.source:null,

@@ -1,5 +1,7 @@
+import {t} from './website/messages.js';
 import {startMonitoring,stopMonitoring,getMonitoringStatus} from './monitoring/controller.js';
 const $=id=>document.getElementById(id);let busy=false,reading=false;
+$('open-listings').textContent=t('openLocalListings');
 const time=value=>value?new Date(value).toLocaleTimeString([], {hour12:false}):'—';
 async function refresh(){if(reading)return;reading=true;try{const s=await getMonitoringStatus();
  $('status').textContent={running:'● Running',stopped:'○ Stopped',starting:'● Starting — awaiting checks',error:'Monitoring error'}[s.status];$('status').dataset.state=s.status;

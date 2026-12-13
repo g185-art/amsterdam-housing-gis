@@ -47,6 +47,10 @@ export function createWebsiteClient({fetcher=globalThis.fetch,readLive=async()=>
     if(url.username||url.password||url.hash||url.search||(url.protocol!=='https:'&&url.origin!==location?.origin))throw Error('Remote V0 endpoint must use HTTPS');
     return validateSnapshot(await json(url));
    }
+   // Only the bundled index can read this extension's private stream.
+   if(config.allowLocalExtension!==false&&location?.protocol==='chrome-extension:'&&
+      location.pathname==='/index.html'&&location.hostname&&location.hostname===globalThis.chrome?.runtime?.id)
+    return validateSnapshot(await readLive());
    if(config.allowLocalExtension===false||location?.origin!=='http://127.0.0.1:8765'||!['/','/gis.html','/dashboard.html'].includes(location?.pathname))throw Error('Live monitoring unavailable: no public V0 endpoint configured');
    return validateSnapshot(await readLive());
   }
