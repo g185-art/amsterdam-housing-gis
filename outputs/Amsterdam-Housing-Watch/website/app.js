@@ -161,10 +161,12 @@ function localNotices(){
 function localAccess(){
  if(extensionPage)return `<p class="local-access"><a class="button" href="dashboard.html#monitor">${esc(t('localManage'))}</a></p>${localNotices()}`;
  if(!document.body.dataset.publicSite)return '';
- return `<section class="local-access"><div><h2>${esc(t('installLocal'))}</h2>
- <p>${esc(t('localPrivacy'))}</p><details data-state="local-install"><summary>${esc(t('setupSteps'))}</summary>
- <ol><li>${esc(t('localInstall'))}</li><li>${esc(t('localStart'))}</li></ol></details></div>
- <a class="button" href="website/ahi-extension.zip" download>${esc(t('downloadLocal'))}</a></section>`;
+ return `<section class="local-access">
+ <div><h2>${esc(t('installLocal'))}</h2><p>${esc(t('installLead'))} · v1.5.1</p>
+ <a class="button primary" href="website/ahi-extension.zip" download>${esc(t('downloadLocal'))} ↓</a>
+ <details data-state="local-install"><summary>${esc(t('setupSteps'))}</summary>
+ <ol><li>${esc(t('unpackStep'))}</li><li><code>chrome://extensions</code><br>${esc(t('loadStep'))}</li><li>${esc(t('checkStep'))}</li></ol>
+ <p>${esc(t('checkHelp'))}</p><p>${esc(t('localPrivacy'))}</p></details></div></section>`;
 }
 function renderDiscovery(){
  const monitors=new Map((snapshot?.monitorStatus??[]).map(row=>[row.monitor_id,row]));
@@ -178,9 +180,10 @@ function renderDiscovery(){
     monitor?.status==='VERIFIED'&&l.observation_fresh&&l.availability_status!=='unknown'?'recentListing':'unknown';
   return {l,monitor,status,name:buildingName(l.building_id),room:rooms.get(l.room_type_id)};
  }).sort((a,b)=>Number(b.status==='confirmedListing')-Number(a.status==='confirmedListing')||Date.parse(b.l.observed_at)-Date.parse(a.l.observed_at));
- main.innerHTML=`<section class="page-heading"><h1>${esc(t('liveListings'))}</h1><p>${esc(t('listingIntro'))}</p>
+ main.innerHTML=`<div class="discovery-entry"><section class="page-heading"><h1>${esc(t('liveListings'))}</h1><p>${esc(t('listingIntro'))}</p>
+ <p>${esc(t('browseLead'))}</p><a class="button primary" href="#/atlas">${esc(t('exploreHomes'))}</a>
  <button type="button" id="discovery-map-toggle" aria-pressed="${discoveryMap}">${esc(t('map'))}</button> <a href="#/monitoring">${esc(t('availabilityNav'))}</a></section>
- ${localAccess()}
+ ${localAccess()}</div>
  <section class="filter-bar"><label>${esc(t('search'))}<input id="listing-search" type="search" value="${esc(listingSearch)}"></label>
  <label>${esc(t('provider'))}<select id="listing-provider"><option value="">${esc(t('allProviders'))}</option>${catalog.providers.map(p=>`<option value="${esc(p.id)}"${p.id===listingProvider?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
  <label>${esc(t('rawState'))}<select id="listing-state"><option value="">${esc(t('allListingStates'))}</option>${['confirmedListing','recentListing','unknown','stale'].map(k=>`<option value="${k}"${k===listingState?' selected':''}>${esc(t(k))}</option>`).join('')}</select></label></section>

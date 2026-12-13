@@ -1,6 +1,13 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
 openLocalListings:['Open local listings','打开本机房源','Lokale woningen openen'],
+exploreHomes:['Explore buildings','浏览公寓','Gebouwen bekijken'],
+browseLead:['Compare locations, room types and rental details.','查看位置、房型和租金资料。','Vergelijk locaties, kamertypes en huurgegevens.'],
+installLead:['Free desktop extension · Chromium','免费桌面扩展 · Chromium','Gratis extensie voor Chromium op desktop'],
+unpackStep:['Unzip the download into a folder you will keep.','将安装包解压到一个长期保留的文件夹。','Pak het bestand uit in een vaste map.'],
+loadStep:['Enable Developer mode, choose Load unpacked and select the folder containing manifest.json.','开启开发者模式，点“加载已解压的扩展程序”，选择包含 manifest.json 的文件夹。','Schakel de ontwikkelaarsmodus in en kies Uitgepakte extensie laden. Selecteer de map met manifest.json.'],
+checkStep:['Choose buildings and click Start monitoring. Keep the computer awake and Chromium online.','勾选公寓，点击“开始监测”。保持电脑唤醒、Chromium 运行并联网。','Kies gebouwen en start de monitoring. Houd de computer wakker en Chromium online.'],
+checkHelp:['Check the time next to each building in the extension. A paused check means availability is unknown.','在扩展里查看每栋楼的检查时间。暂停表示可租状态未知。','Bekijk de controletijd per gebouw in de extensie. Bij een pauze is beschikbaarheid onbekend.'],
 installLocal:['Monitor on this computer','在这台电脑上监测','Op deze computer volgen'],
 downloadLocal:['Download extension ZIP','下载扩展 ZIP','Extensie downloaden (ZIP)'],
 localInstall:['Unzip to a permanent folder. Open chrome://extensions, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json.','将 ZIP 解压到固定目录。打开 chrome://extensions，启用开发者模式，选择“加载已解压的扩展程序”，选中包含 manifest.json 的目录。','Pak het ZIP-bestand uit in een vaste map. Open chrome://extensions, schakel de ontwikkelaarsmodus in en kies Uitgepakte extensie laden. Selecteer de map met manifest.json.'],

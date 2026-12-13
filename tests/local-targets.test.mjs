@@ -34,3 +34,27 @@ test('expired or stopped page signals and partial hints are not current',()=>{
  assert.equal(check(now).find(r=>r.id==='student-experience').hints.length,1);
  for(const rows of [check(now+180001),check(now,false)])assert.ok(rows.every(r=>!r.pageSignal&&!r.hints.length));
 });
+
+test('a 403 on an explicit sample stops subsequent mutation and timer lookups',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const {readFileSync}=await import('node:fs');
+ const timers=new Map();
+ let mutate,receive,revision=0,lookups=0;
+ const adapter={id:'domain-diemen',matches:()=>true,enrich:async()=>{
+  lookups++;
+  return revision===0?{plans:[]}:{error:'verification',requests:[{http_status:403}],plans:[]};
+ }};
+ const env={location:{href:OPTIONS[adapter.id].url},document:{getElementById:()=>null,body:{}},
+  HousingProviders:{adapter},HousingParser:{parse:()=>({revision})},HousingSourceEvidence:{inspect:()=>null},
+  MutationObserver:class{constructor(fn){mutate=fn;}observe(){}},
+  clearTimeout:()=>{},setTimeout:(fn,ms)=>timers.set(ms,fn),
+  chrome:{runtime:{onMessage:{addListener:fn=>{receive=fn;}},sendMessage:async()=>({authorized:true})}}};
+ runInNewContext(readFileSync(new URL('../outputs/Amsterdam-Housing-Watch/content.js',import.meta.url),'utf8'),env);
+ await timers.get(1800)();
+ revision++;
+ const result=await new Promise(resolve=>receive({type:'sample'},{},resolve));
+ assert.equal(result.requests[0].http_status,403);
+ revision++;
+ mutate();await timers.get(700)();await timers.get(10000)();
+ assert.equal(lookups,2);
+});

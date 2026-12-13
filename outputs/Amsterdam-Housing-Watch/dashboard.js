@@ -37,7 +37,7 @@ function readFocus(){
 }
 const selection=localPage()?null:chooser($('choices'));
 function render(){
- if(selection&&state){$('selection').hidden=false;selection.update(state.settings.targetIds,state.enabled);}
+ if(selection&&state){$('selection').hidden=false;document.querySelector('#selection > small').textContent=t(state.enabled?'pauseToEdit':'firstStep');selection.update(state.settings.targetIds,state.enabled);}
  const viewState=selection&&state&&!state.enabled?{...state,settings:{...state.settings,targetIds:selection.ids()}}:state;
  const s=monitorSnapshot(viewState);$('running').textContent=t(s.status);$('running').dataset.state=s.status;
  $('summary').textContent=`${t('configuredProviders')}: ${s.providerCount} · ${t('targets')}: ${s.rows.length} · ${t('lastCheck')}: ${time(s.lastCheck)}`;
@@ -48,10 +48,10 @@ function render(){
  $('cards').replaceChildren(...s.rows.map(r=>{const card=el('article',null,'card');card.append(el('h2',r.name),el('p',t(r.status),'meta'),el('p',`${t('lastCheck')}: ${time(r.lastCheck)}`,'meta'),el('p',`${t('lastSuccess')}: ${time(r.lastSuccess)}`,'meta'));
  for(const hint of r.hints)card.append(link(t('reviewOpening')+' · '+hint.name,hint.url));
  if(r.pageOnly)card.append(el('p',t(r.pageSignal||'pageOnly'),'important'));
- if(r.paused||r.errorType)card.append(el('p',issueLabel(r.errorType),'important'));
+ if(r.paused||r.errorType)card.append(el('p',issueLabel(r.errorType,r.restriction),'important'));
  if(TARGETS[r.id]?.status==='experimental')card.append(el('p',t('experimental'),'important'));
  for(const p of r.plans){const row=el('p',`${p.name} · ${r.status==='healthy'?t(TARGETS[r.id]?.status==='experimental'?'experimentShort':p.status):t('stale')} · ${p.rent || t('unknown')}`);card.append(row);}
- card.append(link(t('open'),r.applicationUrl));const retry=el('button',t('retry'));retry.disabled=!state?.enabled;retry.onclick=()=>act({type:'resume',site:r.id});card.append(retry);return card;}));
+ card.append(link(t('siteLink'),r.applicationUrl));const retry=el('button',t('checkAgain'));retry.disabled=!state?.enabled;retry.onclick=()=>act({type:'resume',site:r.id});card.append(retry);return card;}));
  $('pending').replaceChildren(...Object.values(TARGETS).filter(r=>r.showInPrimaryUI&&!r.active&&!r.localOnly).map(r=>el('p',`${r.name} · ${t(r.status)}`)));
  $('events').replaceChildren(...((state?.events || []).length?state.events.map(e=>el('p',`${time(e.at)} · ${e.message}`)):[el('p',t('noEvents'))]));
  $('browser-status').textContent=t('browser')+' · '+(!state?t('disconnected'):state.noticeError?t('degraded'):t('unknown'));

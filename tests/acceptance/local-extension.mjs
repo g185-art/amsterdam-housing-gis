@@ -25,7 +25,10 @@ try{
   assert.equal(await site.locator('.local-access a[download]').count(),1);
   assert.ok(await site.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
+ assert.equal(await site.locator('.local-access ol li').count(),3);
  await site.locator('.local-access summary').click();
+ assert.ok(await site.locator('.local-access code').isVisible());
+ assert.ok(await site.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await fs.mkdir('work/local-extension',{recursive:true});
  await site.screenshot({path:'work/local-extension/download.png'});
  const pending=site.waitForEvent('download',{timeout:8000});
@@ -38,7 +41,7 @@ try{
  await browser.close();browser=null;
  execFileSync('unzip',['-q',zip,'-d',ext]);
  const manifest=JSON.parse(await fs.readFile(join(ext,'manifest.json')));
- assert.equal(manifest.version,'1.5.0');
+ assert.equal(manifest.version,'1.5.1');
  ctx=await chromium.launchPersistentContext(join(tmp,'profile'),{headless:false,args:[...flags,'--disable-extensions-except='+ext,'--load-extension='+ext]});
  const external=[];
  await ctx.route(/^https?:/,r=>{const req=r.request(),url=new URL(req.url());
@@ -46,6 +49,15 @@ try{
   return r.abort();});
  const worker=ctx.serviceWorkers()[0]||await ctx.waitForEvent('serviceworker',{timeout:10000});
  const base=new URL('.',worker.url()).href;
+ const welcome=ctx.pages().find(p=>p.url()===base+'popup.html?welcome')||await ctx.waitForEvent('page',{predicate:p=>p.url()===base+'popup.html?welcome',timeout:8000});
+ await welcome.waitForSelector('body.welcome #status[data-state=stopped]');
+ assert.equal(await welcome.locator('input:checked').count(),0);
+ await welcome.selectOption('#language','zh-CN');
+ await welcome.waitForSelector('html[lang=zh-CN] #status[data-state=stopped]');
+ await welcome.locator('body').screenshot({path:'work/local-extension/welcome.png'});
+ await welcome.selectOption('#language','en');
+ await welcome.waitForSelector('html[lang=en] #status[data-state=stopped]');
+ await welcome.close();
  const popup=await ctx.newPage();
  await popup.goto(base+'popup.html');
  await popup.waitForSelector('#status[data-state=stopped]',{timeout:8000});

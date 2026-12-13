@@ -1,6 +1,7 @@
 import {OPTIONS,ACTIVE_SITES} from '../config.js';
 import {t} from '../i18n/index.js';
-export function issueLabel(code){
+export function issueLabel(code,restriction){
+ if(code==='restricted'&&restriction)return t('issue_restricted')+' · '+t('block_'+restriction.stage)+' · HTTP '+restriction.code;
  const key='issue_'+code;
  return t(key)===key?t('degraded'):t(key);
 }
@@ -23,8 +24,8 @@ export function chooser(container){
     input.disabled=enabled;
     const row=rows.find(x=>x.id===input.value);
     const label=target.pageOnly?t('pageOnly'):input.value.startsWith('xior-')?t('experimentShort'):'';
-    hint.textContent=enabled&&row ? (row.hints?.length?t('reviewOpening'):row.errorType?issueLabel(row.errorType):row.pageSignal?t(row.pageSignal):row.status==='healthy'?t(input.value.startsWith('xior-')?'experimentShort':'healthy'):row.lastSuccess?t('degraded'):t('popupStarting')) : label;
-    if(enabled&&row?.lastSuccess)hint.textContent+=' · '+new Date(row.lastSuccess).toLocaleTimeString();
+    hint.textContent=enabled&&row ? (row.hints?.length?t('reviewOpening'):row.errorType?issueLabel(row.errorType,row.restriction):row.pageSignal?t(row.pageSignal):row.status==='healthy'?t(input.value.startsWith('xior-')?'experimentShort':'healthy'):row.lastSuccess?t('degraded'):t('popupStarting')) : label;
+    if(enabled&&row?.lastSuccess)hint.textContent+=' · '+t('lastSuccess')+' '+new Date(row.lastSuccess).toLocaleString();
    }
    last=key;
   }

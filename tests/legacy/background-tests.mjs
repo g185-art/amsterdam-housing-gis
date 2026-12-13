@@ -88,6 +88,7 @@ const priorTabs=tabs.size;await request({type:'resume',site:'domain'});assert.eq
 console.log('PASS navigation away is preserved and resume creates a separate monitor');
 for(const t of tabs.values())t.url='https://example.com/unchanged';
 await request({type:'stop'});
+const createLoadedTab=chrome.tabs.create;
 chrome.tabs.create=async({url})=>{const tab={id:nextId++,url:'',pendingUrl:url,status:'loading',windowId:1};tabs.set(tab.id,tab);return tab;};
 await request({type:'start'});
 assert.equal(state().sites.domain.paused,false);
@@ -216,3 +217,28 @@ assert.equal(reviews().length,count+1);
 assert.doesNotMatch(reviews().at(-1).options.message,/available/i);
 await request({type:'stop'});
 console.log('PASS Xior review hints grouped by room type without claiming confirmed availability');
+
+// Fresh two-target scenario, independent of earlier navigation and backoff tests.
+chrome.tabs.create=createLoadedTab;
+state().sites={};
+await request({type:'start',targetIds:['domain','domain-diemen']});
+const diemen='domain-diemen';
+const checkDiemen=async()=> (await request({type:'monitoring-status'})).rows.find(row=>row.id===diemen);
+const otherId=state().sites.domain.tabId;
+const diemenId=state().sites[diemen].tabId;
+handlers.response({tabId:diemenId,url:SITES[diemen].url,statusCode:403});
+await flush();
+assert.deepEqual((await checkDiemen()).restriction,{stage:'document',code:403,at:now});
+await report('domain',{plans:[unavailable]});
+now+=60000;
+const offset=reloads.length;
+handlers.alarm({name:'housing-watch-poll'});await flush();
+assert.deepEqual(reloads.slice(offset).map(t=>t.id),[otherId]);
+const beforeRetry=reloads.length;
+await request({type:'resume',site:diemen});
+assert.deepEqual(reloads.slice(beforeRetry).map(t=>t.id),[diemenId]);
+await report(diemen,{error:'verification',requests:[{http_status:403,url:'https://example.org/private'}],plans:[]});
+assert.deepEqual((await checkDiemen()).restriction,{stage:'units',code:403,at:now});
+assert.equal(state().sites[diemen].paused,true);
+await request({type:'stop'});
+console.log('PASS 403 cause, private URL omission, independent polling and manual retry');

@@ -75,3 +75,17 @@
 .local-access p,.local-access ol{font-size:.9rem;margin:.45rem 0}
 .local-access summary{cursor:pointer;color:var(--green);font-weight:600}
 .local-access a.button{display:inline-block;padding:.8rem 1rem;background:var(--green);color:white;text-decoration:none;border-radius:9px;font-weight:650}
+
+.discovery-entry{max-width:80rem;margin:1.5rem auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem;align-items:start}
+.discovery-entry .page-heading,.discovery-entry .local-access{margin:0;padding:clamp(1rem,2.2vw,2rem);min-width:0;border-radius:16px}
+.discovery-entry .page-heading{background:#fff;border:1px solid var(--line)}
+.discovery-entry .page-heading h1,.local-access h2{font-size:clamp(1.4rem,2.1vw,2rem);line-height:1.2;letter-spacing:-.035em;margin:0}
+.discovery-entry .page-heading p,.local-access p{font-size:.94rem;margin:.45rem 0;line-height:1.45}
+.discovery-entry .page-heading .button,.discovery-entry button,.local-access a.button{display:inline-block;padding:.7rem 1rem;margin:.55rem .3rem .4rem 0;font-size:.9rem;border-radius:9px}
+.local-access details{margin-top:.6rem}
+.local-access summary{font-size:.96rem}
+.local-access ol{padding:0;list-style:none;counter-reset:step}
+.local-access li{counter-increment:step;position:relative;padding:.65rem 0 .65rem 2.4rem;line-height:1.55;border-bottom:1px solid #cad9cc}
+.local-access li:before{content:counter(step);position:absolute;left:0;top:.65rem;color:white;background:var(--green);border-radius:50%;width:1.6rem;text-align:center;line-height:1.6rem}
+.local-access code{display:inline-block;user-select:all;padding:2px 7px;background:white;border-radius:5px}
+@media(max-width:720px){.discovery-entry{gap:.75rem;margin:1rem auto}.discovery-entry .page-heading p+p{display:none}}

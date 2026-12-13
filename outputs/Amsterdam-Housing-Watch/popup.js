@@ -1,10 +1,16 @@
 import {t as websiteText} from './website/messages.js';
 import {t,initI18n} from './i18n/index.js';
+import {OPTIONS} from './config.js';
 import {chooser} from './monitoring/chooser.js';
 import {startMonitoring,stopMonitoring,getMonitoringStatus} from './monitoring/controller.js';
 const $=id=>document.getElementById(id);
-let busy=false,reading=false;
+let busy=false,reading=false,pausedKey='';
 initI18n();
+if(globalThis.location?.search==='?welcome'){
+ document.body.classList.add('welcome');
+ document.querySelector('h1').textContent='Amsterdam Housing Intelligence';
+ $('welcome-note').hidden=false;
+}
 const selection=chooser($('choices'));
 $('choices').onchange=()=>{if($('detail').textContent===t('chooseFirst'))$('detail').textContent='';};
 const time=value=>value?new Date(value).toLocaleTimeString([], {hour12:false}):'—';
@@ -19,7 +25,25 @@ async function refresh(){
   $('status').textContent=t({running:'popupRunning',stopped:'stopped',starting:'popupStarting',error:'popupIssues'}[s.status]);
   $('status').dataset.state=s.status;
   $('detail').textContent=s.noticeError?t('alertProblem'):'';
-  $('guide').textContent=t(s.enabled?'pauseToEdit':'popupGuide');
+  const rows=s.rows||[],paused=rows.filter(r=>r.paused);
+  const ok=rows.filter(r=>r.status==='healthy').length;
+  $('guide').textContent=s.enabled?t('runSummary',{ok,paused:paused.length,other:rows.length-ok-paused.length})+' · '+t('pauseToEdit'):t('firstStep');
+  const key=s.enabled?paused.map(r=>r.id).join(','):'';
+  if(key!==pausedKey){
+   pausedKey=key;
+   $('paused-actions').replaceChildren();
+   if(s.enabled)for(const row of paused){
+    const target=OPTIONS[row.id],box=document.createElement('div');
+    const link=document.createElement('a'),retry=document.createElement('button');
+    link.href=target.url;link.target='_blank';link.rel='noopener';link.textContent=target.name+' · '+t('siteLink');
+    retry.textContent=t('checkAgain');
+    retry.onclick=()=>command(async()=>{
+     const result=await chrome.runtime.sendMessage({type:'resume',site:row.id});
+     if(result?.error)throw Error(result.error);
+    });
+    box.append(link,retry);$('paused-actions').append(box);
+   }
+  }
   $('last').textContent=t('lastCheck')+': '+time(s.lastCheck);
   $('next').textContent=t('nextCheckLabel')+': '+time(s.nextCheck);
   $('start').disabled=busy||s.enabled;

@@ -11,7 +11,16 @@
     const key=JSON.stringify(raw);
     if(cached&&cacheKey===key&&Date.now()-cacheAt<15000)return cached;
     if(sampleTask)return sampleTask;
-    sampleTask=adapter.enrich(document,raw).then(result=>{result.sourceEvidence=HousingSourceEvidence.inspect(document,site,result);cached=result;cacheAt=Date.now();cacheKey=key;return result;}).finally(()=>{sampleTask=null;});
+    sampleTask=adapter.enrich(document,raw).then(result=>{
+      // Applies to explicit samples, mutation reports and timers alike.
+      if(result.requests?.some(r=>[401,403,429].includes(r.http_status))){
+        authorized=false;
+        return result;
+      }
+      result.sourceEvidence=HousingSourceEvidence.inspect(document,site,result);
+      cached=result;cacheAt=Date.now();cacheKey=key;
+      return result;
+    }).finally(()=>{sampleTask=null;});
     return sampleTask;
   }
   const openedAt=Date.now();

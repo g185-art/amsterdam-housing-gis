@@ -75,20 +75,21 @@ async function archiveReport(s, key, result) {
     r.historyError=message;
   }
 }
-async function markError(s, key, type, message, pause = false) {
+async function markError(s, key, type, message, pause = false, restriction=null) {
   const r = siteState(s, key);
   await archiveReport(s,key,{error:type,plans:[]});
   const first = r.failures === 0 || r.errorType !== type;
   r.failures++;
   r.errorType = type;
   r.errorAt = Date.now();
+  r.restriction=restriction?{...restriction,at:r.errorAt}:null;
   r.lastChecked = r.errorAt; // Include failures that occurred before a content report.
   r.diagnostics=diagnostics({error:type,message,plans:[]});
   r.status = message;
   r.paused = pause;
   r.nextAt = Date.now() + Math.min(900, 60 * 2 ** Math.min(r.failures, 4)) * 1000;
   updateValidationRun(s);
-  if (first) await notify(s, key, "error", SITES[key].name + "：" + message);
+  if (first && type!=='restricted') await notify(s, key, "error", SITES[key].name + "：" + message);
 }
 async function reviewPartial(s,key,result,r){
   const adapter=SITES[key];
@@ -113,6 +114,7 @@ async function acceptReport(s, key, result) {
   const r = siteState(s, key);
   r.lastChecked = Date.now();
   r.reviewHints=[];
+  r.restriction=null;
   if(SITES[key].pageOnly){
     if(result?.error==='verification')return markError(s,key,'verification','Access restricted',true);
     if(!['noHomes','reviewOpening'].includes(result?.pageSignal)||result.error)return markError(s,key,'structure','Canvas page could not be confirmed');
@@ -121,10 +123,15 @@ async function acceptReport(s, key, result) {
     if(previous!==r.pageSignal&&r.pageSignal==='reviewOpening')await notify(s,key,'review','Canvas Diemen · Check the official page. No unit confirmed.',SITES[key].url);
     return;
   }
+  const denied=result?.requests?.find(x=>[401,403,429].includes(x.http_status));
+  if(denied){
+    r.sourceEvidence=null;
+    return markError(s,key,'restricted','HTTP '+denied.http_status,true,{stage:'units',code:denied.http_status});
+  }
   r.sourceEvidence=result?.sourceEvidence||null;
   r.diagnostics=diagnostics(result,r.lastChecked);
   if (!result || !Array.isArray(result.plans)) return markError(s, key, "structure", "返回的数据无效，不能判断空房。");
-  if(result.error==='restricted'||result.requests?.some(x=>[401,403,429].includes(x.http_status)))return markError(s,key,'restricted','Access restricted',true);
+  if(result.error==='restricted')return markError(s,key,'restricted','Access restricted',true);
   if (result.error) return markError(s, key, result.error, result.message || "无法读取房源", result.error === "verification");
   if(result.partial&&!SITES[key].reviewCards) return markError(s,key,'structure','来源页面不完整，保留上次结果并暂停确认。');
   try {
@@ -220,7 +227,7 @@ async function tick(force = false, sampleExisting = false, only = null) {
       if (tab.status === "loading") {
         if (now - (r.pendingSince || now) <= 45000) continue;
         await markError(s, key, "network", "页面加载超时，正在延长重试间隔。");
-      } else if (sampleExisting || !r.lastChecked || r.lastChecked < (r.pendingSince || 0)) {
+      } else if (!only && (sampleExisting || !r.lastChecked || r.lastChecked < (r.pendingSince || 0))) {
         const result = await chrome.tabs.sendMessage(tab.id, {type:"sample"});
         await acceptReport(s, key, result);
         if (r.paused) continue;
@@ -318,7 +325,15 @@ async function command(message) {
       let tab;
       try { tab = await chrome.tabs.get(r.tabId); } catch {}
       if (!tab || !expectedURL(tab.url, message.site)) await newMonitor(s, message.site);
-      else { r.paused = false; r.nextAt = 0; }
+      else {
+        if(tab.pendingUrl&&!expectedURL(tab.pendingUrl,message.site))throw Error('Page changed');
+        r.paused=false;
+        r.nextAt=0;
+      }
+      r.restriction=null;
+      r.errorType=null;
+      r.failures=0;
+      r.sessionStart=Date.now();
       s.enabled = true;
       break;
     }
@@ -440,7 +455,7 @@ chrome.webRequest?.onCompleted.addListener(({tabId,url,statusCode})=>{
   if(!s.enabled)return;
   const id=selectedIds(s).find(k=>s.sites[k]?.tabId===tabId&&expectedURL(url,k));
   if(!id||s.sites[id].paused)return;
-  await markError(s,id,'restricted','HTTP '+statusCode,true);
+  await markError(s,id,'restricted','HTTP '+statusCode,true,{stage:'document',code:statusCode});
   await save(s);await badge(s);void exportLocalSnapshot();
  });
 },{urls:Object.values(OPTIONS).map(t=>new URL(t.url).origin+'/*').filter((v,i,a)=>a.indexOf(v)===i),types:['main_frame']});
@@ -452,7 +467,7 @@ chrome.tabs.onRemoved.addListener(id => serialized(async () => {
 }));
 chrome.runtime.onInstalled.addListener(details => serialized(async () => {
   const s = await load(); await save(s); await setupAlarm(s); await badge(s);
-  if(details?.reason==='install')await chrome.runtime.openOptionsPage();
+  if(details?.reason==='install')await chrome.tabs.create({url:chrome.runtime.getURL('popup.html?welcome')});
 }));
 async function restoreBrowserSession() {
   // session storage survives service-worker suspension, but is cleared on browser restart.

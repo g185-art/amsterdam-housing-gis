@@ -8,7 +8,7 @@ export function controllerStatus(state,now=Date.now()){
  else if(!r?.lastGood&&r?.pendingSince&&now-r.pendingSince>45000)errors.push({target:row.name,kind:'network',message:'No successful response'});
  }
  const next=snapshot.rows.map(row=>state?.sites?.[row.id]).filter(Boolean).filter(r=>!r.paused&&r.nextAt>now).map(r=>r.nextAt);
- return {targetIds:state?.settings?.targetIds,rows:snapshot.rows.map(({id,status,lastCheck,lastSuccess,paused,errorType,pageSignal,hints,expiresAt})=>({id,status,lastCheck,lastSuccess,paused,errorType,pageSignal,hints,expiresAt})),noticeError:!!state?.noticeError,enabled:!!state?.enabled,status:!state?.enabled?'stopped':errors.length?'error':snapshot.status==='RUNNING'?'running':'starting',lastCheck:snapshot.lastCheck,nextCheck:state?.enabled&&next.length?Math.min(...next):null,errors};
+ return {targetIds:state?.settings?.targetIds,rows:snapshot.rows.map(({id,status,lastCheck,lastSuccess,paused,errorType,restriction,pageSignal,hints,expiresAt})=>({id,status,lastCheck,lastSuccess,paused,errorType,restriction,pageSignal,hints,expiresAt})),noticeError:!!state?.noticeError,enabled:!!state?.enabled,status:!state?.enabled?'stopped':errors.length?'error':snapshot.status==='RUNNING'?'running':'starting',lastCheck:snapshot.lastCheck,nextCheck:state?.enabled&&next.length?Math.min(...next):null,errors};
 }
 export async function sendCommand(type,options={}){const result=await chrome.runtime.sendMessage({type,...options});if(result?.error)throw Error(result.error);return result;}
 export const startMonitoring=targetIds=>sendCommand('start',{targetIds});
