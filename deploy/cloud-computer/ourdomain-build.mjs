@@ -3,9 +3,9 @@ import {join,isAbsolute} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {TARGETS} from '../../outputs/Amsterdam-Housing-Watch/providers/registry.js';
 const source=fileURLToPath(new URL('../../outputs/Amsterdam-Housing-Watch/',import.meta.url));
-export async function build(dir,verify=false){
+export async function build(dir,verify=false,southOnly=false){
  if(!dir||!isAbsolute(dir))throw Error('Specify an absolute, unused private extension path');
- const ids=['domain','domain-diemen'];
+ const ids=southOnly?['domain']:['domain','domain-diemen'];
  const urls=ids.map(id=>{
   if(!TARGETS[id]?.active)throw Error('Inactive target');
   return TARGETS[id].applicationUrl;

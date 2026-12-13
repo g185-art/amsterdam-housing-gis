@@ -7,7 +7,7 @@ import {snapshotPublisher} from '../cloud/snapshot-publisher.js';
 import {transport} from '../cloud/transport.js';
 import {websiteFixture} from './helpers/website-fixture.mjs';
 
-test('publishes a validated V0 snapshot and exposes only its exact GET route', async () => {
+test('legacy multi-source snapshots cannot cross the public single-source boundary', async () => {
  const snapshot=websiteFixture(Date.now());
  let stored;
  const publish=snapshotPublisher({CF_ACCOUNT_ID:'a'.repeat(32),CF_KV_NAMESPACE_ID:'b'.repeat(32),CF_KV_WRITE_TOKEN:'test'},
@@ -24,7 +24,8 @@ test('publishes a validated V0 snapshot and exposes only its exact GET route', a
  assert.equal((await request('/api/v0')).status,503);
  await assert.rejects(publish({contractVersion:'wrong'},AbortSignal.timeout(1000)));
  await publish(snapshot,AbortSignal.timeout(1000));
- assert.deepEqual(await (await request('/api/v0')).json(),snapshot);
+ assert.deepEqual(JSON.parse(stored),snapshot);
+ assert.equal((await request('/api/v0')).status,503);
  assert.equal((await request('/api/v0','POST')).status,405);
  for (const path of ['/api/v0?debug=1','/validation.html','/dashboard.html','/local-bridge.js']) {
   assert.equal((await request(path)).status,404);

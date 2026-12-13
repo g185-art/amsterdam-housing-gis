@@ -210,11 +210,12 @@ function renderDiscovery(){
   map?.update(buildings().filter(b=>!rows.length||matchingBuildings.has(b.building_id)));
   document.getElementById('discovery-results').innerHTML=`<h2>${esc(t('observationCount',{count:filtered.length}))}</h2>`+
    (filtered.length?filtered.map(({l,monitor,status,name,room})=>`<article class="listing-row discovery-row">
-   <span class="badge ${status==='confirmedListing'?'verified':'neutral'}">${esc(t(status))}</span>
+   <span class="badge ${status==='confirmedListing'?'verified':'neutral'}">${esc(t(status==='recentListing'&&l.availability_status==='unavailable'?'noOpeningSeen':status))}</span>
    <h3><a href="${routeFor(l.building_id)}">${esc(room||name)}</a></h3><p>${esc(name)} · ${esc(providerName(l.provider))}</p>
    <dl>${fact('staticRent',Number.isFinite(l.rent)?money(l.rent):price(l.rent_min,l.rent_max))}
    ${fact('area',Number.isFinite(l.surface_area)?`${l.surface_area} m²`:null)}
    ${fact('listingMoveIn',l.available_date?date(l.available_date):null)}${fact('listingUnit',l.unit_id)}
+   ${fact('observationTime',date(l.observed_at))}
    ${fact('lastSuccess',monitor?.last_success?date(monitor.last_success):null)}</dl>
    ${allocationNote(l.building_id)}
    ${link(l.booking_url,t('application'))||link(l.original_listing_url,t('source'))}</article>`).join(''):

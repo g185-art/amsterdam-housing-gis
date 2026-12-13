@@ -119,13 +119,13 @@ try{await pg.initialise();await pg.start();await pg.createDatabase('housingtest'
    approvedBuildings:fixtureSnapshot.buildings.map(b=>b.building_id),publicationExpires:Date.now()+60000});
  await fixturePublisher(fixtureSnapshot,AbortSignal.timeout(15000));
  const edgeResponse=await edge.fetch(new Request('https://example.test/api/v0'),{PUBLIC_SNAPSHOT:{get:async()=>snapshotBody}});
- const published=await edgeResponse.json();
+ const published=JSON.parse(snapshotBody);
  assert.equal(requestCount,1);
- assert.equal(edgeResponse.status,200);
+ assert.equal(edgeResponse.status,503); // Private historical data is excluded from the public feed.
  assert.equal(published.monitorStatus.find(row=>row.monitor_id===minerva.id).status,'EXPERIMENTAL');
  assert.ok(published.history.some(row=>row.monitor_id===minerva.id));
  assert.equal(buildingAvailability(published,'se-minervahaven').kind,'unverified');
- report.checks.push('minervahaven_fixture_to_postgres_history_kv_edge_and_website');
+ report.checks.push('minervahaven_fixture_to_postgres_history_kv_private_only');
 
  if(process.env.CLOUD_LIVE_SMOKE==='1'){
  await pg.createDatabase('housinglive');const liveAddress=new URL(url);liveAddress.pathname='/housinglive';const liveURL=liveAddress.href,livePool=poolFor(liveURL);

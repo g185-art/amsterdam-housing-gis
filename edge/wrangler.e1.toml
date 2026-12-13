@@ -12,3 +12,7 @@ not_found_handling = "none"
 [[kv_namespaces]]
 binding = "FIXTURE_TELEMETRY"
 id = "145fe41fcbe64585a5540688deb1f724"
+
+[[kv_namespaces]]
+binding = "PUBLIC_SNAPSHOT"
+id = "d7ddcd005d984ee8b3921b334662a1ee"

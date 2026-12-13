@@ -48,6 +48,14 @@ test('synthetic Xior positive contract matches current official generated DOM, n
 test('OD unit enrichment preserves good types on network/malformed responses and tracks explicit HTTP',async()=>{
  const a=providers['domain-diemen'],r=a.parse(doc('domain-diemen-dom.html'));const previous=globalThis.DOMParser;globalThis.DOMParser=class{parseFromString(s){return parseHTML(s).document;}};
  try{
+ const denied=await a.enrich(null,r,async url=>{
+  const query=new URL(url).searchParams;
+  assert.equal(query.get('floorPlans'),'1106316');
+  assert.deepEqual([...query.keys()].sort(),['floorPlans','myOlePropertyId']);
+  return {ok:false,status:403};
+ });
+ assert.equal(denied.error,'verification');assert.equal(denied.requests.length,1);
+ assert.equal(denied.requests[0].http_status,403);assert.deepEqual(denied.plans,[]);
  const good=await a.enrich(null,r,async()=>({ok:true,status:200,text:async()=>fs.readFileSync(dir+'domain-diemen-units-dom.html','utf8')}));
  assert.equal(good.partial,false);assert.equal(good.plans.filter(p=>p.entityType==='unit').length,1);assert.equal(good.requests[0].http_status,200);
  const bad=await a.enrich(null,r,async()=>({ok:false,status:503}));assert.equal(bad.partial,true);assert.equal(bad.requests.length,1);assert.equal(bad.requests[0].http_status,503);assert.ok(!bad.complete_unit_types.includes('1106316'));

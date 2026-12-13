@@ -1,3 +1,4 @@
+import {publicView} from './shared-v0.mjs';
 import { serveFixtureTelemetry } from './fixture-telemetry.mjs';
 
 const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://service.pdok.nl; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
@@ -13,7 +14,7 @@ export default {
    if (request.method !== 'GET') return new Response(null, {status:405, headers:{...headers, Allow:'GET'}});
    try {
     const snapshot = await env.PUBLIC_SNAPSHOT?.get('v0');
-    if (snapshot) return new Response(snapshot, {headers});
+    if(snapshot)return new Response(JSON.stringify(publicView(JSON.parse(snapshot))),{headers});
    } catch {
     // The browser falls back to the static directory during snapshot outages.
    }

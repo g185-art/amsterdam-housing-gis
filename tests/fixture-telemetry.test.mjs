@@ -3,6 +3,7 @@ import test from 'node:test';
 import edge from '../edge/worker.mjs';
 
 test('fixture telemetry is authenticated, sanitized, monotonic and isolated from inventory', async () => {
+  const inventory={contractVersion:'0',buildings:[],monitorStatus:[],listings:[],history:[],roomTypes:[]};
   let stored;
   const env = {
     FIXTURE_TELEMETRY_TOKEN: 'a'.repeat(64),
@@ -10,7 +11,7 @@ test('fixture telemetry is authenticated, sanitized, monotonic and isolated from
       get: async () => stored && JSON.parse(stored),
       put: async (_key, body) => { stored = body; },
     },
-    PUBLIC_SNAPSHOT: { get: async () => '{"inventory":"original"}' },
+    PUBLIC_SNAPSHOT: { get: async () => JSON.stringify(inventory) },
   };
   const request = (path = '/api/monitoring', init) => edge.fetch(new Request('https://example.test' + path, init), env);
   const publish = (body, token = env.FIXTURE_TELEMETRY_TOKEN) => request('/api/monitoring', {
@@ -40,7 +41,7 @@ test('fixture telemetry is authenticated, sanitized, monotonic and isolated from
   assert.ok(!stored.includes('private'));
   stored = JSON.stringify({ ...JSON.parse(stored), publishedAt: new Date(Date.now() - 301000).toISOString() });
   assert.equal((await (await request()).json()).state, 'stale');
-  assert.deepEqual(await (await request('/api/v0')).json(), { inventory: 'original' });
+  assert.equal((await request('/api/v0')).status,503); // An empty fixture is never public inventory.
 });
 
 test('publisher normalizes PostgreSQL JSON timestamps before upload', async () => {
