@@ -55,7 +55,14 @@ async function validationSnapshot(s) {
 }
 function updateValidationRun(s){
   const run=s.validationRun;if(!run||run.status!=='running')return;
-  if(run.targetIds.every(key=>{const site=s.sites?.[key];return Number(site?.lastChecked)>=run.startedAt||Number(site?.errorAt)>=run.startedAt;})){run.status='completed';run.completedAt=Date.now();}
+  // A paused page or an active backoff will not report during this run.
+  // Keep their old timestamps and make the skipped targets explicit.
+  run.skipped=run.targetIds.filter(key=>{
+    const r=s.sites?.[key];
+    return r&&!(r.lastChecked>=run.startedAt)&&!(r.errorAt>=run.startedAt)&&
+      (r.paused||(r.failures&&r.nextAt>run.startedAt));
+  });
+  if(run.targetIds.every(key=>{const site=s.sites?.[key];return run.skipped.includes(key)||Number(site?.lastChecked)>=run.startedAt||Number(site?.errorAt)>=run.startedAt;})){run.status='completed';run.completedAt=Date.now();}
 }
 async function archiveReport(s, key, result) {
   if(SITES[key]?.pageOnly)return;
@@ -410,7 +417,10 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       const s = await load();
       const key = message.site;
       if (!s.enabled || !selectedIds(s).includes(key) || (s.sites[key]?.paused&&s.sites[key]?.errorType!=='verification') || sender.frameId !== 0 || sender.tab?.id !== s.sites[key]?.tabId || !expectedURL(sender.url, key)) return {ignored:true};
-      // A human may finish verification in a paused tab; its valid DOM resumes it.
+      // Xior can redraw its template while verification is pending. Only an
+      // explicit resume may restart that check, never a late DOM mutation.
+      if(s.sites[key]?.paused&&SITES[key].provider==='xior')return {ignored:true};
+      // Other providers may report after manual verification.
       await acceptReport(s, key, message.result);
       updateValidationRun(s);
       await save(s); await badge(s);

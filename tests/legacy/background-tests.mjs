@@ -39,6 +39,10 @@ const request=(message,sender={url:extension+'dashboard.html'})=>new Promise(res
 const state=()=>saved.housingWatchV1;
 const flush=()=>request({type:'get-state'});
 const report=async(key,result)=>request({type:'report',site:key,result},{url:SITES[key].url,frameId:0,tab:{id:state().sites[key].tabId}});
+const fresh=await flush();
+assert.equal(fresh.enabled,false);
+assert.deepEqual(fresh.settings.targetIds,[...Object.keys(ACTIVE_SITES),'xior-brinktoren','canvas-diemen']);
+saved.housingWatchV1={...fresh,settings:{...fresh.settings,targetIds:[]}};
 assert.ok((await request({type:'start'})).error);
 assert.ok((await request({type:'validate-now'})).error);
 assert.equal(tabs.size,0);
@@ -214,6 +218,12 @@ const count=reviews().length;
 await report(xior,{plans:[floor,unit]});
 await report(xior,{plans:[floor,unit]});
 assert.equal(reviews().length,count+1);
+await report(xior,{error:'verification',plans:[]});
+for(const result of [{error:'structure',plans:[]},{plans:[{...floor,status:'unknown'}]},{plans:[floor],partial:true},{plans:[floor,unit]}]){
+ assert.equal((await report(xior,result)).ignored,true);
+ assert.equal(state().sites[xior].paused,true);
+ assert.equal(state().sites[xior].errorType,'verification');
+}
 assert.doesNotMatch(reviews().at(-1).options.message,/available/i);
 await request({type:'stop'});
 console.log('PASS Xior review hints grouped by room type without claiming confirmed availability');

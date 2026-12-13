@@ -25,3 +25,21 @@ test('Xior preparer refuses verification-disabled and submit buttons',async()=>{
  await a.prepare(document);assert.deepEqual(calls,['open']);
  calls.length=0;next.type='submit';await a.prepare(document);assert.deepEqual(calls,['open']);
 });
+
+test('a visible verification panel pauses a Xior target without querying rooms',async()=>{
+ const document=doc(card('1','A'));
+ document.body.insertAdjacentHTML('afterbegin','<a class="js-open-yardi-booking">Check Availability</a><div id="yardi-modal"><div class="js-yardi-turnstile-wrap"></div></div>');
+ document.querySelector('form').insertAdjacentHTML('beforeend','<button type="button" class="js-yardi-next" data-current-step="1">Next</button>');
+ const panel=document.querySelector('.js-yardi-turnstile-wrap');
+ panel.getClientRects=()=>[{}];
+ let clicks=0;
+ document.querySelector('button').click=()=>clicks++;
+ for(const key of ['xior-brinktoren','xior-karspeldreef','xior-naritaweg']){
+  const a=globalThis.HousingProviders[key];
+  await a.prepare(document);
+  assert.equal(a.parse(document).error,'verification');
+ }
+ assert.equal(clicks,0);
+ panel.getClientRects=()=>[];
+ assert.equal(globalThis.HousingProviders['xior-brinktoren'].parse(document).error,null);
+});

@@ -11,8 +11,8 @@ function parse(innerText,action='',overrides={}){
  return canvas.parse({title:'Canvas Student Amsterdam Diemen',location:{href:canvas.url},body:{innerText},querySelectorAll:()=>action?[link]:[],...overrides});
 }
 test('selection retains old active targets and rejects invalid or archived ids',()=>{
- assert.deepEqual(DEFAULT_SETTINGS.targetIds,Object.keys(ACTIVE_SITES));
- assert.equal(DEFAULT_SETTINGS.targetIds.length,5);
+ assert.deepEqual(DEFAULT_SETTINGS.targetIds,[...Object.keys(ACTIVE_SITES),'xior-brinktoren','canvas-diemen']);
+ assert.equal(DEFAULT_SETTINGS.targetIds.length,7);
  assert.deepEqual(selectedIds({settings:{targetIds:['domain']}}),['domain']);
  assert.deepEqual(selectedIds({settings:{targetIds:[]}}),[]);
  assert.deepEqual(selectedIds({settings:{}}),Object.keys(ACTIVE_SITES));

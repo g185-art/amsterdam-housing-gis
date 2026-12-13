@@ -3,6 +3,9 @@
  const clean=root.RentCafe.clean,cache=new WeakMap();
  const fail=(message,error='structure')=>({error,message,plans:[]});
  const shown=e=>!!e&&!e.hidden&&!/display\s*:\s*none/.test(e.getAttribute('style') || '');
+ function verificationVisible(doc){
+  return !!doc.querySelector('#yardi-modal .js-yardi-turnstile-wrap')?.getClientRects?.().length;
+ }
  function official(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&/^[a-z0-9-]+\.securerc\.co\.uk$/.test(u.hostname)&&/^\d+$/.test(u.searchParams.get('UnitID') || '')?u:null;}catch{return null;}}
  function metadata(doc,id,name){
  const block=doc.getElementById('room-features-list-'+id)?.closest('.rooms-slider-content'),text=clean(block?.textContent),area=clean(block?.querySelector('.key-info-list')?.textContent).match(/(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)m2/);
@@ -17,14 +20,14 @@
  matches(value){try{const a=new URL(value),b=new URL(this.url);return a.origin===b.origin&&a.pathname===b.pathname;}catch{return false;}},targetNames(){return [];},
  async prepare(doc){
  const open=doc.querySelector('a.js-open-yardi-booking');if(!open||clean(open.textContent).toLowerCase()!=='check availability')return;
- open.click();const next=doc.querySelector('#yardi-modal-form button.js-yardi-next[data-current-step="1"]');if(!next||next.type!=='button')return;
+ open.click();const next=doc.querySelector('#yardi-modal-form button.js-yardi-next[data-current-step="1"]');if(!next||next.type!=='button'||verificationVisible(doc))return;
  const inputs=Array.from(doc.querySelectorAll('#yardi-modal-form input[name="room_type"][data-room-id]'));
  const collected=new Map(),complete=new Set();cache.set(doc,{running:true,collected,complete});
  try{for(const input of inputs){
  if(input.disabled){complete.add(input.getAttribute('data-room-id'));continue;}
  const back=doc.querySelector('.js-yardi-back');if(shown(back))back.click();input.click();
  // Never solve verification or force a disabled Next button.
- if(next.disabled||clean(next.textContent)!=='Next'||!shown(next))break;
+ if(verificationVisible(doc)||next.disabled||clean(next.textContent)!=='Next'||!shown(next))break;
  next.click();const until=Date.now()+12000;let result;
  do{await new Promise(resolve=>setTimeout(resolve,250));result=this.parseDOM(doc);
  if(result.error||clean(next.textContent)!=='Loading...'&&(result.plans.some(p=>p.entityType==='unit')||input.disabled))break;
@@ -38,6 +41,7 @@
  parseDOM(doc){
  if(/just a moment|access denied|verify you are human/i.test(doc.title))return fail('Manual verification required','verification');
  const form=doc.querySelector('#yardi-modal-form');if(!form)return fail('No published room selector','not-released');
+ if(verificationVisible(doc))return fail('Manual verification required','verification');
  const error=clean(form.querySelector('.modal-error')?.textContent);
  if(error&&/connection error/i.test(error))return fail(error,'network');
  if(error&&!/no rooms available/i.test(error))return fail(error,'request');
