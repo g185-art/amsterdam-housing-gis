@@ -266,9 +266,11 @@ try{
  await publicV0.waitForSelector('.timeline li');
  await publicV0.goto(origin+"/#/");
  await publicV0.waitForSelector(".discovery-row");
- await publicV0.locator("#discovery-map-toggle").click();
  await publicV0.waitForSelector("#discovery-map .leaflet-marker-icon");
  await publicV0.locator("#discovery-map-toggle").click();
+ assert.equal(await publicV0.locator('#discovery-map').count(),0);
+ await publicV0.locator("#discovery-map-toggle").click();
+ await publicV0.waitForSelector("#discovery-map .leaflet-marker-icon");
  apiDown=true;
  await publicV0.locator('#retry').click();
  await publicV0.waitForSelector('#connection.disconnected');
@@ -290,9 +292,11 @@ try{
  for(const route of ['/dashboard.html','/validation.html','/local-bridge.js','/model/v0-client.js','/api/health'])assert.equal((await publicV0.request.get(origin+route)).status(),404);
  await publicV0.goto(origin+"/#/");
  await publicV0.waitForSelector(".discovery-row");
- await publicV0.locator("#discovery-map-toggle").click();
  await publicV0.waitForSelector("#discovery-map .leaflet-marker-icon");
  await publicV0.locator("#discovery-map-toggle").click();
+ assert.equal(await publicV0.locator('#discovery-map').count(),0);
+ await publicV0.locator("#discovery-map-toggle").click();
+ await publicV0.waitForSelector("#discovery-map .leaflet-marker-icon");
  apiDown=true;
  await publicV0.goto(origin+'/#/');
  await publicV0.locator('#retry').click();

@@ -97,3 +97,44 @@
 .directory span,.directory small{font-size:.86rem;color:var(--muted)}
 .directory small{color:var(--warning)}
 @media(max-width:720px){.discovery-entry,.discovery-entry~.filter-bar,.discovery-entry~.discovery-layout{margin-inline:.75rem}}
+
+/* Amsterdam student finder */
+:root{--ink:#103c35;--paper:#f6f6ef;--green:#08634f;--line:#d7dfd9}
+.site-header{padding-block:14px}
+.brand{letter-spacing:-.07em}
+.brand:before{content:"";width:28px;height:32px;background:linear-gradient(90deg,#0c6450 30%,transparent 30% 35%,#20967b 35% 65%,transparent 65% 70%,#0c6450 70%);clip-path:polygon(0 26%,15% 12%,33% 30%,50% 0,68% 29%,85% 14%,100% 30%,100% 100%,0 100%)}
+.site-header nav a[aria-current]{background:#e3f1e8;border:0;border-radius:24px;padding:8px 14px}
+.discovery-entry{grid-template-columns:1.55fr 1fr;gap:0;align-items:stretch;overflow:hidden;border-radius:22px;background:#103e36}
+.discovery-entry .page-heading{position:relative;isolation:isolate;background:transparent;border:none;color:#e9f6ed}
+.discovery-entry .page-heading:after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 110% 125%,transparent 0 15px,#8ee1ba40 16px 17px,transparent 18px 26px);mask-image:linear-gradient(90deg,transparent 35%,black)}
+.discovery-entry .page-heading h1{color:#fff;font-size:clamp(2rem,3.6vw,3.6rem);letter-spacing:-.045em}
+.discovery-entry .page-heading p{color:#daece3}
+.city-kicker{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ace4bc;margin-bottom:.65rem}
+.discovery-entry .page-heading a{color:white}
+.discovery-entry .page-heading .primary{background:#d5f5ae;color:#143e30;border-color:transparent}
+.discovery-entry .page-heading button{background:transparent;color:white;border:1px solid #a3cfbc}
+.discovery-entry .local-access{background:#def1de;color:var(--ink);border:none;border-radius:0}
+.discovery-entry~.filter-bar{box-shadow:0 4px 14px #183b3807;padding:14px 20px}
+.discovery-layout[data-map=true] {grid-template-columns:minmax(0, 43fr) minmax(0,57fr);align-items:start}
+#discovery-map{position:sticky;top:1rem;height:73vh;max-height:50rem;border-radius:18px;z-index:0}
+.ahi-pin span{display:block;width:20px;height:20px;border:3px solid white;background:#567671;border-radius:50%;box-shadow:0 1px 5px #19393280}
+.ahi-pin.hint span{background:#fffbec;border:5px solid #d97706;transform:scale(1.35)}
+.ahi-pin.confirmed span{background:#05814c;transform:scale(1.3)}
+.room-lead,.coverage{background:white;border-radius:16px;border:1px solid var(--line);padding:1.25rem;margin:0 auto 1rem;max-width:80rem}
+.room-lead{background:#fff6df;border-color:#ebcf94}
+.lead-tag{font-size:.8rem;color:#824214;font-weight:750}
+.room-lead h3,.room-lead p,.coverage h2{margin:.35rem 0}
+.room-lead p{font-variant-numeric:tabular-nums}
+.coverage a{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:space-between;padding:1rem .3rem;border-top:1px solid var(--line);text-decoration:none}
+.coverage a:hover{background:var(--soft)}
+.coverage span{color:var(--muted)}
+.discovery-layout[data-map=true] .directory{grid-template-columns:1fr}
+.directory a{gap:.1rem;transition:background .15s}
+.directory a:hover{background:#eaf4eb}
+#discovery-results .empty-state{padding:.6rem 1rem;text-align:left;font-size:.89rem}
+@media(max-width:899px){
+ .discovery-entry,.discovery-layout[data-map=true]{grid-template-columns:minmax(0,1fr)}
+ #discovery-map{position:relative;top:0;grid-row:1;height:38vh;min-height:15rem}
+ .discovery-entry .local-access h2{font-size:1.15rem}
+ .site-header nav a[aria-current]{padding:5px 9px}
+}

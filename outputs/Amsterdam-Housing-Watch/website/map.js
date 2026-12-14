@@ -15,7 +15,10 @@ export function createAtlasMap(element,onSelect){
     if(!Number.isFinite(b.latitude)||!Number.isFinite(b.longitude))continue;
     const point=[b.latitude,b.longitude];points.push(point);
     const label=document.createElement('span');label.textContent=b.name;
-    const marker=L.marker(point,{title:b.name,alt:b.name}).bindTooltip(label).addTo(layer);
+    const status=b.signal==='confirmed'?t('confirmedListing'):b.signal==='hint'?t('leadCheck'):'';
+    if(status)label.textContent+=' · '+status;
+    const icon=L.divIcon({className:'ahi-pin '+(b.signal||''),html:'<span></span>',iconSize:[22,22],iconAnchor:[11,11]});
+    const marker=L.marker(point,{icon,title:label.textContent,alt:label.textContent}).bindTooltip(label).addTo(layer);
     marker.on('click',()=>onSelect(b.building_id));
    }
    if(points.length)map.fitBounds(points,{animate:false,padding:[35,35],maxZoom:points.length===1?15:12});

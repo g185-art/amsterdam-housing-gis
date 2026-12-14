@@ -41,7 +41,7 @@ function navigation(){
  document.getElementById('footer').textContent=t('footer');
  const status=document.getElementById('connection');
  let label=connection;
- if(connection==='disconnected'&&document.body.dataset.publicSite)label='sharedError';
+ if(connection==='disconnected'&&document.body.dataset.publicSite)label=document.body.dataset.preview?'previewOnly':'sharedError';
  if(extensionPage&&connection==='disconnected')label='localError';
  if(connection==='connected'){
   const rows=snapshot.monitorStatus;
@@ -136,7 +136,35 @@ function renderBuilding(id){
  if(b.latitude!==null){try{map=createAtlasMap(document.getElementById('detail-map'),()=>{});map?.update([b]);}catch{map=null;}}else document.getElementById('detail-map').hidden=true;
  wireHistory(id);
 }
-let listingSearch='', listingProvider='', listingState='', discoveryMap=false;
+let listingSearch='', listingProvider='', listingState='', discoveryMap=window.matchMedia('(min-width: 900px)').matches;
+let lead=null,leadTimer;
+function activeLead(){
+ return lead&&lead.observedAt<=Date.now()&&Date.now()-lead.observedAt<300000;
+}
+async function refreshLead(){
+ if(!document.body.dataset.preview)return;
+ try{
+  const response=await fetch('/api/lead',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+  const data=response.ok?await response.json():null;
+  lead=Number.isSafeInteger(data?.remaining)&&data.remaining>0&&Number.isSafeInteger(data.observedAt)?data:null;
+ }catch{lead=null;}
+ clearTimeout(leadTimer);
+ if(!activeLead()){lead=null;return;}
+ leadTimer=setTimeout(()=>{lead=null;renderPreservingView();},Math.max(1,lead.observedAt+300000-Date.now()));
+}
+function clue(b){
+ if(b?.building_id!=='se-minervahaven'||!activeLead())return '';
+ return `<article class="room-lead"><span class="lead-tag">◇ ${esc(t('leadCheck'))}</span>
+ <h3>${esc(b.name)}</h3><p>${esc(t('leadDetail',{count:lead.remaining}))} · ${esc(date(new Date(lead.observedAt).toISOString()))}</p>
+ ${link(b.application_url,t('source'))}</article>`;
+}
+function coverage(){
+ const rows=buildings().filter(b=>profile(b.building_id).monitorSupported||['campus-diemen','xior-brinktoren'].includes(b.building_id));
+ return `<section class="coverage"><h2>${esc(t('coverageTitle'))}</h2>${rows.map(b=>{
+ const type=b.provider==='xior'?'manualWatch':b.building_id==='campus-diemen'?'pageWatch':b.building_id==='se-minervahaven'?'cardWatch':'roomWatch';
+ return `<a href="${routeFor(b.building_id)}"><strong>${esc(b.name)}</strong><span>${esc(t(type))} ↗</span></a>`;
+ }).join('')}</section>`;
+}
 function allocationNote(id){
  const rule=applicationInformation[id]?.allocation;
  if(rule?.status!=='verified'||!rule.text?.[getLanguage()])return '';
@@ -162,7 +190,7 @@ function localAccess(){
  if(extensionPage)return `<p class="local-access"><a class="button" href="dashboard.html#monitor">${esc(t('localManage'))}</a></p>${localNotices()}`;
  if(!document.body.dataset.publicSite)return '';
  return `<section class="local-access">
- <div><h2>${esc(t('installLocal'))}</h2><p>${esc(t('installLead'))} · v1.5.1</p>
+ <div><h2>${esc(t('installLocal'))}</h2><p>${esc(t('installLead'))} · v1.5.4</p>
  <a class="button primary" href="website/ahi-extension.zip" download>${esc(t('downloadLocal'))} ↓</a>
  <details data-state="local-install"><summary>${esc(t('setupSteps'))}</summary>
  <ol><li>${esc(t('unpackStep'))}</li><li><code>chrome://extensions</code><br>${esc(t('loadStep'))}</li><li>${esc(t('checkStep'))}</li></ol>
@@ -180,7 +208,7 @@ function renderDiscovery(){
     monitor?.status==='VERIFIED'&&l.observation_fresh&&l.availability_status!=='unknown'?'recentListing':'unknown';
   return {l,monitor,status,name:buildingName(l.building_id),room:rooms.get(l.room_type_id)};
  }).sort((a,b)=>Number(b.status==='confirmedListing')-Number(a.status==='confirmedListing')||Date.parse(b.l.observed_at)-Date.parse(a.l.observed_at));
- main.innerHTML=`<div class="discovery-entry"><section class="page-heading"><h1>${esc(t('liveListings'))}</h1><p>${esc(t('listingIntro'))}</p>
+ main.innerHTML=`<div class="discovery-entry"><section class="page-heading"><div class="city-kicker">AMS &nbsp; / &nbsp; ${esc(t('cityGuide'))}</div><h1>${esc(t('liveListings'))}</h1><p>${esc(t('listingIntro'))}</p>
  <p>${esc(t('browseLead'))}</p><a class="button primary" href="#/atlas">${esc(t('exploreHomes'))}</a>
  <button type="button" id="discovery-map-toggle" aria-pressed="${discoveryMap}">${esc(t('map'))}</button> <a href="#/monitoring">${esc(t('availabilityNav'))}</a></section>
  ${localAccess()}</div>
@@ -194,12 +222,13 @@ function renderDiscovery(){
   document.getElementById('discovery-map').textContent=t('mapMissing');
  }
  const update=()=>{
-  if(!snapshot&&document.body.dataset.publicSite){
+  if(document.body.dataset.publicSite&&(!snapshot||!rows.length&&!listingState)){
    const matches=buildings().filter(b=>(!listingProvider||b.provider===listingProvider)&&
     [b.name,b.address,providerName(b.provider),b.building_id==='campus-diemen'?t('formerCampus'):''].join(' ').toLocaleLowerCase().includes(listingSearch.trim().toLocaleLowerCase()));
-   document.getElementById('listing-state').disabled=true;
-   map?.update(matches);
-   document.getElementById('discovery-results').innerHTML=`<div class="empty-state"><p>${esc(t('listingEmpty'))}</p></div>
+   const hint=matches.map(clue).join('');
+   document.getElementById('listing-state').disabled=!snapshot;
+   map?.update(matches.map(b=>({...b,signal:clue(b)?'hint':''})));
+   document.getElementById('discovery-results').innerHTML=`${hint||`<div class="empty-state"><p>${esc(t('listingEmpty'))}</p></div>`}
     <h2>${esc(t('buildingsNav'))} · ${esc(t('results',{count:matches.length}))}</h2>
     <div class="directory">${matches.map(b=>`<a href="${routeFor(b.building_id)}"><strong>${esc(b.name)}</strong><span>${esc(b.address||providerName(b.provider))}</span><small>${esc(t('availabilityUnknown'))}</small></a>`).join('')||esc(t('noResults'))}</div>`;
    return;
@@ -207,8 +236,11 @@ function renderDiscovery(){
   const filtered=rows.filter(({l,status,name,room})=>(!listingProvider||l.provider===listingProvider)&&(!listingState||status===listingState)&&
    [name,room,l.unit_id,providerName(l.provider)].join(' ').toLocaleLowerCase().includes(listingSearch.trim().toLocaleLowerCase()));
   const matchingBuildings=new Set(filtered.map(row=>row.l.building_id));
-  map?.update(buildings().filter(b=>!rows.length||matchingBuildings.has(b.building_id)));
-  document.getElementById('discovery-results').innerHTML=`<h2>${esc(t('observationCount',{count:filtered.length}))}</h2>`+
+  const hint=buildings().find(b=>clue(b)&&!listingState&&(!listingProvider||listingProvider===b.provider)&&[b.name,b.address,providerName(b.provider)].join(' ').toLowerCase().includes(listingSearch.trim().toLowerCase()));
+  if(hint)matchingBuildings.add(hint.building_id);
+  const verified=new Set(filtered.filter(r=>r.status==='confirmedListing').map(r=>r.l.building_id));
+  map?.update(buildings().filter(b=>matchingBuildings.has(b.building_id)).map(b=>({...b,signal:verified.has(b.building_id)?'confirmed':hint===b?'hint':''})));
+  document.getElementById('discovery-results').innerHTML=`${clue(hint)}<h2>${esc(t('observationCount',{count:filtered.length}))}</h2>`+
    (filtered.length?filtered.map(({l,monitor,status,name,room})=>`<article class="listing-row discovery-row">
    <span class="badge ${status==='confirmedListing'?'verified':'neutral'}">${esc(t(status==='recentListing'&&l.availability_status==='unavailable'?'noOpeningSeen':status))}</span>
    <h3><a href="${routeFor(l.building_id)}">${esc(room||name)}</a></h3><p>${esc(name)} · ${esc(providerName(l.provider))}</p>
@@ -254,7 +286,7 @@ function runtimeEvidence(){
  ${fact('runtimeObserved',x.observed)}${fact('runtimeUnhealthy',x.consecutiveUnhealthy)}</dl></li>`).join('')}</ul>`}
  <h3>${esc(t('runtimeActivity'))}</h3><ol>${m.activity.map(x=>`<li>${esc(time(x.at))} · ${cloud?'':esc(x.targetId)+' · '}${esc(t(cloud?'cloudFixtureRuntime':'fixtureRuntime'))} · ${esc(t('run_'+x.status))}</li>`).join('')}</ol></section>`;
 }
-function renderMonitoring(){main.innerHTML=`<section class="page-heading"><p class="eyebrow">Amsterdam Housing Intelligence</p><h1>${esc(t('monitoring'))}</h1><p>${esc(t('monitorIntro'))}</p><p><a href="#/alerts">${esc(t('emailAlertsDetails'))}</a></p></section>${localAccess()}${extensionPage?'':runtimeEvidence()}<div class="monitor-grid">${buildings().filter(b=>localStatus?.enabled?snapshot?.monitorStatus.some(m=>m.building_id===b.building_id&&localStatus.rows.some(r=>r.id===m.monitor_id)):profile(b.building_id).monitorSupported||snapshot?.monitorStatus.some(m=>m.building_id===b.building_id)).map(b=>`<section class="monitor-building"><h2><a href="${routeFor(b.building_id)}">${esc(b.name)}</a></h2><p class="availability">${esc(availability(b))}</p>${monitorCards(b)}</section>`).join('')}</div>`;}
+function renderMonitoring(){main.innerHTML=`<section class="page-heading"><p class="eyebrow">Amsterdam Housing Intelligence</p><h1>${esc(t('monitoring'))}</h1><p>${esc(t('monitorIntro'))}</p><p><a href="#/alerts">${esc(t('emailAlertsDetails'))}</a></p></section>${localAccess()}${extensionPage?'':coverage()+clue(buildings().find(b=>b.building_id==='se-minervahaven'))+runtimeEvidence()}<div class="monitor-grid">${buildings().filter(b=>localStatus?.enabled?snapshot?.monitorStatus.some(m=>m.building_id===b.building_id&&localStatus.rows.some(r=>r.id===m.monitor_id)):profile(b.building_id).monitorSupported||snapshot?.monitorStatus.some(m=>m.building_id===b.building_id)).map(b=>`<section class="monitor-building"><h2><a href="${routeFor(b.building_id)}">${esc(b.name)}</a></h2><p class="availability">${esc(availability(b))}</p>${monitorCards(b)}</section>`).join('')}</div>`;}
 function renderHistory(){main.innerHTML=`<section class="page-heading"><p class="eyebrow">Amsterdam Housing Intelligence</p><h1>${esc(t('history'))}</h1><p>${esc(t('historyIntro'))}</p><label>${esc(t('allBuildings'))}<select id="history-building"><option value="">${esc(t('allBuildings'))}</option>${buildings().map(b=>`<option value="${esc(b.building_id)}" ${historyBuilding===b.building_id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label></section><section class="history-page" id="history-results">${historyHTML(historyBuilding)}</section>`;document.getElementById('history-building').onchange=e=>{historyBuilding=e.target.value;historyLimit=30;document.getElementById('history-results').innerHTML=historyHTML(historyBuilding);wireHistory(historyBuilding);};wireHistory(historyBuilding);}
 function renderAlerts(){
  const localConsole=!document.body.dataset.publicSite;
@@ -292,9 +324,10 @@ function scheduleExpiry(){
 async function refreshLive(){
  if(loading)return;loading=true;connection='checking';navigation();
  void refreshMonitoring();
+ const signalRead=refreshLead();
  localStatus=null;
  try{snapshot=await client.readLive();if(extensionPage)localStatus=await client.readLocalStatus().catch(()=>null);connection='connected';}catch{snapshot=null;connection='disconnected';}
- finally{loading=false;scheduleExpiry();renderPreservingView();}
+ finally{await signalRead;loading=false;scheduleExpiry();renderPreservingView();}
 }
 document.querySelector('.skip-link').onclick=e=>{e.preventDefault();main.focus({preventScroll:true});main.scrollIntoView();};
 window.addEventListener('hashchange',()=>{historyLimit=30;void refreshMonitoring();if(route().page==='map')view='map';else if(route().page==='atlas')view='list';render();main.focus({preventScroll:true});window.scrollTo(0,0);});

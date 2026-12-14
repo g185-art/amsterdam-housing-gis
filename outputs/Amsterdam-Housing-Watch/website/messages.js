@@ -1,5 +1,15 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+previewOnly:['Local preview · Signals require confirmation. Full inventory is offline.','本机预览 · 线索需在官网确认，完整库存未接入。','Lokale preview · Controleer tips op de officiële site. Volledige voorraad offline.'],
+leadCheck:['Check with provider','需官网确认','Controleer bij verhuurder'],
+leadDetail:['One room type · {count} shown','一个房型 · 页面显示余量 {count}','Eén kamertype · {count} getoond'],
+coverageTitle:['Extension coverage','扩展监测范围','Bereik van de extensie'],
+pageWatch:['Page notices only','仅官网公告','Alleen paginaberichten'],
+manualWatch:['Manual verification may be required','可能需要手动验证','Handmatige verificatie mogelijk'],
+roomWatch:['Room types','房型监测','Kamertypes'],
+cardWatch:['Room type signals','房型线索','Kamersignalen'],
+cityGuide:['Student housing in Amsterdam','阿姆斯特丹学生找房','Studentenwoningen in Amsterdam'],
+
 openLocalListings:['Open local listings','打开本机房源','Lokale woningen openen'],
 exploreHomes:['Explore buildings','浏览公寓','Gebouwen bekijken'],
 browseLead:['Compare locations, room types and rental details.','查看位置、房型和租金资料。','Vergelijk locaties, kamertypes en huurgegevens.'],
