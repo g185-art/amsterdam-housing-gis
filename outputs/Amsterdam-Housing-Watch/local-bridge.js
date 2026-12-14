@@ -16,3 +16,25 @@ export function localMonitor(action,site,timeoutMs=12000){
 export function connectLocalMonitor(){
  return localMonitor('get-state');
 }
+
+// Read only the last successful page sample. Old versions retain missing plans
+// and rewrite checkedAt, so exclude their synthetic "missing from response" rows.
+export function localObservations(state,now=Date.now()){
+ const threshold=Math.min(750000,Math.max(180000,(state.settings?.interval||60)*2500));
+ return Object.entries(state.sites||{}).map(([id,s])=>{
+  const checked=s.lastChecked,until=checked+threshold;
+  const valid=state.enabled&&s.tabId&&!s.paused&&!s.failures&&!s.errorType&&
+    Number.isSafeInteger(checked)&&checked>0&&checked<=s.lastGood&&s.lastGood<=now&&until>now;
+  const items=[];
+  if(valid)for(const plan of Object.values(s.plans||{})){
+   if(!Number.isSafeInteger(plan.checkedAt)||plan.checkedAt<checked||plan.checkedAt>s.lastGood||
+      typeof plan.name!=='string'||/条目未包含在当前响应中/.test(plan.evidence))continue;
+   items.push({name:plan.name.slice(0,250),term:/^\d+$/.test(plan.academicTermId)?String(plan.academicTermId):'',
+    rent:typeof plan.rent==='string'?plan.rent.slice(0,90):'',unit:plan.entityType==='unit',
+    review:plan.status==='available'&&s.diagnostics?.status==='monitor_ok_available'});
+  }
+  const status=!state.enabled?'localStopped':s.paused?'watchPaused':s.failures||s.errorType?'watchFailed':
+    !items.length?'watchWaiting':s.diagnostics?.status?.startsWith('monitor_ok_')?'watchChecked':'watchPartial';
+  return {id,status,checked,until,items,historyError:!!s.historyError};
+ });
+}

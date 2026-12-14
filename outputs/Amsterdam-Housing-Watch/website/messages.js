@@ -1,5 +1,12 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+archiveOnly:['Only history is readable. Local checks unavailable.','仅能读取历史，本机检查状态暂不可用。','Alleen geschiedenis beschikbaar. Lokale controles niet bereikbaar.'],
+localArchive:['Local housing records','本机房源记录','Lokale woninggegevens'],
+localSamples:['Latest page checks','最近页面检查','Laatste paginacontroles'],
+sampleNote:['Expand a building for room types, terms and units. Confirm availability with the provider.','展开公寓查看房型、租期与房号。实际可租情况请到官网确认。','Open een gebouw voor kamertypes, huurperiodes en kamers. Controleer bij de verhuurder.'],
+sampleTerm:['Term ID','租期编号','Periode-ID'],
+sampleCounts:['{types} type or term entries · {units} units','{types} 条房型或租期记录 · {units} 套单元','{types} types of periodes · {units} kamers'],
+archiveIssue:['History could not be saved. Earlier records may be incomplete.','历史写入失败，已保存的记录可能不完整。','Geschiedenis kon niet worden opgeslagen. Eerdere gegevens kunnen onvolledig zijn.'],
 installMissing:['No extension connected in this browser','当前浏览器尚未连接扩展','Geen extensie verbonden in deze browser'],
 installNext:['Next: load the extracted folder','下一步 · 加载解压后的文件夹','Volgende stap · laad de uitgepakte map'],
 installAgain:['Download again','重新下载','Opnieuw downloaden'],
