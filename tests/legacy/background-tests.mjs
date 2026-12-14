@@ -48,7 +48,7 @@ assert.ok((await request({type:'validate-now'})).error);
 assert.equal(tabs.size,0);
 await request({type:'start',targetIds:Object.keys(ACTIVE_SITES)});
 assert.equal(tabs.size,5);assert.equal(state().enabled,true);assert.equal(alarms.get('housing-watch-poll').periodInMinutes,1);
-const initialTabCount=tabs.size;await request({type:'start'});assert.equal(tabs.size,initialTabCount);assert.equal(alarms.size,1);
+const initialTabCount=tabs.size;await request({type:'start'});assert.equal(tabs.size,initialTabCount);assert.deepEqual([...alarms.keys()].sort(),["housing-history-midnight","housing-watch-poll"]);
 console.log('PASS start creates exactly five dedicated monitor tabs and one-minute alarm');
 await report('domain',{error:null,plans:[unavailable]});
 await report('domain-diemen',{error:null,plans:[{...unavailable,name:'Superior Studio',sourceId:'1113962'}]});
@@ -81,7 +81,7 @@ assert.equal(state().sites.domain.lastChecked,checkpoint);
 console.log('PASS reports from non-monitor tabs are ignored');
 permission='denied';await request({type:'test'});assert.match(state().noticeError,/通知发送失败/);
 console.log('PASS denied notification permission is surfaced');
-await request({type:'stop'});assert.equal(alarms.size,0);assert.equal(state().enabled,false);
+await request({type:'stop'});assert.deepEqual([...alarms.keys()],["housing-history-midnight"]);assert.equal(state().enabled,false);
 const stopped=reloads.length;now+=60000;handlers.alarm({name:'housing-watch-poll'});await flush();assert.equal(reloads.length,stopped);
 console.log('PASS stopping removes the alarm and prevents polling');
 permission='granted';await request({type:'start'});
@@ -110,10 +110,10 @@ await request({type:'stop'});assert.equal((await request({type:'monitoring-statu
 assert.ok(tabs.has(navigatedId));for(const id of owned)assert.ok(!tabs.has(id));
 const reloadCount=reloads.length;handlers.alarm({name:'housing-watch-poll'});await flush();assert.equal(reloads.length,reloadCount);
 await import('../../outputs/Amsterdam-Housing-Watch/background.js?restart-controller-test');
-assert.equal((await request({type:'monitoring-status'})).status,'stopped');assert.equal(alarms.size,0);
+assert.equal((await request({type:'monitoring-status'})).status,'stopped');assert.deepEqual([...alarms.keys()],["housing-history-midnight"]);
 await request({type:'start'});const ids=Object.values(state().sites).map(s=>s.tabId);
 await import('../../outputs/Amsterdam-Housing-Watch/background.js?restart-running-controller-test');
-assert.equal((await request({type:'monitoring-status'})).enabled,true);assert.equal(alarms.size,1);
+assert.equal((await request({type:'monitoring-status'})).enabled,true);assert.deepEqual([...alarms.keys()].sort(),["housing-history-midnight","housing-watch-poll"]);
 assert.deepEqual(Object.values(state().sites).map(s=>s.tabId),ids);
 await request({type:'stop'});
 console.log('PASS popup reopen, stop tab cleanup, navigated-tab protection and stopped/running worker restart');
@@ -129,7 +129,7 @@ await request({type:'local-monitor',action:'start'},localSender);
 assert.equal(state().enabled,true);
 const bridgeTabs=tabs.size;
 await request({type:'local-monitor',action:'start'},localSender);
-assert.equal(tabs.size,bridgeTabs);assert.equal(alarms.size,1);
+assert.equal(tabs.size,bridgeTabs);assert.deepEqual([...alarms.keys()].sort(),["housing-history-midnight","housing-watch-poll"]);
 state().profile={privateMarker:'never expose'};
 state().settings.secret='never expose';
 const publicState=await request({type:'local-monitor',action:'get-state'},localSender);
@@ -138,7 +138,7 @@ globalThis.fetch=async url=>({ok:true,json:async()=>JSON.parse(await (await impo
 const spatial=await request({type:'local-monitor',action:'gis-data'},localSender);
 assert.equal(spatial.source_mode,'extension');assert.ok(Array.isArray(spatial.features));
 await request({type:'local-monitor',action:'stop'},localSender);
-assert.equal(state().enabled,false);assert.equal(alarms.size,0);
+assert.equal(state().enabled,false);assert.deepEqual([...alarms.keys()],["housing-history-midnight"]);
 console.log('PASS localhost bridge: origin/frame/path/action restrictions, private-data exclusion, GIS access and idempotent start/stop');
 
 // V0 bridge is read-only even when the engine is stopped; caller isolation stays intact.

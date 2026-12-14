@@ -25,6 +25,7 @@ history.html
 history/events.js
 history/reducer.js
 history/repository.js
+history/retention.js
 history/service.js
 i18n/index.js
 i18n/messages.js

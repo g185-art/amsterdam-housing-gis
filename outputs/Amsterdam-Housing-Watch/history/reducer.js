@@ -1,10 +1,10 @@
+import {dayOf,retainDay,marketFields} from './retention.js';
 import '../model/listing.js';
 import {EVENT_TYPES as E, eventRecord} from './events.js';
 export function emptyHistory(provider) {
   return {schema_version:1,provider,revision:0,next_event_sequence:1,listings:{},events:[],
     coverage:[],last_observed_at:null,started_at:null};
 }
-const marketFields=['availability_status','rent','rent_min','rent_max','rent_raw','service_cost','available_date','surface_area','address','latitude','longitude','provider_listing_id','booking_url','size_m2','capacity','furnished'];
 const view=listing=>Object.fromEntries(marketFields.map(field=>[field,listing[field]]));
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const priceView=l=>({rent:l.rent,rent_min:l.rent_min,rent_max:l.rent_max,service_cost:l.service_cost});
@@ -16,6 +16,23 @@ export function reduceObservation(previous, observation) {
   const at=new Date(observation.observed_at).toISOString();
   // Serial order is owned by the background; stale/replayed batches are ignored.
   if(previous.last_observed_at && at<=previous.last_observed_at) return {state:previous,events:[]};
+  if(!previous.retentionDay)return reduceBatch(previous,observation,at);
+  const day=dayOf(at);
+  if(day<previous.retentionDay)return {state:previous,events:[]};
+  const current=retainDay(previous,day);
+  const {baseline,...visible}=current;
+  const result=reduceBatch({...visible,listings:{...baseline,...visible.listings}},observation,at);
+  result.state.baseline={};
+  for(const id of Object.keys(baseline)){
+    const record=result.state.listings[id];
+    if(record.listing.last_seen!==at){
+      result.state.baseline[id]=record;
+      delete result.state.listings[id];
+    }
+  }
+  return result;
+}
+function reduceBatch(previous,observation,at){
   const rows=[...(observation.listings || [])];
   if(!observation.error)for(const record of Object.values(previous.listings)){
     const old=record.listing;
@@ -34,7 +51,7 @@ export function reduceObservation(previous, observation) {
   const last=state.coverage.at(-1);
   // Compress consecutive identical health records, not different market states.
   // A long unobserved gap starts a new segment even when status stays healthy.
-  const gap=observation.gap===true || !!(last && Date.parse(at)-Date.parse(last.last_at) > (observation.max_gap_ms || 180000));
+  const gap=observation.gap===true || (!last && previous.lastSampleBeforeDay && Date.parse(at)-Date.parse(previous.lastSampleBeforeDay)>(observation.max_gap_ms || 180000)) || !!(last && Date.parse(at)-Date.parse(last.last_at) > (observation.max_gap_ms || 180000));
   if(last && last.status===status && last.error===(observation.error || null) && !gap) {last.last_at=at;last.samples++;}
   else state.coverage.push({first_at:at,last_at:at,samples:1,status,error:observation.error || null,gap_before:!!gap});
   const emit=(type,listing,before,after)=>{
@@ -53,6 +70,7 @@ export function reduceObservation(previous, observation) {
   for(const incoming of rows) {
     const id=incoming.listing_id;
     let record=state.listings[id];
+    const hasPrevious=!!record;
     if(!record) {
       record=state.listings[id]={listing:{...incoming,first_seen:at,last_seen:at},
         last_confirmed_status:null,last_confirmed_at:null,ever_available:false,
@@ -62,13 +80,13 @@ export function reduceObservation(previous, observation) {
     record.source_missing_since=null;
     const old=record.listing, next={...incoming,first_seen:old.first_seen,last_seen:at};
     const seenUnits=record.seen_provider_listing_ids ||= [];
-    if(observation.track_catalog && record.last_confirmed_status==='available' && record.versions.length && next.availability_status==='available' && next.provider_listing_id && !seenUnits.includes(next.provider_listing_id))
+    if(observation.track_catalog && record.last_confirmed_status==='available' && hasPrevious && next.availability_status==='available' && next.provider_listing_id && !seenUnits.includes(next.provider_listing_id))
       emit(E.NEW_LISTING,next,{provider_listing_id:old.provider_listing_id || null},{provider_listing_id:next.provider_listing_id});
     if(next.provider_listing_id && !seenUnits.includes(next.provider_listing_id))seenUnits.push(next.provider_listing_id);
     const beforePrice=priceView(old), afterPrice=priceView(next);
-    if(record.versions.length && Object.keys(beforePrice).some(key=>beforePrice[key]!==null && afterPrice[key]!==null && beforePrice[key]!==afterPrice[key])) emit(E.PRICE_CHANGED,next,beforePrice,afterPrice);
+    if(hasPrevious && Object.keys(beforePrice).some(key=>beforePrice[key]!==null && afterPrice[key]!==null && beforePrice[key]!==afterPrice[key])) emit(E.PRICE_CHANGED,next,beforePrice,afterPrice);
     if(old.available_date!==null && next.available_date!==null && old.available_date!==next.available_date) emit(E.AVAILABILITY_DATE_CHANGED,next,old.available_date,next.available_date);
-    if(record.versions.length&&old.booking_url&&next.booking_url&&old.booking_url!==next.booking_url)emit(E.BOOKING_URL_CHANGED,next,old.booking_url,next.booking_url);
+    if(hasPrevious&&old.booking_url&&next.booking_url&&old.booking_url!==next.booking_url)emit(E.BOOKING_URL_CHANGED,next,old.booking_url,next.booking_url);
     const current=next.availability_status;
     if(current==='unknown') {
       record.uncertain_since ||= at;

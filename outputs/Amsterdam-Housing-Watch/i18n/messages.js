@@ -1123,9 +1123,9 @@ focusLegend:{en:'Browser alerts · leave rooms empty for all types', 'zh-CN':'�
     "nl": "Laatst gezien"
   },
   "historySummary": {
-    "en": "History began {start} · Last sample {sample}",
-    "zh-CN": "历史起点 {start} · 最近采样 {sample}",
-    "nl": "Geschiedenis sinds {start} · Laatste waarneming {sample}"
+    "en": "Today only (Amsterdam) · From {start} · Last sample {sample}",
+    "zh-CN": "仅保留阿姆斯特丹当天历史 · 起点 {start} · 最近采样 {sample}",
+    "nl": "Alleen vandaag (Amsterdam) · Vanaf {start} · Laatste waarneming {sample}"
   },
   "periodCount": {
     "en": "{versions} observation intervals · {episodes} availability periods",

@@ -1,3 +1,4 @@
+import {dailyMaintenance,DAILY} from './history/retention.js';
 import {websiteSender,siteSummary} from './monitoring/site-summary.js';
 import {canonicalRoomId} from './model/v0-projection.js';
 import {TARGETS as alertTargets} from './providers/registry.js';
@@ -19,9 +20,10 @@ import {readProfile,clearProfile,openRegistration} from './assist.js';
 
 const STORE = "housingWatchV1";
 const POLL = "housing-watch-poll";
+const maintain=dailyMaintenance(Object.keys(SITES));
 let queue = Promise.resolve();
 const serialized = task => {
-  const promise = queue.then(task);
+  const promise = queue.then(maintain).then(task);
   queue = promise.catch(console.error);
   return promise;
 };
@@ -332,7 +334,7 @@ async function command(message) {
     case "monitoring-status": return {...controllerStatus(s),siteSummary:siteSummary(s)};
     case "get-history": {
       if(!SITES[message.site]) throw new Error('未知站点');
-      const history=await readHistory(message.site);
+      const {baseline,retentionDay,lastSampleBeforeDay,...history}=await readHistory(message.site);
       if(message.export===true) return history;
       return {...history,events:history.events.slice(-100),coverage:history.coverage.slice(-30)};
     }
@@ -537,7 +539,7 @@ async function sendLocalSnapshot() {
     await chrome.storage.local.set({housingSnapshotStatus:{last_attempt_at:attemptedAt,last_export_at:new Date().toISOString(),error:null}});
   } catch(error) {const previous=(await chrome.storage.local.get('housingSnapshotStatus')).housingSnapshotStatus||{};await chrome.storage.local.set({housingSnapshotStatus:{...previous,last_attempt_at:attemptedAt,error:stage==='receiver'?'receiver_unavailable_or_rejected':'projection_failed'}});}
 }
-chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === POLL) serialized(() => tick()); if(alarm.name==='housing-snapshot') exportLocalSnapshot(); });
+chrome.alarms.onAlarm.addListener(alarm => { if(alarm.name===DAILY) serialized(()=>{}); if (alarm.name === POLL) serialized(() => tick()); if(alarm.name==='housing-snapshot') exportLocalSnapshot(); });
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 chrome.notifications.onClicked.addListener(async id => {
   const key = id.split(":")[1];
