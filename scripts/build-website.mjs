@@ -20,6 +20,27 @@ const catalog={catalogVersion:'1',contractVersion:'0',buildings,providers:PROVID
  const target=Object.values(TARGETS).find(t=>t.building_id===p.id&&t.active&&t.monitoringSupported);
  return [p.id,{...pick(p,profileKeys),monitorSupported:!!target,catalogRooms:(p.room_types||[]).map(r=>pick(r,roomKeys))}];
 }))};
+import '../outputs/Amsterdam-Housing-Watch/providers/page-sources.js';
+// Static building facts only, separate from the V0 inventory projection.
+const units={
+ 'h2s-7even':[['Maisonette',74,74],['Apartment',45,117]],
+ 'h2s-europahuis':[['Studio',24,79],['Loft',38,49],['Apartment',33,67]],
+ 'h2s-java':[['Apartment'],['Maisonette']],
+ 'h2s-sloten':[['Apartment']],
+ 'h2s-twin':[['Twin 1 · 2 bedrooms',73,97],['Twin 1 · 3 bedrooms',98,113],['Twin 1 · 4 bedrooms',110,126]],
+ 'h2s-wfc':[['Studio',19,74],['Loft',42,74],['Apartment',50,71]]
+};
+catalog.providers.find(p=>p.id==='holland2stay').name='Codomo (Holland2Stay)';
+for(const {id,url,factsUrl=url} of Object.values(globalThis.PageWatches)){
+ const b=buildings.find(b=>b.building_id===id),p=catalog.profiles[id];
+ b.eligibility_source=b.source_url=b.application_url=p.housing_source_url=factsUrl;
+ p.pageWatchUrl=url;
+ for(const [name,min,max] of units[id]||[]){
+  p.catalogRooms.push(pick({id:id+':type:'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name,
+   size_m2:min===max?min:null,size_min_m2:min,size_max_m2:max,
+   source_url:factsUrl,source_checked_at:'2026-12-14'},roomKeys));
+ }
+}
 const text=JSON.stringify(catalog,null,2)+'\n',catalogFile=path.join(source,'website/catalog.json');
 if(process.argv.includes('--check')){
  if(await fs.readFile(catalogFile,'utf8')!==text)throw Error('Website catalog drift: run npm run build:website');
@@ -40,6 +61,6 @@ if(process.argv.includes('--check')){
  if(endpoint){const relative=endpoint.startsWith('/')&&!endpoint.startsWith('//');const url=new URL(endpoint,'https://public.invalid');if((!relative&&url.protocol!=='https:')||url.username||url.password||url.search||url.hash)throw Error('Use a public HTTPS or same-origin V0 endpoint without credentials or query parameters');}
  await fs.writeFile(path.join(destination,'website/config.json'),JSON.stringify({v0Endpoint:endpoint,allowLocalExtension:false,subscriptionPortal})+'\n');
  const index=await fs.readFile(path.join(destination,'index.html'),'utf8');
- await fs.writeFile(path.join(destination,'index.html'),index.replace('<body>','<body data-public-site="true">'));
+ await fs.writeFile(path.join(destination,'index.html'),index.replace('<body>',process.env.AHI_DEVICE_SITE==='1'?'<body data-public-site="true" data-device-site="true">':'<body data-public-site="true">'));
  console.log('Built standalone static website in work/website-dist (no server credentials or extension runtime).');
 }

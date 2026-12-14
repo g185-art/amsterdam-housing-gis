@@ -1,6 +1,6 @@
 # Amsterdam Student Housing Intelligence
 
-[共享实时接口与采集状态](docs/shared-v0.md)
+[打开 Amsterdam Housing Intelligence](https://amsterdam-housing-intelligence.housing-watch.workers.dev/) · [V1.0 安装、隐私与验收](docs/ahi-v1-release.md)
 
 当前由 Winston 独立维护。请先阅读 [单机 Alpha 运行与验收](docs/internal-alpha.md)。此前 [公共网站交付记录](docs/public-beta-foundation.md) 和 [协作记录](docs/team-next-sprint.md) 仅供追溯。
 
@@ -8,9 +8,9 @@
 
 从已构建网站的房源或监测页下载扩展 ZIP，解压到固定目录。打开 `chrome://extensions`，启用开发者模式，点击“加载已解压的扩展程序”，选择含 manifest.json 的文件夹。已安装的用户请保留原浏览器配置和原安装路径，先备份历史，再更新文件并重新加载。换路径、换配置或卸载可能导致旧记录不可见。
 
-[1.5.0 安装说明及实站检查记录](docs/local-extension-1.5.md)。[1.5.3 七栋监测说明](docs/seven-monitors.md)。新安装预选七栋，升级保留原选择。若原先只选了部分公寓，请先停止，再勾选要增加的公寓。确认选择后点击 Start monitoring，再点 Open local listings。停止后可以调整目标。启动后请保持浏览器运行、设备唤醒并联网。暂停或访问受限时不得把缺失数据解释成无房。电脑休眠期间无法补查。历史留在此扩展的本机存储中。公共网站只读取独立配置的共享 V0，网页无法控制用户的监测。
+[1.5.0 安装说明及实站检查记录](docs/local-extension-1.5.md)。[1.5.3 七栋监测说明](docs/seven-monitors.md)。共可选 18 栋，新增的 11 栋只监测官网公告或楼宇线索。新安装预选七栋，升级保留原选择。若原先只选了部分公寓，请先停止，再勾选要增加的公寓。在扩展中确认选择并点击启动监测和网站连接按钮。停止后可以调整目标。启动后请保持浏览器运行、设备唤醒并联网。暂停或访问受限时不得把缺失数据解释成无房。电脑休眠期间无法补查。历史留在此扩展的本机存储中。新版公开站点只在同一浏览器配置中展示已授权的只读摘要。网页无法控制监测。
 
-开发者通过 `node scripts/build-edge.mjs` 生成带共享 /api/v0 入口的网站和 `work/website-dist/website/ahi-extension.zip`。ZIP 只包含 scripts/extension-files.txt 列出的文件。新增运行时依赖后同步更新清单。运行 `node tests/acceptance/local-extension.mjs` 在独立 Chromium 配置中验证下载、安装和离线历史读取。需要 Playwright Chromium 和 unzip，无需访问房源。公开发布前需单独部署构建产物。本仓库未发布 Chrome 应用商店版本。
+开发者通过 `node scripts/build-edge.mjs` 生成不依赖共享库存的网站和 `work/website-dist/website/ahi-extension.zip`。ZIP 只包含 scripts/extension-files.txt 列出的文件。新增运行时依赖后同步更新清单。运行本机预览后，用 `node tests/site-link-browser.mjs` 在独立 Chromium 配置中验证扩展联动。需要 Playwright Chromium 和 unzip，无需访问房源。公开发布前需单独部署构建产物。本仓库未发布 Chrome 应用商店版本。
 
 ## 独立网站前端
 

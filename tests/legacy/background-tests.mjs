@@ -171,7 +171,12 @@ for(const targetIds of [[],['campus'],['domain','domain']]){
 const pageId='canvas-diemen';
 const {OPTIONS}=await import('../../outputs/Amsterdam-Housing-Watch/config.js');
 const initialCount=tabs.size;
-await request({type:'start',targetIds:[pageId]});
+const webSender={url:'https://amsterdam-housing-intelligence.housing-watch.workers.dev/',tab:{id:999},frameId:0};
+assert.deepEqual(await request({type:'website-status'},webSender),{linked:false});
+chrome.tabs.query=async()=>[];
+await request({type:'start',targetIds:[pageId],connectWebsite:true});
+assert.equal(saved.showOnAHI,true);
+assert.equal((await request({type:'website-status'},webSender)).enabled,true);
 assert.equal(tabs.size,initialCount+1);
 assert.ok((await request({type:'start',targetIds:['domain']})).error);
 const sender={url:OPTIONS[pageId].url,frameId:0,tab:{id:state().sites[pageId].tabId}};
@@ -189,7 +194,8 @@ const prior=reloads.length;now+=300000;handlers.alarm({name:'housing-watch-poll'
 assert.equal(reloads.length,prior);
 await request({type:'stop'});
 const se='student-experience';
-await request({type:'start',targetIds:[se]});
+await request({type:'start',targetIds:[se],connectWebsite:false});
+assert.deepEqual(await request({type:'website-status'},webSender),{linked:false});
 const card={name:'Signature',roomTypeId:'11',academicTermId:'1646',sourceId:'11_1646',remainingStudioCount:1,status:'available',bookingUrl:'https://studentexperience.com/studio-types/11?los=shortstay&academicTermId=1646'};
 const partialResult={plans:[card],partial:true};
 const previousHistory=structuredClone(saved['housingHistoryV1:'+se]);
@@ -309,3 +315,31 @@ assert.deepEqual((await checkDiemen()).restriction,{stage:'units',code:403,at:no
 assert.equal(state().sites[diemen].paused,true);
 await request({type:'stop'});
 console.log('PASS 403 cause, private URL omission, independent polling and manual retry');
+await request({type:'start',targetIds:['domain']});
+{
+const goodAt=state().sites.domain.lastGood;
+now+=10000;
+await report('domain',{plans:[unavailable,{...unavailable,name:'Other',status:'unknown'}]});
+assert.equal(state().sites.domain.lastGood,goodAt);
+await request({type:'stop'});
+const first='h2s-7even',second='h2s-java';
+const groupReport=signals=>request({type:'report',site:first,result:{plans:[],signals}},
+ {url:OPTIONS[first].url,frameId:0,tab:{id:state().sites[first].tabId}});
+await request({type:'start',targetIds:[first]});
+await groupReport({[first]:1});
+await request({type:'stop'});
+now+=10000;
+const before=tabs.size;
+await request({type:'start',targetIds:[first,second],connectWebsite:true});
+assert.equal(tabs.size,before+1);
+const groupRows=async()=> (await request({type:'website-status'},webSender)).rows;
+assert.equal((await groupRows())[1].lastSuccess,null);
+await groupReport({[first]:1,[second]:0});
+assert.deepEqual((await groupRows()).map(r=>r.status),['noticeReview','pageWatch']);
+const reviews=()=>state().events.filter(e=>e.kind==='review'&&e.site===second).length;
+const old=reviews();
+for(let i=0;i<2;i++)await groupReport({[first]:1,[second]:2});
+assert.equal(reviews(),old+1);
+await request({type:'stop'});
+console.log('PASS mixed observation timestamp, shared directory selection, source timestamps and deduplication');
+}

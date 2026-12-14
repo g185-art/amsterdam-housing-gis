@@ -1,5 +1,5 @@
 import {dailyMaintenance,DAILY} from './history/retention.js';
-import {websiteSender,siteSummary} from './monitoring/site-summary.js';
+import {websiteSender,siteSummary,connectOpenWebsites} from './monitoring/site-summary.js';
 import {canonicalRoomId} from './model/v0-projection.js';
 import {TARGETS as alertTargets} from './providers/registry.js';
 import {matchesFocus,validateFocus} from './notifications/focus.js';
@@ -14,7 +14,8 @@ import {monitorSnapshot} from './monitoring/status.js';
 import {getGISData,geocodeProperties} from './gis/service.js';
 import {recordReport,readHistory} from './history/service.js';
 import {notify} from './notifications/browser.js';
-import {selectedIds,validateSelection,OPTIONS,WATCH_SITES as SITES, ACTIVE_SITES, DEFAULT_SETTINGS, expectedURL, targetNames} from "./config.js";
+const selectedIds=s=>selection(s).filter(id=>watchKey(s,id)===id);
+import {watchKey,selectedIds as selection,validateSelection,OPTIONS,WATCH_SITES as SITES, ACTIVE_SITES, DEFAULT_SETTINGS, expectedURL, targetNames} from "./config.js";
 import {transition} from "./state.js";
 import {readProfile,clearProfile,openRegistration} from './assist.js';
 
@@ -164,10 +165,20 @@ async function acceptReport(s, key, result) {
   r.restriction=null;
   if(SITES[key].pageOnly){
     if(result?.error==='verification')return markError(s,key,'verification','Access restricted',true);
-    if(!['noHomes','reviewOpening'].includes(result?.pageSignal)||result.error)return markError(s,key,'structure','Canvas page could not be confirmed');
+    if(SITES[key].group && !result?.error){
+      const ids=selection(s).filter(id=>watchKey(s,id)===key);
+      if(ids.some(id=>!Number.isSafeInteger(result?.signals?.[id])||result.signals[id]<0))
+        return markError(s,key,'structure','Incomplete building filters');
+      const previous=r.counts||{};
+      r.counts=Object.fromEntries(ids.map(id=>[id,result.signals[id]]));
+      for(const id of ids)if(r.counts[id]>(previous[id]||0))
+        await notify(s,id,'review',SITES[id].name+' · Check official listings. No unit confirmed.',SITES[id].factsUrl);
+      result={pageSignal:'noticeOnly'};
+    }
+    if(!['noHomes','reviewOpening','noticeOnly'].includes(result?.pageSignal)||result.error)return markError(s,key,'structure','Official page could not be confirmed');
     const previous=r.pageSignal;
     Object.assign(r,{lastGood:r.lastChecked,failures:0,errorType:null,paused:false,pageSignal:result.pageSignal,status:result.pageSignal});
-    if(previous!==r.pageSignal&&r.pageSignal==='reviewOpening')await notify(s,key,'review','Canvas Diemen · Check the official page. No unit confirmed.',SITES[key].url);
+    if(previous!==r.pageSignal&&r.pageSignal==='reviewOpening')await notify(s,key,'review',SITES[key].name+' · Check the official page. No unit confirmed.',SITES[key].url);
     return;
   }
   const denied=result?.requests?.find(x=>[401,403,429].includes(x.http_status));
@@ -245,7 +256,8 @@ async function acceptReport(s, key, result) {
   }
   if (matched.some(p => !p)) return markError(s, key, "missing-target", "目标房型缺失；可能有筛选条件或网站改版，请检查监测页。");
   const recovered = r.failures > 0;
-  r.failures = 0; r.errorType = null; r.paused = false; r.lastGood = Date.now();
+  r.failures = 0; r.errorType = null; r.paused = false;
+  if(r.diagnostics?.status?.startsWith('monitor_ok_')&&matched.every(p=>['available','unavailable'].includes(p?.status)))r.lastGood = r.lastChecked;
   if (recovered) r.nextAt = 0;
   r.status = Object.values(r.plans).some(p => p.status === "unknown") ? "房型状态待人工确认" : "检查成功";
   if (recovered) log(s, "recovered", key, "页面已恢复，重新读取到全部目标房型。");
@@ -320,6 +332,7 @@ async function tick(force = false, sampleExisting = false, only = null) {
 }
 async function command(message) {
   const s = await load();
+  if(message.type==='resume'&&selection(s).includes(message.site))message.site=watchKey(s,message.site);
   switch (message.type) {
     case "get-state": return s;
     case "validation-snapshot": return validationSnapshot(s);
@@ -446,7 +459,11 @@ async function command(message) {
     }
     default: throw new Error("未知操作");
   }
-  await save(s); await setupAlarm(s); await badge(s);
+  if(message.type==='start' && typeof message.connectWebsite==='boolean'){
+    await chrome.storage.local.set({[STORE]:s,showOnAHI:message.connectWebsite});
+    if(message.connectWebsite)void connectOpenWebsites().catch(()=>console.warn('AHI: reopen the website to connect'));
+  }else await save(s);
+  await setupAlarm(s); await badge(s);
   if (message.type==='stop')void exportLocalSnapshot();
   // Newly opened tabs report through content.js. Avoid reloading them a second time.
   if (message.type==="resume") await tick(false,false,message.site);
@@ -490,12 +507,12 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       return {authorized:false,job:null}; // Retired application/login assistance.
     }
     if(message?.type === 'monitor-ready') {
-      const s=await load(),key=message.site;
+      const s=await load(),key=watchKey(s,message.site);
       return {authorized:!!(s.enabled && selectedIds(s).includes(key) && !s.sites[key]?.paused && sender.frameId===0 && sender.tab?.id===s.sites[key]?.tabId && expectedURL(sender.url,key))};
     }
     if (message?.type === "report") {
       const s = await load();
-      const key = message.site;
+      const key = watchKey(s,message.site);
       if (!s.enabled || !selectedIds(s).includes(key) || (s.sites[key]?.paused&&s.sites[key]?.errorType!=='verification') || sender.frameId !== 0 || sender.tab?.id !== s.sites[key]?.tabId || !expectedURL(sender.url, key)) return {ignored:true};
       // Xior can redraw its template while verification is pending. Only an
       // explicit resume may restart that check, never a late DOM mutation.

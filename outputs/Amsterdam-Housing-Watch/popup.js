@@ -1,10 +1,11 @@
 import {t as websiteText} from './website/messages.js';
 import {t,initI18n} from './i18n/index.js';
+import {connectOpenWebsites} from './monitoring/site-summary.js';
 import {OPTIONS} from './config.js';
 import {chooser} from './monitoring/chooser.js';
 import {startMonitoring,stopMonitoring,getMonitoringStatus} from './monitoring/controller.js';
 const $=id=>document.getElementById(id);
-let busy=false,reading=false,pausedKey='';
+let busy=false,reading=false,pausedKey='',ready=false;
 initI18n();
 if(globalThis.location?.search==='?welcome'){
  document.body.classList.add('welcome');
@@ -52,7 +53,7 @@ async function refresh(){
   }
   $('last').textContent=t('lastCheck')+': '+time(s.lastCheck);
   $('next').textContent=t('nextCheckLabel')+': '+time(s.nextCheck);
-  $('start').disabled=busy||s.enabled;
+  $('start').disabled=!ready||busy||s.enabled;
   $('stop').disabled=busy||!s.enabled;
  }catch(e){$('detail').textContent=e.message;$('start').disabled=true;$('stop').disabled=false;}
  finally{reading=false;}
@@ -67,7 +68,7 @@ async function command(fn){
 $('start').onclick=()=>{
  const ids=selection.ids();
  if(!ids.length){$('detail').textContent=t('chooseFirst');return;}
- return command(()=>startMonitoring(ids));
+ return command(()=>startMonitoring(ids,$('site-share').checked));
 };
 $('stop').onclick=()=>command(stopMonitoring);
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.housingWatchV1)refresh();});
@@ -77,19 +78,38 @@ async function setupWebsite(){
  const toggle=$('site-share'),back=$('site-return');
  if(!toggle)return;
  $('site-label').textContent=websiteText('watchConnect');
- $('site-privacy').textContent=websiteText('watchPrivacy');
+ $('site-privacy').textContent=t('localShareHelp');
  back.textContent=websiteText('watchReturn')+' ↗';
  const tabs=await chrome.tabs.query({url:'http://127.0.0.1/*'}).catch(()=>[]);
  if(tabs.some(tab=>tab.url?.startsWith('http://127.0.0.1:4187/')))back.href='http://127.0.0.1:4187/';
- else{back.href='index.html';back.textContent=websiteText('openLocalListings')+' ↗';}
- toggle.checked=(await chrome.storage.local.get('showOnAHI')).showOnAHI===true;
- back.hidden=!toggle.checked;
- toggle.disabled=false;
+ else back.href='https://amsterdam-housing-intelligence.housing-watch.workers.dev/';
+ const values=await chrome.storage.local.get(['showOnAHI','housingWatchV1']);
+ // Default only for a new start. Never silently link an existing running session.
+ toggle.checked=values.showOnAHI??!values.housingWatchV1?.enabled;
+ const update=()=>{
+  back.hidden=!toggle.checked;
+  $('start').textContent=t(toggle.checked?'startConnected':'start');
+  toggle.disabled=false;
+  ready=true;
+  void refresh();
+ };
+ update();
+ // A welcome tab can outlive the toolbar popup. Keep explicit opt-outs in sync.
+ chrome.storage.onChanged.addListener((changes,area)=>{
+  if(area!=='local'||!changes.showOnAHI)return;
+  toggle.checked=changes.showOnAHI.newValue===true;
+  update();
+ });
  toggle.onchange=async()=>{
+  ready=false;
   toggle.disabled=true;
-  try{await chrome.storage.local.set({showOnAHI:toggle.checked});}
+  $('start').disabled=true;
+  try{
+   await chrome.storage.local.set({showOnAHI:toggle.checked});
+   if(toggle.checked)void connectOpenWebsites().catch(()=>{});
+  }
   catch{toggle.checked=!toggle.checked;}
-  finally{toggle.disabled=false;back.hidden=!toggle.checked;}
+  finally{update();}
  };
 }
 void setupWebsite().catch(()=>{$('site-privacy').textContent=websiteText('localError');});

@@ -19,14 +19,19 @@ try{
  const page=await ctx.newPage();
  page.setDefaultTimeout(12000);
  await page.goto(url);
- await page.getByText('Extension installed',{exact:false}).waitFor();
- await popup.locator('#site-share').check();
+ await page.locator('.paired h2').filter({hasText:'Extension installed'}).waitFor();
+ await popup.locator('#start').click();
+ await popup.waitForSelector('#status:not([data-state=stopped])');
+ assert.ok(await popup.locator('#site-share').isChecked());
+ await page.bringToFront();
+ await page.locator('.paired').filter({hasText:'Extension connected'}).waitFor();
+ await popup.locator('#stop').click();
  await page.bringToFront();
  await page.locator('.paired').filter({hasText:'Connected · start'}).waitFor();
  // Feed isolated state transitions through the real service worker and content script.
  const set=async phase=>popup.evaluate(async phase=>{
   const now=Date.now();
-  const site={tabId:123,pendingSince:now-3000,sessionStart:now-5000,lastChecked:phase==='pending'?0:now,lastGood:now,
+  const site={tabId:123,pendingSince:now-3000,sessionStart:now-5000,lastChecked:phase==='pending'?0:now,lastGood:phase==='paused'?now-90000:phase==='pending'?0:now,
    paused:phase==='paused',plans:{test:{name:'Test studio',sourceId:'1101760',status:'unavailable',checkedAt:now}}};
   await chrome.storage.local.set({housingWatchV1:{enabled:true,settings:{targetIds:['domain'],interval:60},sites:{domain:site},events:[]}});
  },phase);
@@ -36,10 +41,19 @@ try{
  await set('checked');
  await page.waitForFunction(()=>document.querySelectorAll('.room-card .device-check').length===1);
  assert.doesNotMatch(await page.locator('.room-card .device-check').innerText(),/Checking/);
+ const success=page.locator('.building-heading time').first();
+ await success.waitFor();
+ const at=await popup.evaluate(async()=>(await chrome.storage.local.get('housingWatchV1')).housingWatchV1.sites.domain.lastGood);
+ assert.equal(await success.getAttribute('datetime'),new Date(at).toISOString());
+ assert.match(await success.innerText(),/\d+:\d+:\d+.*Amsterdam/);
+ await page.reload();
+ await success.waitFor();
+ assert.equal(await success.getAttribute('datetime'),new Date(at).toISOString());
  await set('paused');
  await page.locator('.building-heading .availability').filter({hasText:'Paused'}).waitFor();
+ assert.equal(await page.locator('.building-heading time').count(),2);
  await popup.locator('#site-share').uncheck();
  await page.bringToFront();
  await page.waitForFunction(()=>!document.querySelector('.device-check'));
- console.log('PASS installed, opt-in, pending, matched room, pause, disconnect');
+ console.log('PASS installed, one-click, stop, timestamp preservation, pending, matched room, pause, disconnect');
 }finally{await ctx?.close();await rm(dir,{recursive:true,force:true});}

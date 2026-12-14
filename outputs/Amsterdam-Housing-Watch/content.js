@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const adapter = globalThis.CanvasWatch?.matches(location.href)?globalThis.CanvasWatch:Object.values(HousingProviders).find(p => p.matches(location.href));
+  const adapter = globalThis.CanvasWatch?.matches(location.href)?globalThis.CanvasWatch:Object.values({...HousingProviders,...globalThis.PageWatches}).find(p => p.matches(location.href));
   if (!adapter) return;
   const site = adapter.id;
   let timer,authorized=false,sampleTask=null,cached=null,cacheKey=null,cacheAt=0;

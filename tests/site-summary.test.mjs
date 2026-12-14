@@ -20,3 +20,29 @@ test('checking only while a selected tab is loading, no history or secrets',()=>
  s.sites.domain.errorType='network';assert.equal(read().status,'watchFailed');
  s.enabled=false;assert.deepEqual(siteSummary(s),{enabled:false,rows:[]});
 });
+test('website shows actual source times, drops stale room claims and preserves success on error',()=>{
+ const now=900000;
+ const source={tabId:33,lastChecked:now,lastGood:now,plans:{p:{name:'Test studio',sourceId:'1101760',status:'unavailable',checkedAt:now}}};
+ const s={enabled:true,settings:{targetIds:['domain'],interval:60},sites:{domain:source}};
+ const read=(at=now)=>siteSummary(s,at).rows[0];
+ assert.equal(read().lastCheck,now);
+ assert.equal(read().lastSuccess,now);
+ assert.equal(read().status,'watchChecked');
+ assert.equal(Object.values(read().rooms)[0],'noOpeningSeen');
+ assert.deepEqual(read(now+180001).rooms,{});
+ source.errorType='verification';source.paused=true;source.lastChecked=now+10;
+ assert.equal(read(now+10).lastSuccess,now);
+ assert.equal(read(now+10).lastCheck,now+10);
+ assert.equal(read(now+10).status,'watchPaused');
+ assert.equal(read(now).lastCheck,null);
+});
+test('first connection only attaches to missing AHI top-level receivers',async t=>{
+ const {connectOpenWebsites}=await import('../outputs/Amsterdam-Housing-Watch/monitoring/site-summary.js');
+ const seen=[],injected=[];
+ const urls=['http://127.0.0.1:4187/#/atlas','https://amsterdam-housing-intelligence.housing-watch.workers.dev/index.html','http://127.0.0.1:8765/','https://example.com/','http://127.0.0.1:4187/other'];
+ globalThis.chrome={tabs:{query:async()=>urls.map((url,id)=>({id,url})),sendMessage:async id=>{seen.push(id);if(id===0)return true;throw Error('no receiver');}},scripting:{executeScript:async spec=>injected.push(spec)}};
+ t.after(()=>delete globalThis.chrome);
+ await connectOpenWebsites();
+ assert.deepEqual(seen,[0,1]);
+ assert.deepEqual(injected,[{target:{tabId:1,frameIds:[0]},files:['website-status.js']}]);
+});

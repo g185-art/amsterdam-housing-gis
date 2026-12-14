@@ -47,7 +47,7 @@ function render(){
  $('latest').replaceChildren(...(s.available.length?s.available.map(p=>{const row=el('p',`${p.property} · ${p.name} · ${t('available')} · `);row.append(link(t('apply'),officialLink(p.bookingUrl,p.target)||TARGETS[p.target].applicationUrl));return row;}):[el('p',t('none'))]));
  $('cards').replaceChildren(...s.rows.map(r=>{const card=el('article',null,'card');card.append(el('h2',r.name),el('p',t(r.status),'meta'),el('p',`${t('lastCheck')}: ${time(r.lastCheck)}`,'meta'),el('p',`${t('lastSuccess')}: ${time(r.lastSuccess)}`,'meta'));
  for(const hint of r.hints)card.append(link(t('reviewOpening')+' · '+hint.name,hint.url));
- if(r.pageOnly)card.append(el('p',t(r.pageSignal||'pageOnly'),'important'));
+ if(r.pageOnly)card.append(el('p',t(r.pageSignal==='noticeOnly'?'pageOnly':r.pageSignal||'pageOnly'),'important'));
  if(r.paused||r.errorType)card.append(el('p',issueLabel(r.errorType,r.restriction),'important'));
  if(TARGETS[r.id]?.status==='experimental')card.append(el('p',t('experimental'),'important'));
  for(const p of r.plans){const row=el('p',`${p.name} · ${r.status==='healthy'?t(TARGETS[r.id]?.status==='experimental'?'experimentShort':p.status):t('stale')} · ${p.rent || t('unknown')}`);card.append(row);}

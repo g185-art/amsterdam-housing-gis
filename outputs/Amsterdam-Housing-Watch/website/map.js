@@ -11,13 +11,22 @@ export function createAtlasMap(element,onSelect){
  return {
   update(buildings){
    layer.clearLayers();const points=[];
+   const grouped=new Map();
+   for(const b of buildings){
+    const key=[b.latitude,b.longitude].join(',');
+    if(!grouped.has(key))grouped.set(key,[]);
+    grouped.get(key).push(b);
+   }
    for(const b of buildings){
     if(!Number.isFinite(b.latitude)||!Number.isFinite(b.longitude))continue;
     const point=[b.latitude,b.longitude];points.push(point);
     const label=document.createElement('span');label.textContent=b.name;
     const status=b.signal==='confirmed'?t('confirmedListing'):b.signal==='hint'?t('leadCheck'):'';
     if(status)label.textContent+=' · '+status;
-    const icon=L.divIcon({className:'ahi-pin '+(b.signal||''),html:'<span></span>',iconSize:[22,22],iconAnchor:[11,11]});
+    // Spread overlapping icons in pixels without changing source coordinates.
+    const group=grouped.get(point.join(','));
+    const offset=(group.indexOf(b)-(group.length-1)/2)*26;
+    const icon=L.divIcon({className:'ahi-pin '+(b.signal||''),html:'<span></span>',iconSize:[22,22],iconAnchor:[11-offset,11]});
     const marker=L.marker(point,{icon,title:label.textContent,alt:label.textContent}).bindTooltip(label).addTo(layer);
     marker.on('click',()=>onSelect(b.building_id));
    }

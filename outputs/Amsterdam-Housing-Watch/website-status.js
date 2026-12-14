@@ -2,6 +2,8 @@
 (()=>{
  if(top!==window||!['http://127.0.0.1:4187','https://amsterdam-housing-intelligence.housing-watch.workers.dev'].includes(location.origin)||
     !['/','/index.html'].includes(location.pathname))return;
+ if(globalThis.ahiStatusAttached)return;
+ globalThis.ahiStatusAttached=true;
  let busy=false;
  async function send(){
   if(busy||document.hidden)return;
@@ -12,6 +14,12 @@
    if(result?.linked!==undefined)window.postMessage({channel:'ahi-site-status-1',...result},location.origin);
   }catch{}finally{busy=false;}
  }
+ chrome.runtime.onMessage.addListener((message,sender,reply)=>{
+  if(sender.id!==chrome.runtime.id||message?.type!=='ahi-refresh-status')return false;
+  reply(true);
+  void send();
+  return false;
+ });
  chrome.storage.onChanged.addListener((changes,area)=>{
   if(area==='local'&&(changes.housingWatchV1||changes.showOnAHI))void send();
  });

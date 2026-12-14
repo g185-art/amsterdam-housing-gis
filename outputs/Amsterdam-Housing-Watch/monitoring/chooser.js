@@ -24,7 +24,7 @@ export function chooser(container){
     input.disabled=enabled;
     const row=rows.find(x=>x.id===input.value);
     const label=target.pageOnly?t('pageOnly'):input.value.startsWith('xior-')?t('experimentShort'):'';
-    hint.textContent=enabled&&row ? (row.hints?.length?t('reviewOpening'):row.errorType?issueLabel(row.errorType,row.restriction):row.pageSignal?t(row.pageSignal):row.status==='healthy'?t(input.value.startsWith('xior-')?'experimentShort':'healthy'):row.lastSuccess?t('degraded'):t('popupStarting')) : label;
+    hint.textContent=enabled&&row ? (row.hints?.length?t('reviewOpening'):row.errorType?issueLabel(row.errorType,row.restriction):row.pageSignal?t(row.pageSignal==='noticeOnly'?'pageOnly':row.pageSignal):row.status==='healthy'?t(input.value.startsWith('xior-')?'experimentShort':'healthy'):row.lastSuccess?t('degraded'):t('popupStarting')) : label;
     if(enabled&&row?.lastSuccess)hint.textContent+=' · '+t('lastSuccess')+' '+new Date(row.lastSuccess).toLocaleString();
    }
    last=key;

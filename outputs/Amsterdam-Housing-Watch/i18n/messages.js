@@ -1,4 +1,6 @@
 export const messages={
+startConnected:{en:'Start monitoring & connect to AHI','zh-CN':'启动监测并连接 AHI 网站',nl:'Start monitoring en verbind met AHI'},
+localShareHelp:{en:'Only the AHI website in this browser profile receives read-only check results and times. Uncheck to disconnect at any time.','zh-CN':'仅向本浏览器当前用户的 AHI 网页提供只读检查结果和时间。随时取消勾选即可断开。',nl:'Alleen de AHI-website in dit browserprofiel kan de resultaten en tijdstippen lezen. Vink uit om de verbinding te verbreken.'},
 issue_partial:{en:'Partial page · check the source','zh-CN':'部分房型未知，请查看官网',nl:'Onvolledige gegevens · bekijk de bron'},
 experimentShort:{en:'Experimental','zh-CN':'实验性',nl:'Experimenteel'},
 reviewTitle:{en:'Check the booking page · no unit confirmed','zh-CN':'请核对官网预订提示，尚未确认具体空房',nl:'Bekijk de boekingspagina · geen kamer bevestigd'},

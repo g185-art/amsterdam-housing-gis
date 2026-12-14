@@ -5,10 +5,10 @@ import {mkdtemp,rm,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {OPTIONS} from '../outputs/Amsterdam-Housing-Watch/config.js';
+import {OPTIONS,DEFAULT_SETTINGS} from '../outputs/Amsterdam-Housing-Watch/config.js';
 import {packageExtension} from '../scripts/package-extension.mjs';
 const loaded=new Map();
-const ids=Object.keys(OPTIONS),counts=new Map(ids.map(k=>[k,0]));
+const ids=DEFAULT_SETTINGS.targetIds,counts=new Map(ids.map(k=>[k,0]));
 assert.equal(ids.length,7);
 function fixture(key){
  if(key==='domain')return '<div id="floorPlanDataContainer"><div id="FP_Detail_111"><p data-selenium-id="FloorPlanName">Offline Studio</p><div data-selenium-id="Apply_111">Not available</div></div></div>';

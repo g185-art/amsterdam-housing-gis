@@ -1,17 +1,19 @@
 {
   "manifest_version": 3,
   "name": "Amsterdam Housing Intelligence",
-  "version": "1.5.5",
+  "version": "1.5.6",
   "description": "Housing monitoring, official application navigation, observation history and GIS intelligence.",
   "minimum_chrome_version": "116",
   "permissions": [
     "storage",
+    "scripting",
     "alarms",
     "notifications",
     "offscreen",
     "webRequest"
   ],
   "host_permissions": [
+    "https://amsterdam-housing-intelligence.housing-watch.workers.dev/*",
     "https://southeast-thisisourdomain.securerc.co.uk/*",
     "https://new-ourcampus-amsterdam-diemen-rentcafewebsiteuk.securerc.co.uk/*",
     "https://api.pdok.nl/*",
@@ -19,7 +21,10 @@
     "https://studentexperience.com/*",
     "https://www.xiorstudenthousing.eu/*",
     "http://127.0.0.1/*",
-    "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen"
+    "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen",
+    "https://codomo.eu/homes/nl/en",
+    "https://www.thesocialhub.co/amsterdam-city/student-stay/",
+    "https://www.thesocialhub.co/amsterdam-west/student-stay/"
   ],
   "background": {
     "service_worker": "background.js",
@@ -44,9 +49,16 @@
         "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/*",
         "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/*",
         "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/*",
-        "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen"
+        "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen",
+        "https://codomo.eu/homes/nl/en",
+        "https://www.thesocialhub.co/amsterdam-city/student-stay/",
+        "https://www.thesocialhub.co/amsterdam-west/student-stay/",
+        "https://studentexperience.com/locations/5/amsterdam-amstel",
+        "https://studentexperience.com/locations/4/amsterdam-ndsm",
+        "https://studentexperience.com/locations/3/amsterdam-zuidas"
       ],
       "js": [
+        "providers/page-sources.js",
         "model/listing.js",
         "providers/rentcafe.js",
         "providers/our-domain.js",

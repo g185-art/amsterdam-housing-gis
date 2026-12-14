@@ -19,7 +19,7 @@ try{
  const site=await browser.newPage({viewport:{width:390,height:844}});
  await site.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
  await site.goto(origin);
- await site.waitForSelector('#connection.disconnected',{timeout:8000});
+ await site.waitForSelector('body[data-device-site] #get-extension',{timeout:8000});
  for(const language of ['en','nl','zh-CN']){
   await site.selectOption('#language',language);
   assert.equal(await site.locator('.local-access a[download]').count(),1);
@@ -31,9 +31,8 @@ try{
  assert.ok(await site.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await fs.mkdir('work/local-extension',{recursive:true});
  await site.screenshot({path:'work/local-extension/download.png'});
- const pending=site.waitForEvent('download',{timeout:8000});
- await site.locator('.local-access a[download]').click();
- await (await pending).saveAs(zip);
+ const [download]=await Promise.all([site.waitForEvent('download',{timeout:20000}),site.locator('#get-extension').click({timeout:10000})]);
+ await download.saveAs(zip);
  assert.deepEqual(await fs.readFile(zip),await fs.readFile('work/website-dist/website/ahi-extension.zip'));
  await site.goto(origin+'/#/monitoring');
  await site.waitForSelector('.monitor-grid');
@@ -41,7 +40,7 @@ try{
  await browser.close();browser=null;
  execFileSync('unzip',['-q',zip,'-d',ext]);
  const manifest=JSON.parse(await fs.readFile(join(ext,'manifest.json')));
- assert.equal(manifest.version,'1.5.1');
+ assert.equal(manifest.version,'1.5.6');
  ctx=await chromium.launchPersistentContext(join(tmp,'profile'),{headless:false,args:[...flags,'--disable-extensions-except='+ext,'--load-extension='+ext]});
  const external=[];
  await ctx.route(/^https?:/,r=>{const req=r.request(),url=new URL(req.url());
@@ -51,7 +50,7 @@ try{
  const base=new URL('.',worker.url()).href;
  const welcome=ctx.pages().find(p=>p.url()===base+'popup.html?welcome')||await ctx.waitForEvent('page',{predicate:p=>p.url()===base+'popup.html?welcome',timeout:8000});
  await welcome.waitForSelector('body.welcome #status[data-state=stopped]');
- assert.equal(await welcome.locator('input:checked').count(),0);
+ assert.equal(await welcome.locator('input[name=target]:checked').count(),7);
  await welcome.selectOption('#language','zh-CN');
  await welcome.waitForSelector('html[lang=zh-CN] #status[data-state=stopped]');
  await welcome.locator('body').screenshot({path:'work/local-extension/welcome.png'});
@@ -61,8 +60,9 @@ try{
  const popup=await ctx.newPage();
  await popup.goto(base+'popup.html');
  await popup.waitForSelector('#status[data-state=stopped]',{timeout:8000});
- assert.equal(await popup.locator('input[name=target]').count(),7);
- assert.equal(await popup.locator('input[name=target]:checked').count(),0);
+ assert.equal(await popup.locator('input[name=target]').count(),18);
+ assert.equal(await popup.locator('input[name=target]:checked').count(),7);
+ for(const input of await popup.locator('input[name=target]').all())await input.uncheck();
  await popup.click('#start');
  assert.match(await popup.innerText('#detail'),/Select at least one/);
  await popup.check('input[value=domain]');
@@ -74,9 +74,9 @@ try{
  const dashboard=await ctx.newPage();
  await dashboard.goto(base+'dashboard.html');
  await dashboard.waitForSelector('#selection input[name=target]');
- assert.equal(await dashboard.locator('#selection input[name=target]').count(),7);
- assert.match(await dashboard.innerText('#summary'),/targets: 0/i);
- await dashboard.check('#choices input[value=domain]');
+ assert.equal(await dashboard.locator('#selection input[name=target]').count(),18);
+ assert.match(await dashboard.innerText('#summary'),/targets: 7/i);
+ for(const input of await dashboard.locator('#selection input[name=target]:not([value=domain])').all())await input.uncheck();
  assert.match(await dashboard.innerText('#summary'),/targets: 1/i);
  await dashboard.screenshot({path:'work/local-extension/monitor.png'});
  await dashboard.close();

@@ -60,6 +60,7 @@ popup.html
 popup.js
 profile-schema.js
 providers/canvas.js
+providers/page-sources.js
 providers/index.js
 providers/our-campus.js
 providers/our-domain-diemen.js
