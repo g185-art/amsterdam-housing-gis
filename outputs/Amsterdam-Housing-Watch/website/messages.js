@@ -1,5 +1,13 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+installMissing:['No extension connected in this browser','当前浏览器尚未连接扩展','Geen extensie verbonden in deze browser'],
+installNext:['Next: load the extracted folder','下一步 · 加载解压后的文件夹','Volgende stap · laad de uitgepakte map'],
+installAgain:['Download again','重新下载','Opnieuw downloaden'],
+installDetect:['Already installed? Reconnect this tab','已安装？重新连接此页','Al geïnstalleerd? Verbind dit tabblad opnieuw'],
+installZip:['Downloading the ZIP does not install AHI. In Finder, double-click it and select the folder containing manifest.json in the next step.','下载 ZIP 后还需安装。在 Finder 中双击解压，下一步选择包含 manifest.json 的文件夹。','Een ZIP downloaden installeert AHI nog niet. Pak het bestand uit en kies straks de map met manifest.json.'],
+previewSignal:['Minervahaven · Automatic refresh every minute · Check with provider','Minervahaven · 每分钟自动刷新 · 线索需官网确认','Minervahaven · Elke minuut automatisch vernieuwd · Controleer bij de verhuurder'],
+previewLeadOnly:['No fresh lead. This page retries every minute. Source monitoring is unconfirmed.','暂无新鲜线索。页面每分钟重试，来源监测状态未确认。','Geen recente tip. De pagina probeert het elke minuut opnieuw. Bronstatus onbekend.'],
+
 watchConnect:['Show my monitoring status on the AHI website','在 AHI 网站显示我的监测状态','Toon mijn monitorstatus op de AHI-website'],
 watchPrivacy:['Only building and room check results are shared with the AHI page in this browser. Refresh that page after installation.','仅向此浏览器内的 AHI 页面提供公寓和房型检查状态。安装后刷新原网页。','Alleen gebouw- en kamerstatus wordt gedeeld met de AHI-pagina in deze browser. Vernieuw de pagina na installatie.'],
 watchChecking:['Checking…','正在检查…','Bezig met controleren…'],

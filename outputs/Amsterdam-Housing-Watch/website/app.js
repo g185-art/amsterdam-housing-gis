@@ -27,6 +27,8 @@ const fact=(label,content)=>`<div class="fact"><dt>${esc(t(label))}</dt><dd>${es
 function route(){const parts=location.hash.slice(1).split('/').filter(Boolean);let id=null;try{id=decodeURIComponent(parts[1]||'');}catch{}return {page:parts[0]||'listings',id};}
 function badge(status){return `<span class="badge ${esc(status?.toLowerCase()||'neutral')}">${esc(t(status||'noMonitor'))}</span>`;}
 let pairing=null,pairTimer,phaseTimer;
+let downloaded=false,returnAfter=0;
+try{downloaded=sessionStorage.getItem('ahi-download')==='1.5.5';}catch{}
 const pairLabels=new Set(['watchChecking','watchPaused','watchWaiting','watchChecked','watchFailed','watchPartial','pageWatch','watchReview','noOpeningSeen']);
 function localLabel(id,roomId){
  const row=pairing?.rows?.find(r=>r.id===id);
@@ -52,10 +54,12 @@ if(document.body.dataset.publicSite){
   if(data.linked&&(!Array.isArray(data.rows)||data.rows.length>7||data.rows.some(r=>!r||!pairLabels.has(r.status))))return;
   clearTimeout(pairTimer);
   pairTimer=setTimeout(()=>updatePairing(null),16000);
+  returnAfter=0;
   updatePairing(data.linked?{linked:true,enabled:data.enabled===true,rows:data.rows}:{linked:false});
  });
 }
 function availability(b){const local=localLabel(b.building_id);
+ if(!local&&b.building_id==='se-minervahaven'&&activeLead()&&!snapshot)return t('leadCheck');
  const a=buildingAvailability(snapshot,b.building_id);if(local)return a.kind==='available'?t('available',{count:a.listings.length})+' · '+local:local;return a.kind==='available'?t('available',{count:a.listings.length}):a.kind==='noConfirmed'?t('noConfirmed'):t('availabilityUnknown');}
 function navigation(){
  document.documentElement.lang=getLanguage();
@@ -72,7 +76,7 @@ function navigation(){
  document.getElementById('footer').textContent=t('footer');
  const status=document.getElementById('connection');
  let label=connection;
- if(connection==='disconnected'&&document.body.dataset.publicSite)label=document.body.dataset.preview?'previewOnly':'sharedError';
+ if(connection==='disconnected'&&document.body.dataset.publicSite)label=document.body.dataset.preview?(activeLead()?'previewSignal':'previewLeadOnly'):'sharedError';
  if(extensionPage&&connection==='disconnected')label='localError';
  if(connection==='connected'){
   const rows=snapshot.monitorStatus;
@@ -191,7 +195,7 @@ async function refreshLead(){
 function clue(b){
  if(b?.building_id!=='se-minervahaven'||!activeLead())return '';
  return `<article class="room-lead"><span class="lead-tag">◇ ${esc(t('leadCheck'))}</span>
- <h3>${esc(b.name)}</h3><p>${esc(t('leadDetail',{count:lead.remaining}))} · ${esc(date(new Date(lead.observedAt).toISOString()))}</p>
+ <h3>${esc(b.name)}</h3><p>${esc(t('leadDetail',{count:lead.remaining}))} · ${esc(new Intl.DateTimeFormat(getLanguage(),{dateStyle:'medium',timeStyle:'long',timeZone:'Europe/Amsterdam'}).format(lead.observedAt))}</p>
  ${link(b.application_url,t('source'))}</article>`;
 }
 function coverage(){
@@ -232,11 +236,13 @@ function localAccess(){
   <a class="button primary" href="#/monitoring">${esc(t('monitoring'))} →</a></div></section>`;
  }
  return `<section class="local-access setup"><div>
- <h2>${esc(t('watchPackage'))}</h2><p>${esc(t('installLead'))} · v1.5.5</p>
- <a class="button primary" href="website/ahi-extension.zip" download="AHI-1.5.5.zip">↓ ${esc(t('downloadLocal'))}</a>
- <ol><li>${esc(t('unpackStep'))}</li>
+ <strong class="setup-state" role="status">${esc(t('installMissing'))}</strong>
+ <h2>${esc(t(downloaded?'installNext':'watchPackage'))}</h2><p>${esc(t('installLead'))} · v1.5.5</p>
+ <a id="get-extension" class="button ${downloaded?'':'primary'}" href="website/ahi-extension.zip" download="AHI-1.5.5.zip">↓ ${esc(t(downloaded?'installAgain':'downloadLocal'))}</a>
+ <ol><li>${esc(t('installZip'))}</li>
  <li>${esc(t('watchOpen'))}<br><code>chrome://extensions</code> <button type="button" id="copy-address">${esc(t('watchCopy'))}</button><br>${esc(t('loadStep'))}</li>
  <li>${esc(t('watchGuide'))}</li></ol>
+ <button id="reconnect-tab" type="button">${esc(t('installDetect'))}</button>
  <details data-state="local-install"><summary>${esc(t('setupSteps'))}</summary>
  <p>${esc(t('checkHelp'))}</p><p>${esc(t('localPrivacy'))}</p></details></div></section>`;
 }
@@ -375,6 +381,14 @@ async function refreshLive(){
  finally{await signalRead;loading=false;scheduleExpiry();renderPreservingView();}
 }
 main.addEventListener('click',async e=>{
+ if(e.target.id==='get-extension'){
+  downloaded=true;
+  returnAfter=Date.now();
+  try{sessionStorage.setItem('ahi-download','1.5.5');}catch{}
+  setTimeout(renderPreservingView,0);
+  return;
+ }
+ if(e.target.id==='reconnect-tab'){location.reload();return;}
  if(e.target.id!=='copy-address')return;
  const button=e.target;
  try{await navigator.clipboard.writeText('chrome://extensions');button.textContent=t('watchCopied');}
@@ -384,7 +398,18 @@ document.querySelector('.skip-link').onclick=e=>{e.preventDefault();main.focus({
 window.addEventListener('hashchange',()=>{historyLimit=30;void refreshMonitoring();if(route().page==='map')view='map';else if(route().page==='atlas')view='list';render();main.focus({preventScroll:true});window.scrollTo(0,0);});
 window.addEventListener('resize',()=>map?.resize());
 document.getElementById('language').onchange=e=>{setLanguage(e.target.value);render();};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLive();});
+function checkReturn(event){
+ if(document.hidden)return;
+ // A newly installed content script needs a new document. Only reload once
+ // after a user-initiated download, never while editing a form or filters.
+ if(returnAfter&&!pairing&&Date.now()-returnAfter>5000&&Date.now()-returnAfter<900000&&
+    ['listings','monitoring'].includes(route().page)&&!listingSearch&&!listingProvider&&!listingState){
+  returnAfter=0;location.reload();return;
+ }
+ if(event.type==='visibilitychange')refreshLive();
+}
+document.addEventListener('visibilitychange',checkReturn);
+window.addEventListener('focus',checkReturn);
 // Re-evaluate freshness even without a successful refresh; read-only, never starts monitoring.
 setInterval(()=>{if(!document.hidden)refreshLive();},60000);
 await loadCatalog();

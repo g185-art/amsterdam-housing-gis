@@ -147,3 +147,7 @@
 .discovery-entry:has(.setup) .page-heading{align-self:center}
 .discovery-entry:has(.setup) .page-heading:after{inset:-15rem 0}
 .device-check,.paired h2{color:#085e48;font-weight:650}
+
+.setup-state{display:block;color:#605010;font-size:.88rem;margin-bottom:.5rem}
+.setup #reconnect-tab{background:white;color:var(--ink);border:1px solid var(--green);margin:.4rem 0;padding:.65rem .8rem}
+.setup #get-extension:not(.primary){color:var(--ink);background:white}
