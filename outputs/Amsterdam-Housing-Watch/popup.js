@@ -72,3 +72,24 @@ $('start').onclick=()=>{
 $('stop').onclick=()=>command(stopMonitoring);
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.housingWatchV1)refresh();});
 const timer=setInterval(refresh,2000);addEventListener('pagehide',()=>clearInterval(timer));refresh();
+
+async function setupWebsite(){
+ const toggle=$('site-share'),back=$('site-return');
+ if(!toggle)return;
+ $('site-label').textContent=websiteText('watchConnect');
+ $('site-privacy').textContent=websiteText('watchPrivacy');
+ back.textContent=websiteText('watchReturn')+' ↗';
+ const tabs=await chrome.tabs.query({url:'http://127.0.0.1/*'}).catch(()=>[]);
+ if(tabs.some(tab=>tab.url?.startsWith('http://127.0.0.1:4187/')))back.href='http://127.0.0.1:4187/';
+ else{back.href='index.html';back.textContent=websiteText('openLocalListings')+' ↗';}
+ toggle.checked=(await chrome.storage.local.get('showOnAHI')).showOnAHI===true;
+ back.hidden=!toggle.checked;
+ toggle.disabled=false;
+ toggle.onchange=async()=>{
+  toggle.disabled=true;
+  try{await chrome.storage.local.set({showOnAHI:toggle.checked});}
+  catch{toggle.checked=!toggle.checked;}
+  finally{toggle.disabled=false;back.hidden=!toggle.checked;}
+ };
+}
+void setupWebsite().catch(()=>{$('site-privacy').textContent=websiteText('localError');});

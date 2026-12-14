@@ -1,3 +1,4 @@
+import {websiteSender,siteSummary} from './monitoring/site-summary.js';
 import {canonicalRoomId} from './model/v0-projection.js';
 import {TARGETS as alertTargets} from './providers/registry.js';
 import {matchesFocus,validateFocus} from './notifications/focus.js';
@@ -328,7 +329,7 @@ async function command(message) {
         else{r.paused=false;r.nextAt=0;}}
       log(s,'validation-run','system','已开始对全部监测目标进行即时验证。');break;
     }
-    case "monitoring-status": return controllerStatus(s);
+    case "monitoring-status": return {...controllerStatus(s),siteSummary:siteSummary(s)};
     case "get-history": {
       if(!SITES[message.site]) throw new Error('未知站点');
       const history=await readHistory(message.site);
@@ -451,6 +452,13 @@ async function command(message) {
   return {ok:true};
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if(message?.type==='website-status'){
+    if(!websiteSender(sender))return false;
+    chrome.storage.local.get(['showOnAHI',STORE]).then(data=>{
+      respond(data.showOnAHI===true?{linked:true,...siteSummary(data[STORE])}:{linked:false});
+    }).catch(()=>respond(null));
+    return true;
+  }
   if (message?.target === "offscreen") return false;
   if(message?.type==='housing-data-v0'){
     const allowed=['index.html','gis.html','dashboard.html','history.html','validation.html'].some(page=>sender.url?.split('#')[0]===chrome.runtime.getURL(page));

@@ -138,3 +138,12 @@
  .discovery-entry .local-access h2{font-size:1.15rem}
  .site-header nav a[aria-current]{padding:5px 9px}
 }
+
+.setup ol{font-size:.87rem;margin:.35rem 0}
+.setup li{padding-block:.46rem}
+.setup #copy-address{padding:.2rem .5rem;margin:.25rem 0;background:#fff;border:1px solid #9fcab8;font-size:.8rem}
+.setup code{overflow-wrap:anywhere}
+.setup .button.primary{background:#06523f;color:white;font-weight:750}
+.discovery-entry:has(.setup) .page-heading{align-self:center}
+.discovery-entry:has(.setup) .page-heading:after{inset:-15rem 0}
+.device-check,.paired h2{color:#085e48;font-weight:650}

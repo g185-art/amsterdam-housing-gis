@@ -24,3 +24,9 @@ html:has(.welcome){background:#e9efe4}
 body.welcome{margin:5vh auto;width:min(460px,95vw);padding:24px;border-radius:18px;box-shadow:0 8px 36px #183b3810}
 .welcome #welcome-note{font-size:14px;line-height:1.6;margin:12px 0}
 .welcome label{padding:7px 0}
+
+.site-pair{padding:10px 12px;background:#e2f1e7;border-radius:12px;margin:10px 0}
+.site-pair label{display:flex;align-items:center;gap:7px;font-weight:650;cursor:pointer}
+.site-pair small{display:block;color:#39574f;line-height:1.5}
+.site-pair a[hidden]{display:none}
+.welcome .actions{position:sticky;bottom:0;background:#f7f8f2;padding-block:10px}

@@ -102,3 +102,5 @@ website/photos/ourdomain-north.jpg
 website/photos/social-city.jpg
 website/property-photos.js
 website/site.css
+monitoring/site-summary.js
+website-status.js
