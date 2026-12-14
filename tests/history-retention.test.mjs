@@ -47,16 +47,19 @@ test('first migration keeps actual samples from today, never redates them',()=>{
 test('restart catches up, retries a failed write, preserves settings and unsent queue',async t=>{
   t.mock.method(Date,'now',()=>Date.parse(today));
   const key='housingHistoryV1:domain';
-  const saved={[key]:old,housingWatchV1:{enabled:true,events:[{at:yesterday},{at:today}]},housingSyncQueueV1:{records:[1]}};
+  const other='housingHistoryV1:campus';
+  const saved={[key]:old,[other]:emptyHistory('campus'),housingWatchV1:{enabled:true,events:[{at:yesterday},{at:today}]},housingSyncQueueV1:{records:[1]}};
   let alarm,writes=0;
   globalThis.chrome={storage:{local:{get:async k=>({[k]:saved[k]}),set:async patch=>{
     if(++writes===1)throw Error('interrupted');
     Object.assign(saved,patch);
   }}},alarms:{get:async()=>alarm,create:async(name,opts)=>{assert.equal(name,DAILY);alarm={scheduledTime:opts.when};}}};
   t.after(()=>delete globalThis.chrome);
-  const maintain=dailyMaintenance(['domain']);
+  const maintain=dailyMaintenance(['domain','campus']);
   await maintain();
   assert.equal(saved[key],old);
+  assert.equal(saved[other].retentionDay,dayOf(today));
+  assert.deepEqual(saved.housingWatchV1.events,[{at:today}]);
   assert.equal(saved.housingHistoryCleanDay,undefined);
   await maintain();
   assert.equal(alarm.scheduledTime,nextMidnight(Date.now()));
@@ -64,6 +67,6 @@ test('restart catches up, retries a failed write, preserves settings and unsent 
   assert.deepEqual(saved.housingWatchV1,{enabled:true,events:[{at:today}]});
   assert.deepEqual(saved.housingSyncQueueV1,{records:[1]});
   const count=writes;
-  await dailyMaintenance(['domain'])();
+  await dailyMaintenance(['domain','campus'])();
   assert.equal(writes,count);
 });

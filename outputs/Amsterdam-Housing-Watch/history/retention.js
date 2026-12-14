@@ -57,19 +57,26 @@ export function dailyMaintenance(providers){
       const marker='housingHistoryCleanDay';
       if((await area.get(marker))[marker]!==day){
         // Serialized with all reports. Retry incomplete sweeps after interruption.
+        let incomplete=false;
         for(const provider of providers){
-          const key='housingHistoryV1:'+provider;
-          const h=(await area.get(key))[key];
-          if(!h)continue;
-          if(h.schema_version!==1 || h.provider!==provider)throw Error('Unexpected history schema');
-          const next=retainDay(h,day);
-          if(next!==h)await area.set({[key]:next});
+          try{
+            const key='housingHistoryV1:'+provider;
+            const h=(await area.get(key))[key];
+            if(!h)continue;
+            if(h.schema_version!==1 || h.provider!==provider)throw Error('Unexpected history schema');
+            const next=retainDay(h,day);
+            if(next!==h)await area.set({[key]:next});
+          }catch{
+            incomplete=true;
+            console.warn("History cleanup deferred for",provider);
+          }
         }
         const {housingWatchV1:watch}=await area.get('housingWatchV1');
         if(watch?.events){
           const events=watch.events.filter(e=>dayOf(e.at)>=day);
           if(events.length!==watch.events.length)await area.set({housingWatchV1:{...watch,events}});
         }
+        if(incomplete)throw Error("Incomplete history cleanup");
         await area.set({[marker]:day});
       }
       completed=day;
