@@ -18,11 +18,12 @@ export function mergeCatalogFacts(base,snapshot,now=Date.now()){
   if(!Number.isFinite(stamp)||stamp>now||now-stamp>30*day)continue;
   // Per-room canonical URL must match; do not allow a runtime source to silently relocate identity.
   const rentField=field==='rent_min'||field==='rent_max';
-  const expected=rentField&&match.room.rent_source_url?match.room.rent_source_url:match.room.source_url;
+  const sourceField=rentField?'rent_source_url':field==='capacity'?'capacity_source_url':field==='allowance_claim'?'allowance_source_url':null;
+  const expected=match.room[sourceField]||match.room.source_url;
   if(source!==expected||typeof source!=='string'||!source.startsWith('https://'))continue;
-  if(rentField&&!['advertised_starting_price','advertised_rent_excl_service_costs'].includes(match.room.rent_basis))continue;
-  if(field==='rent_max'&&match.room.rent_basis==='advertised_starting_price')continue;
-  if(stamp<Date.parse(rentField&&match.room.rent_verified_at?match.room.rent_verified_at:match.room.source_checked_at))continue;
+  if(rentField&&!['advertised_starting_price','advertised_rent_excl_service_costs','advertised_inclusive_starting_price'].includes(match.room.rent_basis))continue;
+  if(field==='rent_max'&&match.room.rent_basis!=='advertised_rent_excl_service_costs')continue;
+  if(stamp<Date.parse(match.room[rentField?'rent_verified_at':field==='capacity'?'capacity_verified_at':field==='allowance_claim'?'allowance_verified_at':field==='furnished'?'furnished_verified_at':null]||match.room.source_checked_at))continue;
   if(!groups.has(room_id))groups.set(room_id,[]);
   groups.get(room_id).push(fact);
  }

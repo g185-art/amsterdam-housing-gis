@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Opt-in source-approved catalog refresh; no live inventory, logins or public writes by default."""
-import argparse, datetime as dt, json, os, re, tempfile, urllib.request, urllib.error
+import argparse, datetime as dt, json, os, re, tempfile, urllib.request, urllib.error, socket
 from pathlib import Path
 from urllib.parse import urlparse
 from .adapters import read_rooms
+from .transport import render_public_brochure
 ROOT=Path(__file__).resolve().parents[1]
 CATALOG=ROOT/"data/processed/student_housing_buildings.json"
 STATE=ROOT/"work/catalog-refresh"
@@ -28,11 +29,11 @@ def sources(catalog):
             u=r.get("source_url");p=urlparse(u or "")
             if p.hostname not in HOSTS.get(b["provider"],set()) or p.scheme!="https" or p.username or p.password or p.query or p.fragment:continue
             groups.setdefault(u,{"provider":b["provider"],"building_id":b["id"],"rooms":[]})["rooms"].append(r)
-            alt=r.get("rent_source_url")
-            if alt and alt!=u:
-                ap=urlparse(alt)
-                if ap.scheme=="https" and ap.hostname in HOSTS.get(b["provider"],set()) and not ap.query and not ap.fragment and not ap.username and not ap.password:
-                    groups.setdefault(alt,{"provider":b["provider"],"building_id":b["id"],"rooms":[]})["rooms"].append(r)
+            for alt in set(r.get(k) for k in ("rent_source_url","capacity_source_url","allowance_source_url")):
+                if alt and alt!=u:
+                    ap=urlparse(alt)
+                    if ap.scheme=="https" and ap.hostname in HOSTS.get(b["provider"],set()) and not ap.query and not ap.fragment and not ap.username and not ap.password:
+                        groups.setdefault(alt,{"provider":b["provider"],"building_id":b["id"],"rooms":[]})["rooms"].append(r)
         # Explicit public brochure for discovery, not inventory; no stable ID invented.
         if b["provider"] in ("xior","social-hub","campus") and not b.get("room_types"):
             u=b.get("housing_source_url") or b.get("official_url")
@@ -50,17 +51,23 @@ def fetch(url):
 def rule_valid(rule):
     return (rule.get("automatic_access") is True and bool(rule.get("access_evidence")) and
             type(rule.get("minimum_interval_minutes")) is int and rule["minimum_interval_minutes"]>=60 and
+            rule.get("transport","http") in ("http","browser") and (rule.get("transport")!="browser" or isinstance(rule.get("ready_selector"),str) and bool(rule["ready_selector"].strip())) and
             isinstance(rule.get("publish_fields",[]),list) and set(rule.get("publish_fields",[]))<=FIELDS and
             (not rule.get("publish_fields") or rule.get("public_republication") is True and bool(rule.get("publication_evidence"))))
 def valid(field,value):
     if field in {"private_kitchen","private_bathroom","furnished","allowance_claim"}:return type(value) is bool
     return type(value) in (int,float) and 0<value<(100 if field=="capacity" else 100000) and (field!="capacity" or value==int(value))
+def expected_source(room,field):
+    key="rent_source_url" if field in ("rent_min","rent_max") else "capacity_source_url" if field=="capacity" else "allowance_source_url" if field=="allowance_claim" else None
+    return room.get(key) or room.get("source_url")
+
 def refresh(catalog,policy,state,now,reader=fetch):
-    groups=sources(catalog);history=state.setdefault("observations",{});attempts=state.setdefault("attempts",{})
-    report={"checked_at":iso(now),"sources":{},"discoveries":[],"coverage":{}}
+    groups=sources(catalog);history=state.setdefault("observations",{});attempts=state.setdefault("attempts",{});confirmed=state.setdefault("confirmed",{})
+    report={"checked_at":iso(now),"sources":{},"discoveries":[],"coverage":{},"field_diagnostics":{}}
     for b in catalog["buildings"]:
         urls=[u for u,g in groups.items() if g["building_id"]==b["id"]]
-        report["coverage"][b["id"]]={"provider":b["provider"],"official_page":b.get("official_url") or b.get("provider_url"),"known_room_types":len(b.get("room_types") or []),"registered_sources":urls,"status":"source_review" if urls else "adapter_or_room_identity_required"}
+        rows=b.get("room_types") or []
+        report["coverage"][b["id"]]={"provider":b["provider"],"official_page":b.get("official_url") or b.get("provider_url"),"known_room_types":len(rows),"registered_sources":urls,"status":"source_review" if urls else "adapter_or_room_identity_required","missing_catalog_fields":{k:sum(r.get(k) is None for r in rows) for k in ("rent_min","size_min_m2","capacity","furnished","private_bathroom","private_kitchen","allowance_claim")}}
     for url,group in groups.items():
         rule=policy.get("sources",{}).get(url,{})
         if not rule_valid(rule):report["sources"][url]="approval_required";continue
@@ -68,16 +75,34 @@ def refresh(catalog,policy,state,now,reader=fetch):
         if last.get("paused"):report["sources"][url]="paused";continue
         if last.get("at") and (now-parse(last["at"])).total_seconds()<rule["minimum_interval_minutes"]*60:report["sources"][url]="not_due";continue
         attempts[url]={"at":iso(now)}
-        try:found,new=read_rooms(reader(url),group["provider"],group["rooms"],url,now)
+        try:
+            html=render_public_brochure(url,rule) if rule.get("transport")=="browser" and reader is fetch else reader(url)
+            found,new=read_rooms(html,group["provider"],group["rooms"],url,now)
         except Exception as e:
-            attempts[url]["paused"]=True;report["sources"][url]="paused: "+str(e)[:160]
+            attempts[url]["paused"]=True
+            if isinstance(e,urllib.error.HTTPError):reason="http_"+str(e.code)
+            elif isinstance(e,(TimeoutError,socket.timeout)):reason="timeout"
+            elif isinstance(e,urllib.error.URLError):reason="network_or_dns"
+            elif "verification" in str(e).lower() or "restriction" in str(e).lower():reason="visible_verification"
+            elif "browser brochure" in str(e).lower() or "browser renderer" in str(e).lower():reason="render_or_browser_failure"
+            elif "identity" in str(e).lower() or "duplicate" in str(e).lower():reason="ambiguous_room_identity"
+            else:reason="read_or_parse_error"
+            report["sources"][url]="paused: "+reason
+            report["field_diagnostics"][url]={"reason":reason,"detail":str(e)[:160]}
             for prior in history.values():
                 if prior.get("source")==url:prior["count"]=0
             # A failed observation never means zero availability, never resets old facts.
             continue
-        report["sources"][url]="parsed" if found or new else "unrecognized"
+        report["sources"][url]="parsed" if any(found.values()) or new else "unrecognized"
+        required={"rent_min","size_min_m2","size_max_m2","capacity","furnished","private_kitchen","private_bathroom","allowance_claim"}
+        diagnostic={}
+        for room in group["rooms"]:
+            expected={k for k in required if expected_source(room,k)==url}
+            actual=set(found.get(room["id"],{}))
+            diagnostic[room["id"]]={"recognized_fields":sorted(actual),"not_reconfirmed":sorted(expected-actual),"reason":"room_not_matched" if room["id"] not in found else "partial_or_conflicting_fields" if expected-actual else "recognized"}
+        report["field_diagnostics"][url]=diagnostic
         for x in new:report["discoveries"].append({"building_id":group["building_id"],"source":url,**x})
-        if not found and not new:attempts[url]["paused"]=True
+        if not any(found.values()) and not new:attempts[url]["paused"]=True
         rooms={r["id"]:r for r in group["rooms"]}
         # Missing/ambiguous field does not erase the canonical fact. It breaks a
         # consecutive-observation streak; require two new matches before publishing.
@@ -88,23 +113,23 @@ def refresh(catalog,policy,state,now,reader=fetch):
             old=rooms[rid]
             for field,c in fields.items():
                 if field not in FIELDS or not valid(field,c["value"]):continue
+                if expected_source(old,field)!=url:continue
                 if field in ("rent_min","rent_max"):
-                    if old.get("rent_basis") not in ("advertised_starting_price","advertised_rent_excl_service_costs"):continue
-                    if old.get("rent_source_url") and url!=old["rent_source_url"]:continue
-                    if field=="rent_max" and old.get("rent_basis")=="advertised_starting_price":continue
+                    if old.get("rent_basis") not in ("advertised_starting_price","advertised_rent_excl_service_costs","advertised_inclusive_starting_price"):continue
+                    if field=="rent_max" and old.get("rent_basis")!="advertised_rent_excl_service_costs":continue
                 k=rid+"|"+field;prior=history.get(k,{})
                 count=prior.get("count",0)+1 if prior.get("value")==c["value"] and prior.get("source")==url else 1
                 history[k]={"room_id":rid,"building_id":group["building_id"],"field":field,"value":c["value"],"source":url,"checked_at":iso(now),"count":count,"evidence":c["evidence"]}
+                if count>=2:confirmed[k]=dict(history[k])
     patches=[]
-    for k,x in history.items():
+    for k,x in confirmed.items():
         rule=policy.get("sources",{}).get(x["source"],{})
         if not rule_valid(rule) or x["field"] not in rule.get("publish_fields",[]) or x["count"]<2:continue
-        if attempts.get(x["source"],{}).get("paused"):continue
         age=(now-parse(x["checked_at"])).total_seconds()
         if not 0<=age<=30*86400:continue
         if x["source"] not in groups:continue
         room=next((r for r in groups[x["source"]]["rooms"] if r["id"]==x["room_id"]),None)
-        if not room:continue
+        if not room or expected_source(room,x["field"])!=x["source"]:continue
         # Share structured value/provenance only; raw page evidence stays private.
         patches.append({f:x[f] for f in ("building_id","room_id","field","value","source","checked_at")})
     return report,{"version":1,"generated_at":iso(now),"facts":patches}

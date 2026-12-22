@@ -25,7 +25,7 @@
       "verified_at": "2026-09-23",
       "rent_source": null,
       "rent_verified_at": null,
-      "rent_note": "Official table dates its advertised rents to 1 March 2025; current price left unknown. Room sizes and amenities follow the official type table.",
+      "rent_note": "Official table dates its advertised rents to 1 March 2025; current price left unknown. Room sizes and amenities follow the official type table. Provider FAQ says all studios are single occupancy. Housing allowance mentioned only conditionally for Standard Studio contracts over 12 months; actual contract and current official rules must be checked.",
       "is_sample": false,
       "building_id": "se-amstel",
       "postcode": "1096CJ",
@@ -68,7 +68,7 @@
           "size_m2": 21,
           "size_min_m2": 21,
           "size_max_m2": 21,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -80,9 +80,11 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_min",
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-amstel",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-amstel"
         },
         {
           "id": "se-amstel:type:studio-2",
@@ -93,7 +95,7 @@
           "size_m2": 21,
           "size_min_m2": 21,
           "size_max_m2": 21,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -105,9 +107,11 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_min",
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-amstel",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-amstel"
         },
         {
           "id": "se-amstel:type:studio-3",
@@ -118,7 +122,7 @@
           "size_m2": 21,
           "size_min_m2": 21,
           "size_max_m2": 21,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -130,9 +134,11 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_min",
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-amstel",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-amstel"
         },
         {
           "id": "se-amstel:type:studio-4",
@@ -143,7 +149,7 @@
           "size_m2": 21,
           "size_min_m2": 21,
           "size_max_m2": 21,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -155,9 +161,11 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_min",
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-amstel",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-amstel"
         },
         {
           "id": "se-amstel:type:studio-5",
@@ -168,7 +176,7 @@
           "size_m2": 27,
           "size_min_m2": 27,
           "size_max_m2": 27,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -180,9 +188,11 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_min",
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-amstel",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-amstel"
         },
         {
           "id": "se-amstel:type:studio-6",
@@ -193,7 +203,7 @@
           "size_m2": 27,
           "size_min_m2": 27,
           "size_max_m2": 27,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -205,9 +215,11 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_min",
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-amstel",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-amstel"
         }
       ],
       "eligibility_summary": null
@@ -233,7 +245,7 @@
       "verified_at": "2026-09-23",
       "rent_source": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
       "rent_verified_at": "2026-11-13",
-      "rent_note": "Advertised monthly starting prices. Published price includes the provider-stated items for each type; it is not proof of a unit being available.",
+      "rent_note": "Published inclusive monthly starting rates (VAT, electricity, water, Wi-Fi and municipal taxes; some types include cleaning). Provider FAQ says one resident per studio and explicitly excludes a housing allowance request for this location.",
       "is_sample": false,
       "building_id": "se-minervahaven",
       "postcode": "1013BC",
@@ -276,21 +288,25 @@
           "size_m2": null,
           "size_min_m2": 21,
           "size_max_m2": 30,
-          "capacity": null,
+          "capacity": 1,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
           "rent_min": 1849,
           "rent_max": null,
-          "rent_basis": "advertised_starting_price",
+          "rent_basis": "advertised_inclusive_starting_price",
           "contract_duration": null,
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
           "source_checked_at": "2026-11-13",
           "verification_status": "VERIFIED",
           "missing_fields": [
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_claim": false,
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "allowance_verified_at": "2026-12-22"
         },
         {
           "id": "se-minervahaven:type:essential",
@@ -301,21 +317,25 @@
           "size_m2": null,
           "size_min_m2": 20,
           "size_max_m2": 22,
-          "capacity": null,
+          "capacity": 1,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
           "rent_min": 1750,
           "rent_max": null,
-          "rent_basis": "advertised_starting_price",
+          "rent_basis": "advertised_inclusive_starting_price",
           "contract_duration": null,
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
           "source_checked_at": "2026-11-13",
           "verification_status": "VERIFIED",
           "missing_fields": [
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_claim": false,
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "allowance_verified_at": "2026-12-22"
         },
         {
           "id": "se-minervahaven:type:core%20flex",
@@ -326,21 +346,25 @@
           "size_m2": null,
           "size_min_m2": 20,
           "size_max_m2": 22,
-          "capacity": null,
+          "capacity": 1,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
           "rent_min": 1899,
           "rent_max": null,
-          "rent_basis": "advertised_starting_price",
+          "rent_basis": "advertised_inclusive_starting_price",
           "contract_duration": "6 months",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
           "source_checked_at": "2026-11-13",
           "verification_status": "VERIFIED",
           "missing_fields": [
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_claim": false,
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "allowance_verified_at": "2026-12-22"
         },
         {
           "id": "se-minervahaven:type:core",
@@ -351,21 +375,25 @@
           "size_m2": null,
           "size_min_m2": 20,
           "size_max_m2": 22,
-          "capacity": null,
+          "capacity": 1,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
           "rent_min": 1550,
           "rent_max": null,
-          "rent_basis": "advertised_starting_price",
+          "rent_basis": "advertised_inclusive_starting_price",
           "contract_duration": null,
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
           "source_checked_at": "2026-11-13",
           "verification_status": "VERIFIED",
           "missing_fields": [
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_claim": false,
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "allowance_verified_at": "2026-12-22"
         },
         {
           "id": "se-minervahaven:type:signature",
@@ -376,21 +404,25 @@
           "size_m2": null,
           "size_min_m2": 20.5,
           "size_max_m2": 26,
-          "capacity": null,
+          "capacity": 1,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
           "rent_min": 1799,
           "rent_max": null,
-          "rent_basis": "advertised_starting_price",
+          "rent_basis": "advertised_inclusive_starting_price",
           "contract_duration": null,
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
           "source_checked_at": "2026-11-13",
           "verification_status": "VERIFIED",
           "missing_fields": [
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_claim": false,
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "allowance_verified_at": "2026-12-22"
         },
         {
           "id": "se-minervahaven:type:prestige%20plus",
@@ -401,21 +433,25 @@
           "size_m2": null,
           "size_min_m2": 43.2,
           "size_max_m2": 45,
-          "capacity": null,
+          "capacity": 1,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": true,
           "rent_min": 2099,
           "rent_max": null,
-          "rent_basis": "advertised_starting_price",
+          "rent_basis": "advertised_inclusive_starting_price",
           "contract_duration": null,
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
           "source_checked_at": "2026-11-13",
           "verification_status": "VERIFIED",
           "missing_fields": [
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_claim": false,
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-minervahaven",
+          "allowance_verified_at": "2026-12-22"
         }
       ],
       "eligibility_summary": "Enrolled in an educational institution; temporary stay up to one year, foreign nationality and permanent address outside the Netherlands; age 16+, with guardian permission under 18. Study, internship and PhD purposes accepted; official assessment applies."
@@ -441,7 +477,7 @@
       "verified_at": "2026-09-23",
       "rent_source": null,
       "rent_verified_at": null,
-      "rent_note": "Provider's published type-level rent range, excluding service costs; effective date not specified. Not a unit quote. Provider also lists approximate €155 service costs plus separate heat/hot water (€75–90).",
+      "rent_note": "Provider's published type-level rent range, excluding service costs; effective date not specified. Not a unit quote. Provider also lists approximate €155 service costs plus separate heat/hot water (€75–90). Provider FAQ says all studios are single occupancy. Housing allowance mentioned only conditionally for Standard Studio contracts over 12 months; actual contract and current official rules must be checked.",
       "is_sample": false,
       "building_id": "se-ndsm",
       "postcode": "1033SE",
@@ -484,7 +520,7 @@
           "size_m2": 23.9,
           "size_min_m2": 23.9,
           "size_max_m2": 23.9,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -494,9 +530,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-2",
@@ -507,7 +544,7 @@
           "size_m2": 21.1,
           "size_min_m2": 21.1,
           "size_max_m2": 21.1,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -517,9 +554,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-3",
@@ -530,7 +568,7 @@
           "size_m2": 43.1,
           "size_min_m2": 43.1,
           "size_max_m2": 43.1,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -540,9 +578,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-4",
@@ -553,7 +592,7 @@
           "size_m2": 24.5,
           "size_min_m2": 24.5,
           "size_max_m2": 24.5,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -563,9 +602,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-4a",
@@ -576,7 +616,7 @@
           "size_m2": 23.2,
           "size_min_m2": 23.2,
           "size_max_m2": 23.2,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -586,9 +626,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-5",
@@ -599,7 +640,7 @@
           "size_m2": 24.5,
           "size_min_m2": 24.5,
           "size_max_m2": 24.5,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -609,9 +650,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-5a",
@@ -622,7 +664,7 @@
           "size_m2": 23.2,
           "size_min_m2": 23.2,
           "size_max_m2": 23.2,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -632,9 +674,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-6",
@@ -645,7 +688,7 @@
           "size_m2": 24.5,
           "size_min_m2": 24.5,
           "size_max_m2": 24.5,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -655,9 +698,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-6a",
@@ -668,7 +712,7 @@
           "size_m2": 23.2,
           "size_min_m2": 23.2,
           "size_max_m2": 23.2,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -678,9 +722,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-7",
@@ -691,7 +736,7 @@
           "size_m2": 24.5,
           "size_min_m2": 24.5,
           "size_max_m2": 24.5,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -701,9 +746,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-7a",
@@ -714,7 +760,7 @@
           "size_m2": 22.5,
           "size_min_m2": 22.5,
           "size_max_m2": 22.5,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -724,9 +770,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-8",
@@ -737,7 +784,7 @@
           "size_m2": 27.3,
           "size_min_m2": 27.3,
           "size_max_m2": 27.3,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -747,9 +794,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-9",
@@ -760,7 +808,7 @@
           "size_m2": 24.9,
           "size_min_m2": 24.9,
           "size_max_m2": 24.9,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -770,9 +818,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-10",
@@ -783,7 +832,7 @@
           "size_m2": 31.4,
           "size_min_m2": 31.4,
           "size_max_m2": 31.4,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -793,9 +842,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-11",
@@ -806,7 +856,7 @@
           "size_m2": 22.2,
           "size_min_m2": 22.2,
           "size_max_m2": 22.2,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -816,9 +866,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-12",
@@ -829,7 +880,7 @@
           "size_m2": 24,
           "size_min_m2": 24,
           "size_max_m2": 24,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -839,9 +890,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         },
         {
           "id": "se-ndsm:type:studio-12a",
@@ -852,7 +904,7 @@
           "size_m2": 22.5,
           "size_min_m2": 22.5,
           "size_max_m2": 22.5,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -862,9 +914,10 @@
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [
-            "capacity"
-          ]
+          "missing_fields": [],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
         }
       ],
       "eligibility_summary": null
@@ -890,7 +943,7 @@
       "verified_at": "2026-09-23",
       "rent_source": null,
       "rent_verified_at": null,
-      "rent_note": "Official table dates its advertised rents to 1 March 2025; current price left unknown. Room sizes and amenities follow the official type table.",
+      "rent_note": "Official table dates its advertised rents to 1 March 2025; current price left unknown. Room sizes and amenities follow the official type table. Provider FAQ says all studios are single occupancy. Housing allowance mentioned only conditionally for Standard Studio contracts over 12 months; actual contract and current official rules must be checked.",
       "is_sample": false,
       "building_id": "se-zuidas",
       "postcode": "1083HP",
@@ -933,7 +986,7 @@
           "size_m2": 21,
           "size_min_m2": 21,
           "size_max_m2": 21,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -945,9 +998,11 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_min",
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-zuidas",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-zuidas"
         },
         {
           "id": "se-zuidas:type:studio-2",
@@ -958,7 +1013,7 @@
           "size_m2": 21,
           "size_min_m2": 21,
           "size_max_m2": 21,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -970,9 +1025,11 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_min",
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-zuidas",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-zuidas"
         },
         {
           "id": "se-zuidas:type:studio-3",
@@ -983,7 +1040,7 @@
           "size_m2": 21,
           "size_min_m2": 21,
           "size_max_m2": 21,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -995,9 +1052,11 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_min",
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-zuidas",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-zuidas"
         },
         {
           "id": "se-zuidas:type:studio-4",
@@ -1008,7 +1067,7 @@
           "size_m2": 21,
           "size_min_m2": 21,
           "size_max_m2": 21,
-          "capacity": null,
+          "capacity": 1,
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
@@ -1020,9 +1079,11 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_min",
-            "rent_max",
-            "capacity"
-          ]
+            "rent_max"
+          ],
+          "capacity_source_url": "https://studentexperience.com/faq/amsterdam-zuidas",
+          "capacity_verified_at": "2026-12-22",
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-zuidas"
         }
       ],
       "eligibility_summary": null
@@ -1906,7 +1967,7 @@
           "size_min_m2": 74,
           "size_max_m2": 74,
           "capacity": null,
-          "furnished": null,
+          "furnished": false,
           "private_bathroom": null,
           "private_kitchen": null,
           "rent_min": null,
@@ -1924,10 +1985,10 @@
             "rent_min",
             "rent_max",
             "capacity",
-            "furnished",
             "private_bathroom",
             "private_kitchen"
-          ]
+          ],
+          "furnished_verified_at": "2026-12-22"
         },
         {
           "id": "h2s-7even:type:apartment",
@@ -1936,7 +1997,7 @@
           "size_min_m2": 45,
           "size_max_m2": 117,
           "capacity": null,
-          "furnished": null,
+          "furnished": false,
           "private_bathroom": null,
           "private_kitchen": null,
           "rent_min": null,
@@ -1955,10 +2016,10 @@
             "rent_max",
             "size_m2",
             "capacity",
-            "furnished",
             "private_bathroom",
             "private_kitchen"
-          ]
+          ],
+          "furnished_verified_at": "2026-12-22"
         }
       ],
       "eligibility_summary": null
@@ -2025,7 +2086,7 @@
           "size_min_m2": 24,
           "size_max_m2": 79,
           "capacity": null,
-          "furnished": null,
+          "furnished": true,
           "private_bathroom": null,
           "private_kitchen": null,
           "rent_min": null,
@@ -2044,10 +2105,10 @@
             "rent_max",
             "size_m2",
             "capacity",
-            "furnished",
             "private_bathroom",
             "private_kitchen"
-          ]
+          ],
+          "furnished_verified_at": "2026-12-22"
         },
         {
           "id": "h2s-europahuis:type:loft",
@@ -2056,7 +2117,7 @@
           "size_min_m2": 38,
           "size_max_m2": 49,
           "capacity": null,
-          "furnished": null,
+          "furnished": true,
           "private_bathroom": null,
           "private_kitchen": null,
           "rent_min": null,
@@ -2075,10 +2136,10 @@
             "rent_max",
             "size_m2",
             "capacity",
-            "furnished",
             "private_bathroom",
             "private_kitchen"
-          ]
+          ],
+          "furnished_verified_at": "2026-12-22"
         },
         {
           "id": "h2s-europahuis:type:apartment",
@@ -2087,7 +2148,7 @@
           "size_min_m2": 33,
           "size_max_m2": 67,
           "capacity": null,
-          "furnished": null,
+          "furnished": true,
           "private_bathroom": null,
           "private_kitchen": null,
           "rent_min": null,
@@ -2106,10 +2167,10 @@
             "rent_max",
             "size_m2",
             "capacity",
-            "furnished",
             "private_bathroom",
             "private_kitchen"
-          ]
+          ],
+          "furnished_verified_at": "2026-12-22"
         }
       ],
       "eligibility_summary": null
@@ -2176,7 +2237,7 @@
           "size_min_m2": 73,
           "size_max_m2": 97,
           "capacity": null,
-          "furnished": null,
+          "furnished": false,
           "private_bathroom": null,
           "private_kitchen": null,
           "rent_min": null,
@@ -2195,10 +2256,10 @@
             "rent_max",
             "size_m2",
             "capacity",
-            "furnished",
             "private_bathroom",
             "private_kitchen"
-          ]
+          ],
+          "furnished_verified_at": "2026-12-22"
         },
         {
           "id": "h2s-twin:type:twin-1-3-bedrooms",
@@ -2207,7 +2268,7 @@
           "size_min_m2": 98,
           "size_max_m2": 113,
           "capacity": null,
-          "furnished": null,
+          "furnished": false,
           "private_bathroom": null,
           "private_kitchen": null,
           "rent_min": null,
@@ -2226,10 +2287,10 @@
             "rent_max",
             "size_m2",
             "capacity",
-            "furnished",
             "private_bathroom",
             "private_kitchen"
-          ]
+          ],
+          "furnished_verified_at": "2026-12-22"
         },
         {
           "id": "h2s-twin:type:twin-1-4-bedrooms",
@@ -2238,7 +2299,7 @@
           "size_min_m2": 110,
           "size_max_m2": 126,
           "capacity": null,
-          "furnished": null,
+          "furnished": false,
           "private_bathroom": null,
           "private_kitchen": null,
           "rent_min": null,
@@ -2257,10 +2318,10 @@
             "rent_max",
             "size_m2",
             "capacity",
-            "furnished",
             "private_bathroom",
             "private_kitchen"
-          ]
+          ],
+          "furnished_verified_at": "2026-12-22"
         }
       ],
       "eligibility_summary": null
@@ -2327,7 +2388,7 @@
           "size_min_m2": 19,
           "size_max_m2": 74,
           "capacity": null,
-          "furnished": null,
+          "furnished": true,
           "private_bathroom": null,
           "private_kitchen": null,
           "rent_min": null,
@@ -2346,10 +2407,10 @@
             "rent_max",
             "size_m2",
             "capacity",
-            "furnished",
             "private_bathroom",
             "private_kitchen"
-          ]
+          ],
+          "furnished_verified_at": "2026-12-22"
         },
         {
           "id": "h2s-wfc:type:loft",
@@ -2358,7 +2419,7 @@
           "size_min_m2": 42,
           "size_max_m2": 74,
           "capacity": null,
-          "furnished": null,
+          "furnished": true,
           "private_bathroom": null,
           "private_kitchen": null,
           "rent_min": null,
@@ -2377,10 +2438,10 @@
             "rent_max",
             "size_m2",
             "capacity",
-            "furnished",
             "private_bathroom",
             "private_kitchen"
-          ]
+          ],
+          "furnished_verified_at": "2026-12-22"
         },
         {
           "id": "h2s-wfc:type:apartment",
@@ -2389,7 +2450,7 @@
           "size_min_m2": 50,
           "size_max_m2": 71,
           "capacity": null,
-          "furnished": null,
+          "furnished": true,
           "private_bathroom": null,
           "private_kitchen": null,
           "rent_min": null,
@@ -2408,10 +2469,10 @@
             "rent_max",
             "size_m2",
             "capacity",
-            "furnished",
             "private_bathroom",
             "private_kitchen"
-          ]
+          ],
+          "furnished_verified_at": "2026-12-22"
         }
       ],
       "eligibility_summary": null
@@ -2708,7 +2769,10 @@
           "missing_fields": [
             "rent_max",
             "capacity"
-          ]
+          ],
+          "allowance_claim": true,
+          "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
+          "allowance_verified_at": "2026-12-22"
         },
         {
           "id": "xior-karspeldreef:type:33960",
@@ -2731,7 +2795,10 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_max"
-          ]
+          ],
+          "allowance_claim": true,
+          "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
+          "allowance_verified_at": "2026-12-22"
         },
         {
           "id": "xior-karspeldreef:type:32251",
@@ -2754,7 +2821,10 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_max"
-          ]
+          ],
+          "allowance_claim": true,
+          "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
+          "allowance_verified_at": "2026-12-22"
         }
       ],
       "eligibility_summary": "官方定位为学生住宿；每栋是否仅限学生尚未核实，请查看官网具体申请条件。"
@@ -2836,7 +2906,10 @@
           "missing_fields": [
             "rent_max",
             "capacity"
-          ]
+          ],
+          "allowance_claim": true,
+          "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
+          "allowance_verified_at": "2026-12-22"
         },
         {
           "id": "xior-naritaweg:type:29893",
@@ -2860,7 +2933,10 @@
           "missing_fields": [
             "rent_max",
             "capacity"
-          ]
+          ],
+          "allowance_claim": true,
+          "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
+          "allowance_verified_at": "2026-12-22"
         },
         {
           "id": "xior-naritaweg:type:33947",
@@ -2884,7 +2960,10 @@
           "missing_fields": [
             "rent_max",
             "capacity"
-          ]
+          ],
+          "allowance_claim": true,
+          "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
+          "allowance_verified_at": "2026-12-22"
         },
         {
           "id": "xior-naritaweg:type:29891",
@@ -2908,7 +2987,10 @@
           "missing_fields": [
             "rent_max",
             "capacity"
-          ]
+          ],
+          "allowance_claim": true,
+          "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
+          "allowance_verified_at": "2026-12-22"
         }
       ],
       "eligibility_summary": "官方定位为学生住宿；每栋是否仅限学生尚未核实，请查看官网具体申请条件。"

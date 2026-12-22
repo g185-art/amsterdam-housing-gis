@@ -2,12 +2,13 @@ import datetime as dt, json, unittest
 from pathlib import Path
 from catalog_refresh.refresh import refresh, sources, CATALOG
 from catalog_refresh.adapters import read_rooms, scoped_facts
+from catalog_refresh.transport import request_allowed
 class Tests(unittest.TestCase):
  def setUp(self):
   self.catalog=json.loads(CATALOG.read_text())
   self.url="https://www.thisisourdomain.nl/amsterdam-south-east-apartments/standard-studio"
   self.rid="domain-south-east:type:1101569"
-  self.html="<h1>Standard Studio</h1><p>Base Rent From</p><p>€ 520.20</p><p>Service Charges</p><p>€ 180</p><p>Size</p><p>20.8 - 21.4 m²</p><p>Suitable for</p><p>1 person</p>"
+  self.html="<h1>Standard Studio</h1><p>Base Rent From</p><p>€ 520.20</p><p>p/m</p><p>Service Charges</p><p>€ 180</p><p>p/m</p><p>Size</p><p>20.8 - 21.4 m²</p><p>Suitable for</p><p>1 person</p>"
   self.policy={"sources":{self.url:{"automatic_access":True,"access_evidence":"fixture approval, no network","minimum_interval_minutes":60,"public_republication":True,"publication_evidence":"fixture only","publish_fields":["rent_min","capacity","size_min_m2","size_max_m2"]}}}
   self.now=dt.datetime(2026,12,22,tzinfo=dt.timezone.utc)
  def test_policy_default_no_fetch(self):
@@ -24,7 +25,7 @@ class Tests(unittest.TestCase):
   self.assertFalse(any("availability" in x for x in p["facts"]))
   self.assertEqual(len(calls),2)
   _,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=2),lambda _: "<h1>Access denied</h1>")
-  self.assertFalse(p["facts"]);self.assertTrue(state["attempts"][self.url]["paused"])
+  self.assertTrue(p["facts"]);self.assertEqual(next(x for x in p["facts"] if x["field"]=="rent_min")["checked_at"],"2026-12-22T01:00:00Z");self.assertTrue(state["attempts"][self.url]["paused"])
   refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=3),lambda _:self.fail("Paused target fetched"))
  def test_missing_breaks_streak(self):
   state={}
@@ -37,7 +38,7 @@ class Tests(unittest.TestCase):
   _,p=refresh(self.catalog,self.policy,{},self.now,lambda _:self.fail("Invalid policy must not fetch"))
   self.assertFalse(p["facts"])
  def test_no_guessing_prices(self):
-  for text in ["Base Rent From € 1,11.39","Service Charges € 180","Base Rent From € 500\nBase Rent From € 700"]:
+  for text in ["Base Rent From € 1,11.39 p/m","Service Charges € 180","Base Rent From € 500 p/m\nBase Rent From € 700 p/m"]:
    self.assertNotIn("rent_min",scoped_facts(text,"domain"))
  def test_discovery_and_room_scope(self):
   rooms=[{"id":"x:type:1","name":"Comfy"},{"id":"x:type:2","name":"Comfy (2 pers)"}]
@@ -70,4 +71,43 @@ class Tests(unittest.TestCase):
   found,_=read_rooms(html,"domain",[room],"https://www.thisisourdomain.nl/amsterdam-south-east/criteria")
   self.assertEqual(found["domain:type:1"]["rent_min"]["value"],1111.39)
   self.assertEqual(len(found["domain:type:1"]),1)
+ def test_realistic_minervahaven_plain_card_inclusive(self):
+  rooms=[{"id":"se:type:core","name":"Core"},{"id":"se:type:prestige","name":"Prestige"}]
+  html="<h1>Amsterdam Minervahaven</h1><div>Core</div><div>20-22 m²</div><div>Price includes VAT, electricity, water</div><div>From € 1.550,00/Month</div><div>Prestige</div><div>21-30 m²</div><div>Price includes VAT, electricity, water</div><div>From € 1.849,00/Month</div><h2>Prices</h2><div>Core</div>"
+  found,_=read_rooms(html,"student-experience",rooms,"https://studentexperience.com/student-housing/amsterdam/minervahaven/",self.now)
+  self.assertEqual(found["se:type:core"]["rent_min"]["value"],1550)
+  self.assertEqual(found["se:type:prestige"]["rent_min"]["value"],1849)
+ def test_full_money_tokens_and_monthly_basis(self):
+  self.assertEqual(scoped_facts("Base Rent From\n€ 1 111,39\np/m","domain")["rent_min"]["value"],1111.39)
+  for raw in ["Base Rent From € 1,11.39 p/m","Base Rent From € 400 per week","Base Rent From € 1 11,39 p/m","Base Rent From € 400"]:
+   self.assertNotIn("rent_min",scoped_facts(raw,"domain"))
+ def test_faq_capacity_and_negative_allowance(self):
+  room={"id":"r","name":"Core"}
+  html="<p>All Student Experience studios are designed for single occupation only.</p><p>It's not possible to request housing allowance for Student Experience Amsterdam Minervahaven.</p>"
+  facts,_=read_rooms(html,"student-experience",[room],"https://studentexperience.com/faq/amsterdam-minervahaven",self.now)
+  self.assertEqual(facts["r"]["capacity"]["value"],1)
+  self.assertIs(facts["r"]["allowance_claim"]["value"],False)
+  facts,_=read_rooms(html,"student-experience",[room],"https://studentexperience.com/faq/amsterdam-amstel",self.now)
+  self.assertNotIn("allowance_claim",facts["r"])
+ def test_keep_last_confirmed_when_new_candidate_changes(self):
+  state={}
+  for h in (0,1):refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=h),lambda _:self.html)
+  next_html=self.html.replace("520.20","550.20")
+  _,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=2),lambda _:next_html)
+  self.assertEqual(next(x["value"] for x in p["facts"] if x["field"]=="rent_min"),520.2)
+  _,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=3),lambda _:next_html)
+  self.assertEqual(next(x["value"] for x in p["facts"] if x["field"]=="rent_min"),550.2)
+ def test_title_mismatch_rejected(self):
+  rooms=[{"id":"r","name":"Executive Studio | Furnished"}]
+  with self.assertRaises(ValueError):
+   read_rooms("<h1>Studios</h1><p>Base Rent From</p><p>€ 1000</p><p>p/m</p>","domain",rooms,"https://www.thisisourdomain.nl/amsterdam-diemen-apartments/executive-studio-diemen---short-stay",self.now)
+ def test_browser_transport_permitted_resources(self):
+  doc="https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen"
+  args=(doc,["https://cdn.example.test"],["https://www.canvas-world.com/static-room-data.json"])
+  self.assertTrue(request_allowed(doc,"GET","document",True,*args))
+  self.assertTrue(request_allowed("https://www.canvas-world.com/site.js","GET","script",False,*args))
+  self.assertTrue(request_allowed("https://cdn.example.test/style.css","GET","stylesheet",False,*args))
+  self.assertTrue(request_allowed("https://www.canvas-world.com/static-room-data.json","GET","xhr",False,*args))
+  for u,m,r,n in [(doc,"POST","document",True),("https://www.canvas-world.com/booking","GET","document",True),("https://www.canvas-world.com/availability","GET","xhr",False),("https://tracking.example.test/a","GET","script",False)]:
+   self.assertFalse(request_allowed(u,m,r,n,*args))
 if __name__=="__main__":unittest.main()

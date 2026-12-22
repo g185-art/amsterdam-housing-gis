@@ -18,12 +18,30 @@ class Text(HTMLParser):
     def text(self):return "\n".join(x.strip() for x in "".join(self.parts).splitlines() if x.strip())
 
 def money(s):
-    s=s.strip().replace("\u00a0","").replace(" ","")
+    s=s.strip().replace("\u00a0"," ").replace("\u202f"," ")
+    if re.fullmatch(r"\d{1,3}(?: +\d{3})+(?:[.,]\d{1,2})?",s):s=s.replace(" ","")
+    elif " " in s:return None
     if re.fullmatch(r"\d+(?:\.\d{1,2})?",s):return float(s)
     if re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?",s):return float(s.replace(",",""))
     if re.fullmatch(r"\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?",s):return float(s.replace(".","").replace(",","."))
     if re.fullmatch(r"\d+(?:,\d{1,2})",s):return float(s.replace(",","."))
     return None
+
+def price_pairs(text,provider):
+    # Month label must be explicit: do not treat weekly/daily or truncated numbers as monthly.
+    amount=r"([0-9][0-9., ]*)"
+    month=r"(?:per month|p/m|pm|/month)\*?"
+    if provider=="domain":
+        pattern=r"(?im)^ *\b(?:base rent from|basic rent from|kale huur vanaf) *[:\-]?\s*€ *"+amount+r"\s*"+month+r" *$"
+    else:
+        pattern=r"(?im)^ *\b(?:from|starting (?:at|from)) *€ *"+amount+r"\s*"+month+r" *$"
+    return [(money(m.group(1)),m.group(0)) for m in re.finditer(pattern,text)]
+
+def consistent_merge(out,key,facts,counts):
+    # Never let a third card restore evidence contradicted by a prior card.
+    counts[key]=counts.get(key,0)+1
+    if key not in out:out[key]=dict(facts);return
+    out[key]={k:v for k,v in out[key].items() if k in facts and v["value"]==facts[k]["value"]}
 
 def scoped_facts(text,provider):
     text=text.replace("\u00a0"," ").replace("\u202f"," ")
@@ -33,14 +51,13 @@ def scoped_facts(text,provider):
         if not pairs or any(v is None for v,_ in pairs):return
         if len({v for v,_ in pairs})==1:
             v,e=pairs[0];out[field]={"value":v,"evidence":e.strip()[:200]}
-    price_pattern=(r"(?im)^\s*(?:base rent from|basic rent from|kale huur vanaf)\s*[:\-]?\s*€\s*([\d.,]+)" if provider=="domain" else r"(?im)^\s*(?:from|starting (?:at|from))\s*€\s*([\d.,]+)\s*(?:per month|p/m|pm|/month)\b")
-    collect("rent_min",[(money(m.group(1)),m.group(0)) for m in re.finditer(price_pattern,text)])
+    collect("rent_min",price_pairs(text,provider))
     # Explicit monthly service-charge labels only. Never add these to advertised rent.
     charges=[]
     if provider=="domain":
-        for m in re.finditer(r"(?im)^\s*service charges\s*[:\-]?\s*€\s*([\d.,]+)(?:\s*[-–]\s*€?\s*([\d.,]+))?",text):
+        for m in re.finditer(r"(?im)^ *service charges *[:\-]?\s*€ *([0-9][0-9., ]*)(?: *[-–] *€? *([0-9][0-9., ]*))?\s*(?:p/m|per month|/month) *$",text):
             a=money(m.group(1));b=money(m.group(2)) if m.group(2) else a
-            if a is not None and b is not None and a<=b:charges.append((a,b,m.group(0)))
+            charges.append((a if a is not None and b is not None and a<=b else None,b,m.group(0)))
         collect("service_cost_min",[(a,e) for a,b,e in charges]);collect("service_cost_max",[(b,e) for a,b,e in charges])
     pairs=[]
     for m in re.finditer(r"(?im)^\s*(?:[-•*]\s*)?(?:(?:size|area|oppervlakte)\s*[:\-]?\s*)?(\d+(?:[.,]\d+)?)\s*(?:[-–—]\s*(\d+(?:[.,]\d+)?))?\s*m(?:²|2)(?![\w])",text):
@@ -50,9 +67,14 @@ def scoped_facts(text,provider):
     # Existing schema has representative and range fields; only exact documented sizes update fixed size.
     collect("size_m2",[(a if a==b else None,e) for a,b,e in pairs])
     collect("capacity",[(int(m.group(2) or m.group(1)),m.group(0)) for m in re.finditer(r"(?im)^\s*(?:[-•*]\s*)?(?:suitable for\s*[:\-]?\s*|allow\s+)(\d+)(?:\s*(?:or|of|[-–])\s*(\d+))?\s*(?:persons?|people|persoon|personen)\b",text)])
+    family=[(int(m[1])+int(m[2]),m[0]) for m in re.finditer(r"(?im)^\s*(?:suitable for[ :]*\s*)?(?:max(?:imum)?\.?\s*)?(\d+)\s*adults?\s*\+\s*(\d+)\s*child(?:ren)?\b",text)]
+    if family:
+        old=out.get("capacity");collect("capacity",family+([(old["value"],old["evidence"])] if old else []))
     for field,label in [("private_kitchen","kitchen(?:ette)?"),("private_bathroom","bathroom")]:
         collect(field,[(m.group(1).lower()=="private",m.group(0)) for m in re.finditer(r"(?im)^\s*(?:[-•*]\s*)?(private|shared)\s+"+label+r"\s*$",text)])
     collect("furnished",[(m.group(1).lower()!="unfurnished",m.group(0)) for m in re.finditer(r"(?im)^\s*(?:[-•*]\s*)?(?:feature\s*[:\-]?\s*)?(fully furnished|furnished|unfurnished)\s*$",text)])
+    if provider=="xior" and re.search(r"(?im)^\s*(?:[-•*]\s*)?self-contained unit(?:\s*\(zelfstandige unit\))?\s*$",text) and re.search(r"(?im)^\s*(?:[-•*]\s*)?full kitchen\s*$",text):
+        if out.get("private_kitchen",{}).get("value") is not False:out["private_kitchen"]={"value":True,"evidence":"Self-contained unit and full kitchen"}
     # Advertised provider claim is not a determination of an individual's eligibility.
     collect("allowance_claim",[(True,m.group(0)) for m in re.finditer(r"(?im)^\s*(?:[-•*]\s*)?(?:rent allowance\s*\(NL\)|huurtoeslag mogelijk)\s*$",text)])
     return out
@@ -83,7 +105,7 @@ class Tables(HTMLParser):
 
 def parse_studio_table(html,text,rooms,now):
     parser=Tables();parser.feed(html)
-    known={normalized(r["name"]):r for r in rooms};out={};new=[]
+    known={normalized(r["name"]):r for r in rooms};out={};new=[];counts={}
     heading=text.lower()
     allow_price=True
     for m in re.finditer(r"(?i)prices\s+valid\s+from\s+(\d{2})[-/](\d{2})[-/](\d{4})",text):
@@ -101,9 +123,9 @@ def parse_studio_table(html,text,rooms,now):
             try:size=float(line[1].replace(",","."));assert size>0
             except (ValueError,AssertionError):continue
             fact={x:{"value":size,"evidence":"Studio type "+code+" · "+line[1]+" m²"} for x in ("size_m2","size_min_m2","size_max_m2")}
-            prices=re.findall(r"€\s*([\d.,]+)",line[2])
-            if allow_price and len(prices) in (1,2):
-                lo=money(prices[0]);hi=money(prices[-1])
+            price_match=re.fullmatch(r" *€ *([0-9][0-9., ]*)(?: *[-–] *€ *([0-9][0-9., ]*))? *",line[2])
+            if allow_price and price_match:
+                lo=money(price_match[1]);hi=money(price_match[2]) if price_match[2] else lo
                 if lo and hi and lo<=hi:
                     for k,v in (("rent_min",lo),("rent_max",hi)):fact[k]={"value":v,"evidence":"Studio type "+code+" · "+line[2]+" (excl. service costs)"}
             # Page-wide declaration of room amenities is safe only within this exact published studio table.
@@ -111,14 +133,52 @@ def parse_studio_table(html,text,rooms,now):
             if "a private kitchen and bathroom are provided" in heading:
                 fact["private_kitchen"]={"value":True,"evidence":"Private kitchen and bathroom provided"}
                 fact["private_bathroom"]={"value":True,"evidence":"Private kitchen and bathroom provided"}
-            if normalized(name) in known:out[known[normalized(name)]["id"]]=fact
+            if normalized(name) in known:consistent_merge(out,known[normalized(name)]["id"],fact,counts)
             else:new.append({"name":name,"facts":fact})
     return out,new
+
+def minervahaven_cards(text,rooms):
+    known={normalized(r["name"]):r for r in rooms}
+    out={};counts={}
+    lines=text.splitlines()
+    for i,line in enumerate(lines):
+        key=normalized(re.sub(r"^§h[1234] *","",line))
+        if key not in known:continue
+        block=[]
+        for nxt in lines[i+1:i+32]:
+            n=normalized(re.sub(r"^§h[1234] *","",nxt))
+            if n in known or re.match(r"(?i)^(?:§h[123] )|(?:check availability|studio price|terms and conditions|frequently asked questions)$",nxt):break
+            block.append(nxt)
+        scoped="\n".join(block)
+        facts=scoped_facts(scoped,"student-experience")
+        # An isolated room label in a FAQ is not a price card.
+        if "rent_min" not in facts or "size_min_m2" not in facts:continue
+        if not re.search(r"(?i)price includes VAT, electricity, water",scoped):continue
+        # Explicit inclusive advertised rate. Keep source-basis identity in canonical catalog.
+        consistent_merge(out,known[key]["id"],facts,counts)
+    return out,[]
+
+def faq_facts(text,rooms,source_url):
+    single=bool(re.search(r"(?i)all student experience studios are designed for single occupation only",text))
+    # Exact location-specific negative statement. Do not generalize the provider's conditional
+    # long-contract allowance claims to all room types or assert personal eligibility.
+    excluded=source_url.endswith("/amsterdam-minervahaven") and bool(re.search(r"(?i)not possible to request housing allowance for Student Experience Amsterdam Minervahaven",text))
+    out={}
+    for r in rooms:
+        facts={}
+        if single:facts["capacity"]={"value":1,"evidence":"Provider states all studios are single-occupancy"}
+        if excluded:facts["allowance_claim"]={"value":False,"evidence":"Provider states Minervahaven does not support a housing allowance request"}
+        if facts:out[r["id"]]=facts
+    return out,[]
 
 def read_rooms(html,provider,rooms,source_url="",now=None):
     p=Text();p.feed(html);txt=p.text()
     if re.search(r"(?i)verify you are human|access denied|too many requests|captcha challenge|just a moment",txt):
         raise ValueError("Access verification or restriction: stop this source")
+    if provider=="student-experience" and re.fullmatch(r"https://studentexperience.com/faq/amsterdam-(amstel|ndsm|zuidas|minervahaven)",source_url):
+        return faq_facts(txt,rooms,source_url)
+    if provider=="student-experience" and source_url=="https://studentexperience.com/student-housing/amsterdam/minervahaven/":
+        return minervahaven_cards(txt,rooms)
     if provider=="student-experience" and re.fullmatch(r"https://studentexperience.com/studios-(amstel|ndsm|zuidas)",source_url):
         return parse_studio_table(html,txt,rooms,now or dt.datetime.now(dt.timezone.utc))
     if provider=="domain" and source_url.endswith("/criteria"):
@@ -137,10 +197,14 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
         if len(rooms)!=1:raise ValueError("OurDomain requires exactly one canonical room URL")
         headings=re.findall(r"(?m)^§h[123]\s+(.+)$",txt)
         room=rooms[0]
-        # Detailed page headings often omit a furnishing or suitability suffix.
         name=normalized(re.split(r"\(monthly income required\)|\|",room["name"])[0])
-        if not any(normalized(h)==name or normalized(h).startswith(name+" ") or name.startswith(normalized(h)+" ") for h in headings if len(normalized(h))>4):
+        slug=source_url.rsplit("/",1)[-1].replace("---short-stay","").replace("-amsterdam","").replace("-diemen","")
+        aliases={name,normalized(slug),normalized(slug.replace("1-bedroom-furnished-apartment","1-bedroom-apartment-furnished").replace("2-bedroom-2-bathroom-superior","2-bedroom-(2-bathroom)-superior"))}
+        aliases.discard("")
+        if not any(normalized(h) in aliases for h in headings):
             raise ValueError("Room identity not confirmed")
+        if len(re.findall(r"(?im)^ *base rent from *$",txt))>1:
+            raise ValueError("Duplicate room-price cards; identity ambiguous")
         return {room["id"]:scoped_facts(txt,provider)},[]
     if provider not in ("xior","student-experience","social-hub","holland2stay","campus"):return {},[]
     blocks=[]
@@ -183,7 +247,7 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
 
         if facts:blocks.append((heading,facts))
     known={normalized(r["name"]):r for r in rooms}
-    out={};discovered=[]
+    out={};discovered=[];counts={}
     for heading,facts in blocks:
         r=known.get(normalized(heading))
         if not r:
@@ -191,8 +255,5 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
                 discovered.append({"name":heading,"facts":facts})
             continue
         rid=r["id"]
-        if rid in out:
-            conflicting={k for k in out[rid] if k in facts and out[rid][k]["value"]!=facts[k]["value"]}
-            out[rid]={k:v for k,v in out[rid].items() if k not in conflicting and k in facts}
-        else:out[rid]=facts
+        consistent_merge(out,rid,facts,counts)
     return out,discovered

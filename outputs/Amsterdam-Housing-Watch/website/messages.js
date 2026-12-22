@@ -1,5 +1,7 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+priceInclusive:['Advertised monthly rate including provider-listed costs','官网公布的含指定费用月租（不是基础租金）','Gepubliceerde maandprijs inclusief vermelde kosten'],
+allowanceProviderExcluded:['Provider states rent allowance cannot be requested for this location; confirm current official requirements.','房东明确表示本公寓不适用房补申请；最终以官方条件为准。','Aanbieder vermeldt dat huurtoeslag hier niet aangevraagd kan worden; controleer de actuele officiële voorwaarden.'],
 priceExcludingService:['Advertised basic rent excluding service costs','官网公布基础租金（不含服务费）','Gepubliceerde kale huur exclusief servicekosten'],
 refreshedCatalogFacts:['Recently refreshed advertised facts','近期自动核验的公布资料','Recent gecontroleerde woninggegevens'],
 allowanceShared:['Rent allowance: shared facilities normally do not meet independent dwelling requirements; check exceptions.','房补：共享厨房或卫浴通常不符合独立住房条件；需核对指定例外。','Huurtoeslag: gedeelde voorzieningen voldoen meestal niet aan de voorwaarden; controleer uitzonderingen.'],
