@@ -41,6 +41,7 @@ model/v0-client.js
 model/v0-projection.js
 model/v0-service.js
 model/website-client.js
+model/catalog-facts.js
 monitoring/chooser.js
 monitoring/controller.js
 monitoring/diagnostics.js

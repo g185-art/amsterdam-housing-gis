@@ -1,0 +1,50 @@
+import datetime as dt, json, unittest
+from pathlib import Path
+from catalog_refresh.refresh import refresh, sources, CATALOG
+from catalog_refresh.adapters import read_rooms, scoped_facts
+class Tests(unittest.TestCase):
+ def setUp(self):
+  self.catalog=json.loads(CATALOG.read_text())
+  self.url="https://www.thisisourdomain.nl/amsterdam-south-east-apartments/standard-studio"
+  self.rid="domain-south-east:type:1101569"
+  self.html="<h1>Standard Studio</h1><p>Base Rent From</p><p>€ 520.20</p><p>Service Charges</p><p>€ 180</p><p>Size</p><p>20.8 - 21.4 m²</p><p>Suitable for</p><p>1 person</p>"
+  self.policy={"sources":{self.url:{"automatic_access":True,"access_evidence":"fixture approval, no network","minimum_interval_minutes":60,"public_republication":True,"publication_evidence":"fixture only","publish_fields":["rent_min","capacity","size_min_m2","size_max_m2"]}}}
+  self.now=dt.datetime(2026,12,22,tzinfo=dt.timezone.utc)
+ def test_policy_default_no_fetch(self):
+  r,p=refresh(self.catalog,{}, {},self.now,lambda _:self.fail("Unapproved network request"))
+  self.assertFalse(p["facts"]);self.assertTrue(all(x=="approval_required" for x in r["sources"].values()))
+ def test_two_observations_and_interval(self):
+  calls=[];state={}
+  def read(url):calls.append(url);return self.html
+  _,p=refresh(self.catalog,self.policy,state,self.now,read);self.assertFalse(p["facts"])
+  _,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(minutes=10),read);self.assertFalse(p["facts"]);self.assertEqual(len(calls),1)
+  _,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=1),read)
+  self.assertEqual(next(x["value"] for x in p["facts"] if x["field"]=="rent_min"),520.2)
+  self.assertTrue(all(x["room_id"]==self.rid and "evidence" not in x for x in p["facts"]))
+  self.assertFalse(any("availability" in x for x in p["facts"]))
+  self.assertEqual(len(calls),2)
+  _,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=2),lambda _: "<h1>Access denied</h1>")
+  self.assertFalse(p["facts"]);self.assertTrue(state["attempts"][self.url]["paused"])
+  refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=3),lambda _:self.fail("Paused target fetched"))
+ def test_missing_breaks_streak(self):
+  state={}
+  refresh(self.catalog,self.policy,state,self.now,lambda _:self.html)
+  refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=1),lambda _:self.html.replace("€ 520.20","€ 1,11.39"))
+  _,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=2),lambda _:self.html)
+  self.assertFalse(any(x["field"]=="rent_min" for x in p["facts"]))
+ def test_publication_needs_separate_evidence(self):
+  self.policy["sources"][self.url]["publication_evidence"]=""
+  _,p=refresh(self.catalog,self.policy,{},self.now,lambda _:self.fail("Invalid policy must not fetch"))
+  self.assertFalse(p["facts"])
+ def test_no_guessing_prices(self):
+  for text in ["Base Rent From € 1,11.39","Service Charges € 180","Base Rent From € 500\nBase Rent From € 700"]:
+   self.assertNotIn("rent_min",scoped_facts(text,"domain"))
+ def test_discovery_and_room_scope(self):
+  rooms=[{"id":"x:type:1","name":"Comfy"},{"id":"x:type:2","name":"Comfy (2 pers)"}]
+  html="<h3>Comfy</h3><p>30m²</p><p>From € 932 per month</p><h3>Comfy (2 pers)</h3><p>31m²</p><p>From € 950 per month</p><p>Allow 2 persons in the room</p><h3>New Studio</h3><p>40m²</p><p>From € 1200 per month</p><h3>Let's book your room</h3><p>Now € 999</p>"
+  found,new=read_rooms(html,"xior",rooms)
+  self.assertEqual(found["x:type:1"]["rent_min"]["value"],932)
+  self.assertEqual(found["x:type:2"]["capacity"]["value"],2)
+  self.assertEqual(new[0]["name"],"New Studio")
+  self.assertNotIn("availability",found["x:type:1"])
+if __name__=="__main__":unittest.main()

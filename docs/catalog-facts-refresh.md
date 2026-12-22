@@ -1,0 +1,58 @@
+# AHI 房型资料自动更新引擎（Ke）
+ 
+基线：`feature/extension-cloud-computer` / `53653c1d36ac127fee40946a977d2f63d6ace3a1`，在独立功能分支试验。原 V0、Extension、本机历史、公寓监测/空房判定、Cloudflare 现有 KV 不变。
+ 
+## 目标
+ 
+这是现有 AHI 网站的数据管道，不是第二个网站。房型资料包括官网公布的月租（须按提供商口径）、面积、人数、家具、独立厨卫、服务费，以及房东明确写出的房补提示。适用的资料会在官网获准检查、两次一致且获得相应公开再发布许可后自动叠加到现有房型卡片，显示字段级更新时间和官方来源。房屋资格缺证据时显示待核验；个人实际领取资格和金额须通过官方规则/试算，不能由房型价格直接决定。2026 起住房补贴资格不再由原最高租金限制决定，计算依据基础租金。[住房条件](https://www.belastingdienst.nl/wps/wcm/connect/nl/huurtoeslag/content/voor-welke-woningen-huurtoeslag) · [2026 变化](https://www.belastingdienst.nl/wps/wcm/connect/nl/huurtoeslag/content/huurtoeslag-verandert-vanaf-2026)。
+ 
+## 取得、核对、显示
+ 
+1. `python3 -m catalog_refresh.refresh --plan`：输出来自现有 canonical catalog 的 20 个公开资料 URL，包括既有 29 房型与 Brinktoren 的发现页面。不会联网。
+2. `python3 -m catalog_refresh.refresh`：默认无已批准来源，生成本地覆盖报告和空快照，不访问任何网站。为已经确认自动访问和转发范围的精确 URL 提供 owner 审阅的本机策略（默认路径 `work/catalog-refresh/policy.json`，示例见 `catalog_refresh/policy.example.json`）。每项须经核验，不能将示例当作许可。
+ 
+   单来源策略形状（仅示意，不是实际授权）：
+   ```json
+   {
+     "publication_enabled": false,
+     "sources": {
+       "<来自 --plan 的官方资料网址>": {
+         "automatic_access": false,
+         "access_evidence": "",
+         "minimum_interval_minutes": 360,
+         "public_republication": false,
+         "publication_evidence": "",
+         "publish_fields": ["rent_min", "size_min_m2", "size_max_m2", "capacity"]
+       }
+     }
+   }
+   ```
+3. 解析器：OurDomain 单房型精确标题/基础月租及服务费；Xior、Student Experience 公共介绍页按精确房型标题分段，广告起价不解读为单元当前租金。缺失、冲突、无法关联稳定房型 ID 的候选不会发布。新房型可记录为待审阅的发现项，不分配虚构 provider ID。当前未有房型的其他楼宇仍需逐个添加有证据的解析适配器，报告提供逐楼覆盖状态。不能承诺全 18 栋的持续自动可读 coverage。
+4. 同一字段同一来源需至少两次相隔策略最短周期的一致有效读取，默认建议 6 小时；最短周期 60 分钟。访问限制、结构失败或请求错误停止该来源，缺失值不写为零、不作库存变动。自动检查不会绕过验证、登录或重试被暂停的来源。仅经人工重新核实后恢复策略/暂停记录。
+5. 私有状态在 `work/catalog-refresh/state.json`；`report.json` 为覆盖、错误与待确认发现。原始证据不发到公网。对外 JSON `public-facts.json` 只含结构化字段和精确来源。它不是 V0，也不包含真实可租套数和用户信息。
+6. 前端开启配置 `AHI_CATALOG_FACTS=1 node scripts/build-edge.mjs` 时启用同源 `/api/catalog-facts` 接口，每五分钟刷新；默认关。无数据/错误时回到原 static catalog（保留核验日期）。字段过 30 天、时间无效、ID/来源不吻合、非法字段或冲突的值都不会覆盖原数据。房补无明确房东提示时仍显示待核验。
+ 
+## 可选的自动发布（目前未启用）
+ 
+需维护者先核实自动访问和公开使用许可，单独创建并绑定新的 KV namespace `CATALOG_FACTS`，不要复用既有监测/遥测 KV。在 Worker toml 的独立部署配置增加 binding；当前分支没有配置真实 namespace 或密钥。启用站点配置、经独立验收后部署新分支。
+ 
+`--publish` 必须在策略显式 `publication_enabled: true` 后，使用最小权限仅限该 namespace 的 Cloudflare token（环境变量 `AHI_CATALOG_CF_ACCOUNT`、`AHI_CATALOG_CF_NAMESPACE`、`AHI_CATALOG_CF_TOKEN`）。只 PUT 固定 key `catalog-facts-v1`，拒绝复用现有两个 KV。任何授权缺失均不发布。不在仓库提交 token、真实策略或观察结果。
+ 
+待维护者批准以后，可在已有可信常开主机用 cron 例如每小时触发一次：
+ 
+```sh
+cd /path/to/checkout && python3 -m catalog_refresh.refresh --publish
+```
+ 
+源级刷新周期仍独立控制、单次进程有互斥锁。没有证据支持所有来源的分钟级采集，也不应把房型静态变化与现有实时库存监测混在一起。
+ 
+## 验收
+ 
+```sh
+python3 -m unittest discover -s tests -p 'test_catalog_refresh.py' -v
+node --test tests/catalog-facts.test.mjs tests/website.test.mjs
+AHI_CATALOG_FACTS=1 node scripts/build-edge.mjs
+python3 scripts/export_student_housing.py --check
+```
+ 
+模拟来源证明了两次观测后覆盖、间隔、缺失/冲突、暂停、独立发布审批以及网站读取失败回退等逻辑。没有启用持续真实采集、上传 KV 或部署，没有实测全平台兼容，不能将 fixture 结果作为供给数据或持续在线证据。需要独立技术审查及真实授权后分来源、分字段验收。原分支作为备份不变。

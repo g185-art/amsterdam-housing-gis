@@ -1,5 +1,10 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+refreshedCatalogFacts:['Recently refreshed advertised facts','近期自动核验的公布资料','Recent gecontroleerde woninggegevens'],
+allowanceUnknown:['Rent allowance: dwelling eligibility not verified','房补：房屋资格待核验','Huurtoeslag: woningvoorwaarden niet geverifieerd'],
+allowanceClaim:['Provider rent allowance statement','房东公布的房补说明','Huurtoeslag volgens aanbieder'],
+allowanceProviderNotice:['Provider indicates rent allowance may be possible; dwelling and personal requirements still apply.','房东标注可能适用房补；仍须符合独立住房及个人资格条件。','Aanbieder vermeldt mogelijke huurtoeslag; woonruimte- en persoonlijke voorwaarden blijven gelden.'],
+
 directoryNav:['Find housing','找房','Woning zoeken'],
 roomUnconfirmed:['No confirmed result for this room type','此房型暂无已确认结果','Geen bevestigde uitkomst voor dit kamertype'],
 watchExpired:["Check expired · availability unknown","检查已过期 · 可租状态未知","Controle verlopen · beschikbaarheid onbekend"],

@@ -1,0 +1,40 @@
+// Static brochure facts are independent of V0 observations and availability.
+const fields=new Set(['rent_min','size_m2','size_min_m2','size_max_m2','capacity','private_kitchen','private_bathroom','furnished','allowance_claim','service_cost_min','service_cost_max']);
+const booleans=new Set(['private_kitchen','private_bathroom','furnished','allowance_claim']);
+const day=86400000;
+function validValue(field,value){
+ return booleans.has(field)?typeof value==='boolean':Number.isFinite(value)&&value>0&&value<(field==='capacity'?100:100000)&&(field!=='capacity'||Number.isInteger(value));
+}
+export function mergeCatalogFacts(base,snapshot,now=Date.now()){
+ if(snapshot?.version!==1||!Array.isArray(snapshot.facts)||snapshot.facts.length>2000)throw Error('Invalid catalog facts snapshot');
+ const result=structuredClone(base),rooms=new Map();
+ for(const [id,p] of Object.entries(result.profiles))for(const room of p.catalogRooms||[])rooms.set(room.id,{id,room});
+ const seen=new Set(),groups=new Map();
+ for(const fact of snapshot.facts){
+  const {field,value,source,checked_at,room_id,building_id}=fact||{},match=rooms.get(room_id);
+  if(!match||match.id!==building_id||!fields.has(field)||!validValue(field,value))continue;
+  const key=room_id+'|'+field,stamp=Date.parse(checked_at);
+  if(seen.has(key))throw Error('Duplicate catalog fact');seen.add(key);
+  if(!Number.isFinite(stamp)||stamp>now||now-stamp>30*day)continue;
+  // Per-room canonical URL must match; do not allow a runtime source to silently relocate identity.
+  if(source!==match.room.source_url||typeof source!=='string'||!source.startsWith('https://'))continue;
+  if(field==='rent_min'&&match.room.rent_basis!=='advertised_starting_price')continue;
+  if(stamp<Date.parse(match.room.source_checked_at))continue;
+  if(!groups.has(room_id))groups.set(room_id,[]);
+  groups.get(room_id).push(fact);
+ }
+ for(const [id,updates] of groups){
+  const {room}=rooms.get(id);const candidate={...room};
+  for(const {field,value} of updates)candidate[field]=value;
+  if(candidate.rent_max!=null&&candidate.rent_min>candidate.rent_max)continue;
+  if(candidate.service_cost_max!=null&&candidate.service_cost_min>candidate.service_cost_max)continue;
+  if(candidate.size_min_m2!=null&&candidate.size_max_m2!=null&&candidate.size_min_m2>candidate.size_max_m2)continue;
+  if(updates.some(x=>x.field==='size_min_m2'||x.field==='size_max_m2')&&candidate.size_min_m2!==candidate.size_max_m2){
+   if(updates.some(x=>x.field==='size_m2'))continue;
+   candidate.size_m2=null;
+  }
+  if(candidate.size_m2!=null&&((candidate.size_min_m2!=null&&candidate.size_m2<candidate.size_min_m2)||(candidate.size_max_m2!=null&&candidate.size_m2>candidate.size_max_m2)))continue;
+  Object.assign(room,candidate,{refreshedFacts:Object.fromEntries(updates.map(x=>[x.field,{checked_at:x.checked_at,source:x.source}]))});
+ }
+ return result;
+}

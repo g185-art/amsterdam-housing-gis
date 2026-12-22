@@ -1,3 +1,4 @@
+import {mergeCatalogFacts} from './catalog-facts.js';
 import {validateV0,validateCurrentAvailabilityV0} from './data-contract-v0.js';
 const collections={buildings:'Building',monitorStatus:'MonitorStatus',roomTypes:'RoomType',listings:'Listing',history:'HistoryEvent'};
 export function validateSnapshot(data){
@@ -34,6 +35,13 @@ export function createWebsiteClient({fetcher=globalThis.fetch,readLive=async()=>
    const data=await json(new URL('../website/catalog.json',import.meta.url));
    if(data?.catalogVersion!=='1'||data.contractVersion!=='0'||!Array.isArray(data.buildings)||!Array.isArray(data.providers)||!data.profiles)throw Error('Invalid housing catalog');
    data.buildings.forEach(b=>validateV0('Building',b));return data;
+  },
+  async readCatalogFacts(base){
+   // Optional same-origin, owner-configured read-only endpoint. No credentials or writes.
+   const config=await json(new URL('../website/config.json',import.meta.url));
+   if(config.catalogFactsEndpoint!=='/api/catalog-facts'||location?.protocol==='chrome-extension:')return base;
+   const url=new URL(config.catalogFactsEndpoint,location?.href);
+   return mergeCatalogFacts(base,await json(url));
   },
   async readSubscriptionPortal(){
    const config=await json(new URL('../website/config.json',import.meta.url));

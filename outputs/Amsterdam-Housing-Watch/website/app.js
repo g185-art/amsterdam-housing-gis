@@ -8,6 +8,7 @@ const deviceSite=document.body.dataset.deviceSite==='true';
 const extensionPage=location.protocol==='chrome-extension:';
 const client=createWebsiteClient(),main=document.getElementById('main');
 let localStatus=null,subscriptionPortal=null, monitoringEvidence=null, monitoringBusy=false;
+let baseCatalog=null,catalogFactsBusy=false;
 let catalog=null,snapshot=null,connection='checking',catalogFailed=false,map=null,loading=false,catalogBusy=false,freshnessTimer;
 let query='',provider='',eligibility='',view=location.hash==='#/map'?'map':'list',includeArchived=false,historyBuilding='',historyLimit=30;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -192,7 +193,13 @@ function roomCheck(room){
  if(!text&&deviceSite&&deviceRow(id))return '<p class="small">'+esc(t('roomUnconfirmed'))+'</p>';
  return text?`<p class="device-check">${esc(text)}</p>`:'';
 }
-function catalogRoom(room){return `<article class="room-card"><h3>${esc(room.name)}</h3>${roomCheck(room)}<strong class="room-price">${esc(price(room.rent_min,room.rent_max))}</strong><dl>${fact('area',Number.isFinite(room.size_m2)?`${room.size_m2} m²`:Number.isFinite(room.size_min_m2)&&Number.isFinite(room.size_max_m2)?`${room.size_min_m2}–${room.size_max_m2} m²`:null)}${fact('furnished',bool(room.furnished))}${fact('privateBathroom',bool(room.private_bathroom))}${fact('privateKitchen',bool(room.private_kitchen))}${fact('capacity',room.capacity)}</dl><p class="small">${esc(t('recorded'))}: ${esc(date(room.source_checked_at))}</p>${link(room.source_url,t('source'))}</article>`;}
+function catalogFactEvidence(room){
+ const values=Object.entries(room.refreshedFacts||{});
+ if(!values.length)return '';
+ const fields={rent_min:'staticRent',size_m2:'area',size_min_m2:'area',size_max_m2:'area',capacity:'capacity',private_kitchen:'privateKitchen',private_bathroom:'privateBathroom',furnished:'furnished',allowance_claim:'allowanceClaim',service_cost_min:'serviceCosts',service_cost_max:'serviceCosts'};
+ return '<details><summary>'+esc(t('refreshedCatalogFacts'))+'</summary><ul>'+values.map(([key,v])=>'<li>'+esc(t(fields[key]))+' · '+esc(date(v.checked_at))+' · '+link(v.source,t('source'))+'</li>').join('')+'</ul></details>';
+}
+function catalogRoom(room){return `<article class="room-card"><h3>${esc(room.name)}</h3>${roomCheck(room)}<strong class="room-price">${esc(price(room.rent_min,room.rent_max))}</strong><dl>${fact('area',Number.isFinite(room.size_m2)?`${room.size_m2} m²`:Number.isFinite(room.size_min_m2)&&Number.isFinite(room.size_max_m2)?`${room.size_min_m2}–${room.size_max_m2} m²`:null)}${fact('furnished',bool(room.furnished))}${fact('privateBathroom',bool(room.private_bathroom))}${fact('privateKitchen',bool(room.private_kitchen))}${fact('capacity',room.capacity)}${room.service_cost_min!=null?fact('serviceCosts',price(room.service_cost_min,room.service_cost_max)):''}</dl><p class="small">${esc(t('recorded'))}: ${esc(date(room.source_checked_at))}</p>${link(room.source_url,t('source'))}${room.allowance_claim===true?'<p class="small">'+esc(t('allowanceProviderNotice'))+' '+link('https://www.belastingdienst.nl/wps/wcm/connect/nl/huurtoeslag/content/voor-welke-woningen-huurtoeslag',t('source'))+'</p>':'<p class="small">'+esc(t('allowanceUnknown'))+' '+link('https://www.belastingdienst.nl/wps/wcm/connect/nl/huurtoeslag/content/voor-welke-woningen-huurtoeslag',t('source'))+'</p>'}${catalogFactEvidence(room)}</article>`;}
 function listingRows(b){
  if(deviceSite)return '<p>'+esc(t('localResults'))+'</p>';
  if(!snapshot)return `<p class="empty-copy">${esc(t('disconnected'))}</p>`;
@@ -417,7 +424,18 @@ function render(){
  if(!catalog){main.innerHTML=`<section class="page-heading"><h1>${esc(t(catalogFailed?'catalogError':'catalogLoading'))}</h1>${catalogFailed?`<button id="catalog-retry">${esc(t('retry'))}</button>`:''}</section>`;const retry=document.getElementById('catalog-retry');if(retry)retry.onclick=loadCatalog;return;}
  const {page,id}=route();if(page!=='application')assistant.leave();if(page==='application')assistant.render(catalog,id,assistantAvailability);else if(page==='buildings')renderBuilding(id);else if(page==='monitoring')renderMonitoring();else if(page==='history')renderHistory();else if(page==='alerts')renderAlerts();else if(page==='listings')renderDiscovery();else renderAtlas();
 }
-async function loadCatalog(){if(catalogBusy)return;catalogBusy=true;catalogFailed=false;render();try{catalog=await client.readCatalog();}catch{catalogFailed=true;}finally{catalogBusy=false;}render();}
+async function loadCatalog(){if(catalogBusy)return;catalogBusy=true;catalogFailed=false;render();try{baseCatalog=await client.readCatalog();catalog=baseCatalog;}catch{catalogFailed=true;}finally{catalogBusy=false;}render();}
+// Only website metadata is refreshed. Static directory survives endpoint outages.
+async function refreshCatalogFacts(){
+ if(!baseCatalog||catalogFactsBusy||extensionPage||!document.body.dataset.publicSite||document.hidden)return;
+ catalogFactsBusy=true;
+ try{
+  const next=await client.readCatalogFacts(baseCatalog);
+  if(JSON.stringify(next)!==JSON.stringify(catalog)){catalog=next;renderPreservingView();}
+ }catch{
+  if(catalog!==baseCatalog){catalog=baseCatalog;renderPreservingView();}
+ }finally{catalogFactsBusy=false;}
+}
 // Background reads must not reset a user's map, expanded events or text cursor.
 function renderPreservingView(){
  if(route().page==='application'&&main.querySelector('#assistant-form')){
@@ -489,6 +507,8 @@ window.addEventListener('focus',checkReturn);
 // Re-evaluate freshness even without a successful refresh; read-only, never starts monitoring.
 setInterval(()=>{if(!deviceSite&&!document.hidden)refreshLive();},60000);
 await loadCatalog();
+void refreshCatalogFacts();
+setInterval(refreshCatalogFacts,300000);
 if(extensionPage){
  let busy=false;
  const check=async()=>{
