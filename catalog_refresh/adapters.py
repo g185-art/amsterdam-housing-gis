@@ -27,12 +27,12 @@ def money(s):
     if re.fullmatch(r"\d+(?:,\d{1,2})",s):return float(s.replace(",","."))
     return None
 
-def price_pairs(text,provider):
+def price_pairs(text,provider,allow_bare=False):
     # Month label must be explicit: do not treat weekly/daily or truncated numbers as monthly.
     amount=r"([0-9][0-9., ]*)"
     month=r"(?:per month|p/m|pm|/month)\*?"
     if provider=="domain":
-        pattern=r"(?im)^ *\b(?:base rent from|basic rent from|kale huur vanaf) *[:\-]?\s*€ *"+amount+r"\s*"+month+r" *$"
+        pattern=r"(?im)^ *\b(?:base rent from|basic rent from|kale huur vanaf) *[:\-]?\s*"+(r"€? *" if allow_bare else r"€ *")+amount+r"\s*"+month+r" *$"
     else:
         pattern=r"(?im)^ *\b(?:from|starting (?:at|from)) *€ *"+amount+r"\s*"+month+r" *$"
     return [(money(m.group(1)),m.group(0)) for m in re.finditer(pattern,text)]
@@ -43,7 +43,7 @@ def consistent_merge(out,key,facts,counts):
     if key not in out:out[key]=dict(facts);return
     out[key]={k:v for k,v in out[key].items() if k in facts and v["value"]==facts[k]["value"]}
 
-def scoped_facts(text,provider):
+def scoped_facts(text,provider,allow_bare=False):
     text=text.replace("\u00a0"," ").replace("\u202f"," ")
     out={}
     def collect(field,pairs):
@@ -51,7 +51,7 @@ def scoped_facts(text,provider):
         if not pairs or any(v is None for v,_ in pairs):return
         if len({v for v,_ in pairs})==1:
             v,e=pairs[0];out[field]={"value":v,"evidence":e.strip()[:200]}
-    collect("rent_min",price_pairs(text,provider))
+    collect("rent_min",price_pairs(text,provider,allow_bare))
     # Explicit monthly service-charge labels only. Never add these to advertised rent.
     charges=[]
     if provider=="domain":
@@ -107,12 +107,11 @@ def parse_studio_table(html,text,rooms,now):
     parser=Tables();parser.feed(html)
     known={normalized(r["name"]):r for r in rooms};out={};new=[];counts={}
     heading=text.lower()
-    allow_price=True
-    for m in re.finditer(r"(?i)prices\s+valid\s+from\s+(\d{2})[-/](\d{2})[-/](\d{4})",text):
-        try:
-            effective=dt.date(int(m[3]),int(m[2]),int(m[1]))
-            if not 0<=(now.date()-effective).days<=365:allow_price=False
-        except ValueError:allow_price=False
+    effective_dates=[]
+    for m in re.finditer(r"(?i)prices\s+(?:valid\s+)?from\s+(\d{2})[-/](\d{2})[-/](\d{4})",text):
+        try:effective_dates.append(dt.date(int(m[3]),int(m[2]),int(m[1])))
+        except ValueError:effective_dates.append(None)
+    allow_price=bool(effective_dates and None not in effective_dates and len(set(effective_dates))==1 and 0<=(now.date()-effective_dates[0]).days<=365)
     for table in parser.tables:
         if not table:continue
         head=" ".join(table[0]).lower()
@@ -168,7 +167,72 @@ def faq_facts(text,rooms,source_url):
         facts={}
         if single:facts["capacity"]={"value":1,"evidence":"Provider states all studios are single-occupancy"}
         if excluded:facts["allowance_claim"]={"value":False,"evidence":"Provider states Minervahaven does not support a housing allowance request"}
+        elif re.search(r"(?i)standard studio\s*\(>\s*12.month contract\)\s*is eligible for housing allowance",text):
+            facts["allowance_condition"]={"value":"standard_long_contract","evidence":"Standard Studio contract longer than 12 months mentioned by provider"}
         if facts:out[r["id"]]=facts
+    return out,[]
+
+def heading_parts(text,levels="[123]"):
+    return re.split(r"(?m)^§h"+levels+r"\s+(.+)$",text)
+
+def amount_range(raw,allow_bare=False):
+    raw=raw.replace("\u200d","").replace("\u00a0"," ").replace("\u202f"," ").strip()
+    symbol=r"€? *" if allow_bare else r"€ *"
+    m=re.fullmatch(symbol+r"([0-9][0-9., ]*)(?: *[-–—] *"+symbol+r"([0-9][0-9., ]*))? *",raw)
+    if not m:return None
+    a=money(m[1]);b=money(m[2]) if m[2] else a
+    return (a,b) if a is not None and b is not None and 0<a<=b else None
+
+def service_table(text,rooms,url):
+    out={};counts={}
+    # The reviewed table distinguishes furnished vs unfurnished South East Executive Plus.
+    if "/amsterdam-south-east/" in url:
+        section=None
+        parts=re.split(r"(?m)^§h([23])\s+(.+)$",text)
+        for i in range(1,len(parts),3):
+            level,heading,block=parts[i:i+3]
+            if level=="2":
+                key=normalized(heading);section=False if "service charges unfurnished" in key else True if "service charges furnished" in key else None
+                continue
+            if section is None:continue
+            candidates=[]
+            for r in rooms:
+                name=normalized(re.split(r"\(monthly income required\)|\|",r["name"])[0].replace(" - Furnished",""))
+                if normalized(heading)==name and r.get("furnished")==section:candidates.append(r)
+            if len(candidates)!=1:continue
+            m=re.search(r"(?im)^ *total services? charges?[^\n]*\n([^\n]+)",block)
+            val=amount_range(m[1]) if m else None
+            if val:
+                consistent_merge(out,candidates[0]["id"],{k:{"value":v,"evidence":m[0].strip()[:170]} for k,v in zip(("service_cost_min","service_cost_max"),val)},counts)
+    else:
+        # Diemen uses h2 for type, h3 for labels and numbers. Exact room-name aliases.
+        aliases={"superior studio diemen":"1113962","executive studio diemen":"1106316","superior plus studio":"1106317","1 bedroom apartment unfurnished":"1106315","1 bedroom apartment furnished":"1106319","1 bedroom loft":"1106318"}
+        parts=heading_parts(text,"[2]")
+        for i in range(1,len(parts),2):
+            name,block=parts[i],parts[i+1];rid=aliases.get(normalized(name))
+            row=next((r for r in rooms if r["id"].endswith(":"+rid)),None) if rid else None
+            if not row:continue
+            m=re.search(r"(?im)^(?:§h3 *)?service costs *\n(?:§h3 *)?([^\n]+)",block)
+            val=amount_range(m[1],True) if m else None
+            if val:consistent_merge(out,row["id"],{k:{"value":v,"evidence":m[0].strip()[:170]} for k,v in zip(("service_cost_min","service_cost_max"),val)},counts)
+    return out,[]
+
+def domain_criteria(text,rooms,url):
+    out={}
+    # These reviewed official criteria explicitly state rent subsidy depends on income and equity.
+    conditional=bool(re.search(r"(?i)depending on income and equity",text) and re.search(r"(?i)rental subsidy",text))
+    for r in rooms:
+        f={}
+        if conditional:f["allowance_condition"]={"value":"personal_conditions","evidence":"Rental subsidy depends on income and equity"}
+        if r.get("rent_source_url")==url:
+            bits=heading_parts(text)
+            pairs=[]
+            name=normalized(re.split(r"\(monthly income required\)|\|",r["name"])[0])
+            for i in range(1,len(bits),2):
+                if normalized(bits[i])!=name:continue
+                for m in re.finditer(r"(?i)starting at\s*€\s*([\d.,]+)\s*per month excluding service charges",bits[i+1]):pairs.append(money(m[1]))
+            if pairs and None not in pairs and len(set(pairs))==1:f["rent_min"]={"value":pairs[0],"evidence":"Published starting rent excluding service charges"}
+        if f:out[r["id"]]=f
     return out,[]
 
 def read_rooms(html,provider,rooms,source_url="",now=None):
@@ -182,30 +246,22 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
     if provider=="student-experience" and re.fullmatch(r"https://studentexperience.com/studios-(amstel|ndsm|zuidas)",source_url):
         return parse_studio_table(html,txt,rooms,now or dt.datetime.now(dt.timezone.utc))
     if provider=="domain" and source_url.endswith("/criteria"):
-        if len(rooms)!=1:raise ValueError("Criteria requires one reviewed room mapping")
-        name=re.split(r"\(monthly income required\)|\|",rooms[0]["name"])[0].strip()
-        bits=re.split(r"(?m)^§h[123]\s+(.+)$",txt)
-        pairs=[]
-        for i in range(1,len(bits),2):
-            if normalized(bits[i])!=normalized(name):continue
-            for m in re.finditer(r"(?i)starting at\s*€\s*([\d.,]+)\s*per month excluding service charges",bits[i+1]):
-                pairs.append(money(m.group(1)))
-        if pairs and None not in pairs and len(set(pairs))==1:
-            return {rooms[0]["id"]:{"rent_min":{"value":pairs[0],"evidence":"Studio Suite: published starting rent excluding service charges"}}},[]
-        return {},[]
+        return domain_criteria(txt,rooms,source_url)
+    if provider=="domain" and source_url in ("https://www.thisisourdomain.nl/amsterdam-south-east/service-charges","https://www.thisisourdomain.nl/amsterdam-diemen/apartments-studios"):
+        return service_table(txt,rooms,source_url)
     if provider=="domain":
         if len(rooms)!=1:raise ValueError("OurDomain requires exactly one canonical room URL")
         headings=re.findall(r"(?m)^§h[123]\s+(.+)$",txt)
         room=rooms[0]
         name=normalized(re.split(r"\(monthly income required\)|\|",room["name"])[0])
-        slug=source_url.rsplit("/",1)[-1].replace("---short-stay","").replace("-amsterdam","").replace("-diemen","")
-        aliases={name,normalized(slug),normalized(slug.replace("1-bedroom-furnished-apartment","1-bedroom-apartment-furnished").replace("2-bedroom-2-bathroom-superior","2-bedroom-(2-bathroom)-superior"))}
+        full_slug=source_url.rsplit("/",1)[-1];slug=full_slug.replace("---short-stay","").replace("-amsterdam","").replace("-diemen","")
+        aliases={name,normalized(full_slug),normalized(full_slug.replace("---short-stay","")),normalized(slug),normalized(slug.replace("1-bedroom-furnished-apartment","1-bedroom-apartment-furnished").replace("2-bedroom-2-bathroom-superior","2-bedroom-(2-bathroom)-superior"))}
         aliases.discard("")
         if not any(normalized(h) in aliases for h in headings):
             raise ValueError("Room identity not confirmed")
         if len(re.findall(r"(?im)^ *base rent from *$",txt))>1:
             raise ValueError("Duplicate room-price cards; identity ambiguous")
-        return {room["id"]:scoped_facts(txt,provider)},[]
+        return {room["id"]:scoped_facts(txt,provider,allow_bare=source_url=="https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-studio-diemen")},[]
     if provider not in ("xior","student-experience","social-hub","holland2stay","campus"):return {},[]
     blocks=[]
     parts=re.split(r"(?m)^§h"+("[1234]" if provider=="campus" else "[123]")+r"\s+(.+)$",txt)
@@ -244,12 +300,19 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
                     facts.update({k:{"value":v,"evidence":m[0].strip()} for k,v in (("size_min_m2",a),("size_max_m2",b))})
                     if a==b:facts["size_m2"]={"value":a,"evidence":m[0].strip()}
             facts.pop("rent_min",None)  # brochure ranges only, no unit inventory endpoints
+            if source_url.endswith("/twin") and normalized(heading)=="apartment":
+                nums=set(re.findall(r"(?im)^\s*(?:[-•*]\s*)?([234]) bedrooms?\s*$",block))
+                if len(nums)==1:facts["_bedrooms"]={"value":int(next(iter(nums))),"evidence":"Exact bedroom label"}
 
         if facts:blocks.append((heading,facts))
     known={normalized(r["name"]):r for r in rooms}
     out={};discovered=[];counts={}
     for heading,facts in blocks:
         r=known.get(normalized(heading))
+        if provider=="holland2stay" and source_url.endswith("/twin") and normalized(heading)=="apartment":
+            # heading block was retained with the room facts below, including bedroom count marker
+            count=facts.pop("_bedrooms",{}).get("value")
+            r=next((x for x in rooms if x["id"].endswith(f"-{count}-bedrooms")),None) if count else None
         if not r:
             if ("rent_min" in facts or provider in ("social-hub","campus","holland2stay")) and ("size_min_m2" in facts or "size_m2" in facts):
                 discovered.append({"name":heading,"facts":facts})

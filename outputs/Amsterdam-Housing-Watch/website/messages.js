@@ -1,5 +1,15 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+historicalRent:['Historical advertised rent','历史公布租金','Historische gepubliceerde huur'],
+effectiveFrom:['Effective from','生效日期','Geldig vanaf'],
+historicalRentWarning:['Not a current quote. Confirm with the provider.','仅供参考，当前租金待官网核实。','Geen actuele offerte. Controleer bij de verhuurder.'],
+serviceFeeSeparate:['Published monthly service charges, excluding separately billed costs; lease amount may differ.','官网公布月服务费，另计费用不包含在内；以合同为准。','Gepubliceerde maandelijkse servicekosten, exclusief apart gefactureerde kosten; contract kan afwijken.'],
+capacityFamily:['Up to 2 adults and 2 children, not 4 adults.','最多2名成人和2名儿童，不是4名成人。','Maximaal 2 volwassenen en 2 kinderen, niet 4 volwassenen.'],
+capacityConflict:['Room page: 1–2 occupants; rental criteria: max. 1. Verify the lease.','详情页：1–2人；租赁条件：最多1人。需核实租约。','Kamerpagina: 1–2 personen; huurcriteria: max. 1. Controleer het contract.'],
+capacityLoft:['Room page: 1–2 occupants. Applicability of the apartment restriction to lofts remains unverified.','详情页：1–2人。一居室限制是否适用于Loft尚待核实。','Kamerpagina: 1–2 personen. Of de appartementbeperking voor lofts geldt is onbevestigd.'],
+allowanceStandardContract:['Conditional: provider mentions Standard Studios with contracts longer than 12 months; exact room and personal requirements must be checked.','有条件：房东提及超过12个月合同的Standard Studio；本房型是否适用及个人资格仍须核实。','Voorwaardelijk: aanbieder noemt Standard Studios met contracten langer dan 12 maanden; kamertype en persoonlijke voorwaarden controleren.'],
+allowancePersonal:['Conditional: provider states eligibility depends on income and assets; official requirements apply.','有条件：房东表示取决于收入和资产，仍以官方资格条件为准。','Voorwaardelijk: aanbieder vermeldt inkomen en vermogen; officiële voorwaarden gelden.'],
+officialEligibility:['Official eligibility rules','官方资格说明','Officiële voorwaarden'],
 priceInclusive:['Advertised monthly rate including provider-listed costs','官网公布的含指定费用月租（不是基础租金）','Gepubliceerde maandprijs inclusief vermelde kosten'],
 allowanceProviderExcluded:['Provider states rent allowance cannot be requested for this location; confirm current official requirements.','房东明确表示本公寓不适用房补申请；最终以官方条件为准。','Aanbieder vermeldt dat huurtoeslag hier niet aangevraagd kan worden; controleer de actuele officiële voorwaarden.'],
 priceExcludingService:['Advertised basic rent excluding service costs','官网公布基础租金（不含服务费）','Gepubliceerde kale huur exclusief servicekosten'],

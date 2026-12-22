@@ -31,3 +31,25 @@ test('website client only fetches opt-in same-origin endpoint',async()=>{
  // Use current time only if snapshot is fresh relative to actual execution.
  const d=await c.readCatalogFacts(base);assert.equal(calls[1],'https://test.invalid/api/catalog-facts');assert.equal(d.buildings.length,18);
 });
+
+test('review catalog separates historical rent from current and maps 16 fees and 43 conditional statements',()=>{
+ const rooms=Object.values(base.profiles).flatMap(p=>p.catalogRooms||[]);
+ assert.equal(rooms.length,81);
+ assert.equal(rooms.filter(r=>Number.isFinite(r.rent_min)).length,34);
+ assert.equal(rooms.filter(r=>Number.isFinite(r.historical_rent_min)).length,27);
+ assert.equal(rooms.filter(r=>Number.isFinite(r.service_cost_min)).length,16);
+ assert.equal(rooms.filter(r=>r.allowance_condition).length,43);
+ const ndsm=base.profiles['se-ndsm'].catalogRooms;
+ assert.equal(ndsm.length,17);
+ assert.ok(ndsm.every(r=>r.rent_min===null&&r.historical_rent_effective_from==='2025-02-01'));
+});
+test('service cost and conditional allowance use exact sources; conflicting occupancy stays unknown',()=>{
+ const r=base.profiles['domain-diemen'].catalogRooms.find(x=>x.id.endsWith('1106315'));
+ assert.equal(r.capacity,null);assert.equal(r.capacity_conflict,true);
+ const d=mergeCatalogFacts(base,{version:1,facts:[
+  {building_id:'domain-diemen',room_id:r.id,field:'capacity',value:2,source:r.source_url,checked_at:'2026-12-23T00:00:00Z'},
+  {building_id:'domain-diemen',room_id:r.id,field:'service_cost_min',value:250,source:r.service_cost_source_url,checked_at:'2026-12-23T00:00:00Z'},
+  {building_id:'domain-diemen',room_id:r.id,field:'allowance_condition',value:'personal_conditions',source:r.allowance_source_url,checked_at:'2026-12-23T00:00:00Z'}
+ ]},now).profiles['domain-diemen'].catalogRooms.find(x=>x.id===r.id);
+ assert.equal(d.capacity,null);assert.equal(d.service_cost_min,250);assert.equal(d.allowance_condition,'personal_conditions');
+});

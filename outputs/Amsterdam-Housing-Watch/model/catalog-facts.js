@@ -1,8 +1,9 @@
 // Static brochure facts are independent of V0 observations and availability.
-const fields=new Set(['rent_min','rent_max','size_m2','size_min_m2','size_max_m2','capacity','private_kitchen','private_bathroom','furnished','allowance_claim','service_cost_min','service_cost_max']);
+const fields=new Set(['rent_min','rent_max','size_m2','size_min_m2','size_max_m2','capacity','private_kitchen','private_bathroom','furnished','allowance_claim','allowance_condition','service_cost_min','service_cost_max']);
 const booleans=new Set(['private_kitchen','private_bathroom','furnished','allowance_claim']);
 const day=86400000;
 function validValue(field,value){
+ if(field==='allowance_condition')return ['personal_conditions','standard_long_contract'].includes(value);
  return booleans.has(field)?typeof value==='boolean':Number.isFinite(value)&&value>0&&value<(field==='capacity'?100:100000)&&(field!=='capacity'||Number.isInteger(value));
 }
 export function mergeCatalogFacts(base,snapshot,now=Date.now()){
@@ -18,12 +19,12 @@ export function mergeCatalogFacts(base,snapshot,now=Date.now()){
   if(!Number.isFinite(stamp)||stamp>now||now-stamp>30*day)continue;
   // Per-room canonical URL must match; do not allow a runtime source to silently relocate identity.
   const rentField=field==='rent_min'||field==='rent_max';
-  const sourceField=rentField?'rent_source_url':field==='capacity'?'capacity_source_url':field==='allowance_claim'?'allowance_source_url':null;
+  const sourceField=rentField?'rent_source_url':field==='capacity'?'capacity_source_url':['allowance_claim','allowance_condition'].includes(field)?'allowance_source_url':['service_cost_min','service_cost_max'].includes(field)?'service_cost_source_url':null;
   const expected=match.room[sourceField]||match.room.source_url;
-  if(source!==expected||typeof source!=='string'||!source.startsWith('https://'))continue;
+  if(source!==expected||typeof source!=='string'||!source.startsWith('https://')||field==='capacity'&&match.room.capacity_conflict)continue;
   if(rentField&&!['advertised_starting_price','advertised_rent_excl_service_costs','advertised_inclusive_starting_price'].includes(match.room.rent_basis))continue;
   if(field==='rent_max'&&match.room.rent_basis!=='advertised_rent_excl_service_costs')continue;
-  if(stamp<Date.parse(match.room[rentField?'rent_verified_at':field==='capacity'?'capacity_verified_at':field==='allowance_claim'?'allowance_verified_at':field==='furnished'?'furnished_verified_at':null]||match.room.source_checked_at))continue;
+  if(stamp<Date.parse(match.room[rentField?'rent_verified_at':field==='capacity'?'capacity_verified_at':['allowance_claim','allowance_condition'].includes(field)?'allowance_verified_at':['service_cost_min','service_cost_max'].includes(field)?'service_cost_verified_at':field==='furnished'?'furnished_verified_at':null]||match.room.source_checked_at))continue;
   if(!groups.has(room_id))groups.set(room_id,[]);
   groups.get(room_id).push(fact);
  }

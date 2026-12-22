@@ -156,3 +156,11 @@
 .check-times{display:block;line-height:1.55;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:inherit;margin:.35rem 0}.archive-filter[hidden]{display:none}
 
 .filter-bar label[hidden]{display:none}
+
+/* Catalog review information: compact, legible in existing mobile room cards. */
+.room-data-note{background:#fff4dc;border:1px solid #e5c783;border-radius:9px;padding:9px 12px;margin:8px 0;color:#624509;font-size:.85rem}
+.room-data-note p,.room-allowance p{margin:4px 0 6px;line-height:1.45}
+.room-allowance{background:#f3f6f7;border:1px solid #dce2e4;border-radius:9px;padding:10px 12px;margin:10px 0;font-size:.85rem}
+.room-allowance.conditional{background:#f0f6ee;border-color:#cdddc8}
+.room-allowance.excluded{background:#fcf0ee;border-color:#ebc9c5}
+.room-data-label{font-weight:650;color:inherit}

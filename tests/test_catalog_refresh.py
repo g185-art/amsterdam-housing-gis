@@ -52,7 +52,7 @@ class Tests(unittest.TestCase):
   rooms=[{"id":"se:type:1","name":"Studio type 1"}]
   html="<h1>Price overview</h1><p>Your studio is unfurnished. A private kitchen and bathroom are provided.</p><table><tr><th>Studio type</th><th>m²</th><th>Rental price excl service costs</th></tr><tr><td>1</td><td>21,1</td><td>€ 816 - € 864</td></tr></table>"
   args=("student-experience",rooms,"https://studentexperience.com/studios-ndsm",self.now)
-  found,_=read_rooms(html,*args)
+  found,_=read_rooms(html+"<p>Prices from 01-07-2026</p>",*args)
   self.assertEqual(found["se:type:1"]["rent_max"]["value"],864)
   self.assertEqual(found["se:type:1"]["size_m2"]["value"],21.1)
   found,_=read_rooms(html+"<p>Prices valid from 01-03-2025</p>",*args)
@@ -67,7 +67,7 @@ class Tests(unittest.TestCase):
   self.assertEqual(new[0]["name"],"2-PERSON STUDIO")
  def test_alternate_criteria_price_only(self):
   html="<h3>Studio Suite</h3><p>Starting at €1,111.39 per month excluding service charges</p><h3>Different room</h3><p>Starting at €900 per month excluding service charges</p>"
-  room={"id":"domain:type:1","name":"Studio Suite (monthly income required)"}
+  room={"id":"domain:type:1","name":"Studio Suite (monthly income required)","rent_source_url":"https://www.thisisourdomain.nl/amsterdam-south-east/criteria"}
   found,_=read_rooms(html,"domain",[room],"https://www.thisisourdomain.nl/amsterdam-south-east/criteria")
   self.assertEqual(found["domain:type:1"]["rent_min"]["value"],1111.39)
   self.assertEqual(len(found["domain:type:1"]),1)
@@ -110,4 +110,40 @@ class Tests(unittest.TestCase):
   self.assertTrue(request_allowed("https://www.canvas-world.com/static-room-data.json","GET","xhr",False,*args))
   for u,m,r,n in [(doc,"POST","document",True),("https://www.canvas-world.com/booking","GET","document",True),("https://www.canvas-world.com/availability","GET","xhr",False),("https://tracking.example.test/a","GET","script",False)]:
    self.assertFalse(request_allowed(u,m,r,n,*args))
+ def test_ndsm_prices_from_old_date(self):
+  room={"id":"r","name":"Studio type 1"}
+  html="<table><tr><th>Studio type</th><th>m²</th><th>Rental price excl service costs</th></tr><tr><td>1</td><td>23,9</td><td>€ 898</td></tr></table><p>Prices from 01-02-2025</p>"
+  found,_=read_rooms(html,"student-experience",[room],"https://studentexperience.com/studios-ndsm",self.now)
+  self.assertNotIn("rent_min",found["r"])
+  self.assertEqual(found["r"]["size_m2"]["value"],23.9)
+ def test_diemen_euro_missing_exact_source(self):
+  room={"id":"r","name":"Superior Studio 1-person max. | Furnished"}
+  html="<h1>Superior Studio Diemen</h1><p>Base Rent From</p><p>1058.95</p><p>p/m</p><p>Size</p><p>22 - 30 m²</p>"
+  found,_=read_rooms(html,"domain",[room],"https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-studio-diemen")
+  self.assertEqual(found["r"]["rent_min"]["value"],1058.95)
+  self.assertNotIn("rent_min",scoped_facts("Base Rent From 1058.95 p/m","domain"))
+ def test_twin_bedrooms_disambiguate(self):
+  rs=[{"id":f"h2s-twin:type:twin-1-{n}-bedrooms","name":f"Twin 1 · {n} bedrooms"} for n in (2,3,4)]
+  html="<h3>Apartment</h3><p>73–97 m²</p><p>2 bedrooms</p><h3>Apartment</h3><p>98–113 m²</p><p>3 bedrooms</p><h3>Apartment</h3><p>110–126 m²</p><p>4 bedrooms</p>"
+  found,_=read_rooms(html,"holland2stay",rs,"https://codomo.eu/homes/nl/en/amsterdam/twin")
+  self.assertEqual(len(found),3);self.assertEqual(found[rs[1]["id"]]["size_min_m2"]["value"],98)
+  self.assertNotIn("capacity",found[rs[1]["id"]])
+ def test_diemen_fee_overview(self):
+  rs=[{"id":"domain-diemen:type:1113962","name":"Superior Studio | Furnished"},{"id":"domain-diemen:type:1106316","name":"Executive Studio | Furnished"}]
+  html="<h2>Superior Studio Diemen</h2><h3>Service costs</h3><h3>192</h3><h2>Executive Studio Diemen</h2><h3>Service costs</h3><h3>€ 320 - 380</h3>"
+  found,_=read_rooms(html,"domain",rs,"https://www.thisisourdomain.nl/amsterdam-diemen/apartments-studios")
+  self.assertEqual(found[rs[0]["id"]]["service_cost_min"]["value"],192)
+  self.assertEqual(found[rs[1]["id"]]["service_cost_max"]["value"],380)
+ def test_southeast_duplicate_fee_names(self):
+  rs=[{"id":"r1","name":"Executive Plus Studio (monthly income required)","furnished":False},{"id":"r2","name":"Executive Plus Studio - Furnished (monthly income required)","furnished":True}]
+  html="<h2>SERVICE CHARGES UNFURNISHED APARTMENTS & STUDIOS</h2><h3>Executive Plus Studio</h3><p>Total services charges (finishing + recoverable service cost)</p><p>€190.79 - €194.69</p><h2>SERVICE CHARGES FURNISHED STUDIOS</h2><h3>Executive Plus Studio</h3><p>Total services charges (finishing + recoverable service cost)</p><p>€181.66 - €184.36</p>"
+  found,_=read_rooms(html,"domain",rs,"https://www.thisisourdomain.nl/amsterdam-south-east/service-charges")
+  self.assertEqual(found["r1"]["service_cost_min"]["value"],190.79)
+  self.assertEqual(found["r2"]["service_cost_max"]["value"],184.36)
+ def test_allowance_condition_scope(self):
+  rs=[{"id":"r","name":"Standard Studio"}]
+  html="<h2>Rental subsidy</h2><p>Depending on income and equity, please check official rules.</p>"
+  found,_=read_rooms(html,"domain",rs,"https://www.thisisourdomain.nl/amsterdam-south-east/criteria")
+  self.assertEqual(found["r"]["allowance_condition"]["value"],"personal_conditions")
+  self.assertNotIn("allowance_claim",found["r"])
 if __name__=="__main__":unittest.main()

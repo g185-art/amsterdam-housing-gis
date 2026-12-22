@@ -8,7 +8,7 @@ from .transport import render_public_brochure
 ROOT=Path(__file__).resolve().parents[1]
 CATALOG=ROOT/"data/processed/student_housing_buildings.json"
 STATE=ROOT/"work/catalog-refresh"
-FIELDS={"rent_min","rent_max","size_m2","size_min_m2","size_max_m2","capacity","private_kitchen","private_bathroom","furnished","allowance_claim","service_cost_min","service_cost_max"}
+FIELDS={"rent_min","rent_max","size_m2","size_min_m2","size_max_m2","capacity","private_kitchen","private_bathroom","furnished","allowance_claim","allowance_condition","service_cost_min","service_cost_max"}
 HOSTS={"domain":{"www.thisisourdomain.nl"},"xior":{"www.xiorstudenthousing.eu"},"student-experience":{"studentexperience.com"},"social-hub":{"www.thesocialhub.co"},"holland2stay":{"codomo.eu"},"campus":{"www.canvas-world.com"}}
 def iso(t):return t.astimezone(dt.timezone.utc).isoformat().replace("+00:00","Z")
 def parse(t):return dt.datetime.fromisoformat(t.replace("Z","+00:00"))
@@ -29,7 +29,7 @@ def sources(catalog):
             u=r.get("source_url");p=urlparse(u or "")
             if p.hostname not in HOSTS.get(b["provider"],set()) or p.scheme!="https" or p.username or p.password or p.query or p.fragment:continue
             groups.setdefault(u,{"provider":b["provider"],"building_id":b["id"],"rooms":[]})["rooms"].append(r)
-            for alt in set(r.get(k) for k in ("rent_source_url","capacity_source_url","allowance_source_url")):
+            for alt in set(r.get(k) for k in ("rent_source_url","capacity_source_url","allowance_source_url","service_cost_source_url")):
                 if alt and alt!=u:
                     ap=urlparse(alt)
                     if ap.scheme=="https" and ap.hostname in HOSTS.get(b["provider"],set()) and not ap.query and not ap.fragment and not ap.username and not ap.password:
@@ -55,10 +55,11 @@ def rule_valid(rule):
             isinstance(rule.get("publish_fields",[]),list) and set(rule.get("publish_fields",[]))<=FIELDS and
             (not rule.get("publish_fields") or rule.get("public_republication") is True and bool(rule.get("publication_evidence"))))
 def valid(field,value):
+    if field=="allowance_condition":return value in ("personal_conditions","standard_long_contract")
     if field in {"private_kitchen","private_bathroom","furnished","allowance_claim"}:return type(value) is bool
     return type(value) in (int,float) and 0<value<(100 if field=="capacity" else 100000) and (field!="capacity" or value==int(value))
 def expected_source(room,field):
-    key="rent_source_url" if field in ("rent_min","rent_max") else "capacity_source_url" if field=="capacity" else "allowance_source_url" if field=="allowance_claim" else None
+    key="rent_source_url" if field in ("rent_min","rent_max") else "capacity_source_url" if field=="capacity" else "allowance_source_url" if field in ("allowance_claim","allowance_condition") else "service_cost_source_url" if field in ("service_cost_min","service_cost_max") else None
     return room.get(key) or room.get("source_url")
 
 def refresh(catalog,policy,state,now,reader=fetch):
@@ -114,6 +115,7 @@ def refresh(catalog,policy,state,now,reader=fetch):
             for field,c in fields.items():
                 if field not in FIELDS or not valid(field,c["value"]):continue
                 if expected_source(old,field)!=url:continue
+                if field=="capacity" and old.get("capacity_conflict"):continue
                 if field in ("rent_min","rent_max"):
                     if old.get("rent_basis") not in ("advertised_starting_price","advertised_rent_excl_service_costs","advertised_inclusive_starting_price"):continue
                     if field=="rent_max" and old.get("rent_basis")!="advertised_rent_excl_service_costs":continue
@@ -129,7 +131,7 @@ def refresh(catalog,policy,state,now,reader=fetch):
         if not 0<=age<=30*86400:continue
         if x["source"] not in groups:continue
         room=next((r for r in groups[x["source"]]["rooms"] if r["id"]==x["room_id"]),None)
-        if not room or expected_source(room,x["field"])!=x["source"]:continue
+        if not room or expected_source(room,x["field"])!=x["source"] or x["field"]=="capacity" and room.get("capacity_conflict"):continue
         # Share structured value/provenance only; raw page evidence stays private.
         patches.append({f:x[f] for f in ("building_id","room_id","field","value","source","checked_at")})
     return report,{"version":1,"generated_at":iso(now),"facts":patches}

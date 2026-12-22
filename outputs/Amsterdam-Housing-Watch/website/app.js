@@ -196,15 +196,29 @@ function roomCheck(room){
 function catalogFactEvidence(room){
  const values=Object.entries(room.refreshedFacts||{});
  if(!values.length)return '';
- const fields={rent_min:'staticRent',rent_max:'staticRent',size_m2:'area',size_min_m2:'area',size_max_m2:'area',capacity:'capacity',private_kitchen:'privateKitchen',private_bathroom:'privateBathroom',furnished:'furnished',allowance_claim:'allowanceClaim',service_cost_min:'serviceCosts',service_cost_max:'serviceCosts'};
+ const fields={rent_min:'staticRent',rent_max:'staticRent',size_m2:'area',size_min_m2:'area',size_max_m2:'area',capacity:'capacity',private_kitchen:'privateKitchen',private_bathroom:'privateBathroom',furnished:'furnished',allowance_claim:'allowanceClaim',allowance_condition:'allowanceClaim',service_cost_min:'serviceCosts',service_cost_max:'serviceCosts'};
  return '<details><summary>'+esc(t('refreshedCatalogFacts'))+'</summary><ul>'+values.map(([key,v])=>'<li>'+esc(t(fields[key]))+' · '+esc(date(v.checked_at))+' · '+link(v.source,t('source'))+'</li>').join('')+'</ul></details>';
 }
 function catalogAllowance(room){
  const shared=room.private_kitchen===false||room.private_bathroom===false;
- const key=room.allowance_claim===false?'allowanceProviderExcluded':shared?(room.allowance_claim===true?'allowanceUnknown':'allowanceShared'):room.allowance_claim===true?'allowanceProviderNotice':room.private_kitchen===true&&room.private_bathroom===true?'allowancePrivate':'allowanceUnknown';
- return '<p class="small">'+esc(t(key))+' '+link('https://www.belastingdienst.nl/wps/wcm/connect/nl/huurtoeslag/content/voor-welke-woningen-huurtoeslag',t('source'))+(room.allowance_source_url?' · '+link(room.allowance_source_url,t('allowanceClaim')):'')+'</p>';
+ const key=room.allowance_claim===false?'allowanceProviderExcluded':
+   shared?(room.allowance_claim===true||room.allowance_condition?'allowanceUnknown':'allowanceShared'):
+   room.allowance_condition==='standard_long_contract'?'allowanceStandardContract':
+   room.allowance_condition==='personal_conditions'?'allowancePersonal':
+   room.allowance_claim===true?'allowanceProviderNotice':
+   room.private_kitchen===true&&room.private_bathroom===true?'allowancePrivate':'allowanceUnknown';
+ const cls=room.allowance_claim===false?'excluded':room.allowance_condition||room.allowance_claim===true?'conditional':'unknown';
+ return '<div class="room-allowance '+cls+'"><span class="room-data-label">'+esc(t('allowanceClaim'))+'</span><p>'+esc(t(key))+'</p>'+link('https://www.belastingdienst.nl/wps/wcm/connect/nl/huurtoeslag/content/voor-welke-woningen-huurtoeslag',t('officialEligibility'))+(room.allowance_source_url?' · '+link(room.allowance_source_url,t('source')):'')+'</div>';
 }
-function catalogRoom(room){return `<article class="room-card"><h3>${esc(room.name)}</h3>${roomCheck(room)}<strong class="room-price">${esc(price(room.rent_min,room.rent_max))}</strong>${room.rent_basis==='advertised_rent_excl_service_costs'?'<p class="small">'+esc(t('priceExcludingService'))+'</p>':room.rent_basis==='advertised_inclusive_starting_price'?'<p class="small">'+esc(t('priceInclusive'))+'</p>':''}<dl>${fact('area',Number.isFinite(room.size_m2)?`${room.size_m2} m²`:Number.isFinite(room.size_min_m2)&&Number.isFinite(room.size_max_m2)?`${room.size_min_m2}–${room.size_max_m2} m²`:null)}${fact('furnished',bool(room.furnished))}${fact('privateBathroom',bool(room.private_bathroom))}${fact('privateKitchen',bool(room.private_kitchen))}${fact('capacity',room.capacity)}${room.service_cost_min!=null?fact('serviceCosts',price(room.service_cost_min,room.service_cost_max)):''}</dl><p class="small">${esc(t('recorded'))}: ${esc(date(room.source_checked_at))}</p>${link(room.source_url,t('source'))}${room.rent_source_url?'<p class="small">'+esc(t('staticRent'))+' · '+esc(date(room.rent_verified_at))+' · '+link(room.rent_source_url,t('source'))+'</p>':''}${room.capacity_source_url?'<p class="small">'+esc(t('capacity'))+' · '+esc(date(room.capacity_verified_at))+' · '+link(room.capacity_source_url,t('source'))+'</p>':''}${catalogAllowance(room)}${catalogFactEvidence(room)}</article>`;}
+function historicalRent(room){
+ if(room.rent_min!=null||room.historical_rent_min==null)return '';
+ return '<div class="room-data-note"><strong>'+esc(t('historicalRent'))+': '+esc(price(room.historical_rent_min,room.historical_rent_max))+'</strong><p>'+esc(t('effectiveFrom'))+' '+esc(date(room.historical_rent_effective_from))+' · '+esc(t('historicalRentWarning'))+' '+link(room.historical_rent_source_url,t('source'))+'</p></div>';
+}
+function capacityNote(room){
+ const notes={two_adults_two_children:'capacityFamily',detail_criteria_conflict:'capacityConflict',loft_limit_unclear:'capacityLoft'};
+ return room.capacity_restriction?'<div class="room-data-note"><strong>'+esc(t(notes[room.capacity_restriction]||'capacityConflict'))+'</strong>'+(room.capacity_conflict_source_url?' · '+link(room.capacity_conflict_source_url,t('source')):'')+'</div>':'';
+}
+function catalogRoom(room){return `<article class="room-card"><h3>${esc(room.name)}</h3>${roomCheck(room)}<strong class="room-price">${esc(price(room.rent_min,room.rent_max))}</strong>${historicalRent(room)}${room.rent_basis==='advertised_rent_excl_service_costs'?'<p class="small">'+esc(t('priceExcludingService'))+'</p>':room.rent_basis==='advertised_inclusive_starting_price'?'<p class="small">'+esc(t('priceInclusive'))+'</p>':''}<dl>${fact('area',Number.isFinite(room.size_m2)?`${room.size_m2} m²`:Number.isFinite(room.size_min_m2)&&Number.isFinite(room.size_max_m2)?`${room.size_min_m2}–${room.size_max_m2} m²`:null)}${fact('furnished',bool(room.furnished))}${fact('privateBathroom',bool(room.private_bathroom))}${fact('privateKitchen',bool(room.private_kitchen))}${fact('capacity',room.capacity)}${room.service_cost_min!=null?fact('serviceCosts',price(room.service_cost_min,room.service_cost_max)):''}</dl>${capacityNote(room)}${room.service_cost_min!=null?'<p class="small">'+esc(t('serviceFeeSeparate'))+' · '+esc(date(room.service_cost_verified_at))+' '+link(room.service_cost_source_url,t('source'))+'</p>':''}<p class="small">${esc(t('recorded'))}: ${esc(date(room.source_checked_at))}</p>${link(room.source_url,t('source'))}${room.rent_source_url?'<p class="small">'+esc(t('staticRent'))+' · '+esc(date(room.rent_verified_at))+' · '+link(room.rent_source_url,t('source'))+'</p>':''}${room.capacity_source_url?'<p class="small">'+esc(t('capacity'))+' · '+esc(date(room.capacity_verified_at))+' · '+link(room.capacity_source_url,t('source'))+'</p>':''}${catalogAllowance(room)}${catalogFactEvidence(room)}</article>`;}
 function listingRows(b){
  if(deviceSite)return '<p>'+esc(t('localResults'))+'</p>';
  if(!snapshot)return `<p class="empty-copy">${esc(t('disconnected'))}</p>`;
