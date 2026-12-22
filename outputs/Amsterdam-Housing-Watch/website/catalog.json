@@ -388,10 +388,10 @@
       "source_checked_at": "2026-12-13",
       "rent_source": null,
       "rent_verified_at": null,
-      "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
+      "rent_note": "Canvas official public apartment cards publish area and occupancy, not a comparable monthly rent. Room identity uses public displayed names, not old OurCampus IDs.",
       "allocation_mode": null,
       "allocation_source_url": null,
-      "housing_source_url": null,
+      "housing_source_url": "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen",
       "service_cost_min": null,
       "service_cost_max": null,
       "service_cost_note": null,
@@ -402,7 +402,62 @@
       "closing_date": null,
       "location_note": "原名 OurCampus Amsterdam Diemen（更早为 Campus Diemen Zuid）。与 OurDomain Amsterdam Diemen 共用接待地址，楼宇和历史记录各自独立。",
       "monitorSupported": false,
-      "catalogRooms": []
+      "catalogRooms": [
+        {
+          "id": "campus-diemen:type:studio-standard-plus",
+          "name": "Studio Standard Plus",
+          "size_m2": null,
+          "size_min_m2": 21.05,
+          "size_max_m2": 28.5,
+          "capacity": 1,
+          "furnished": true,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": null,
+          "source_url": "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "campus-diemen:type:1-person-studio",
+          "name": "1-Person Studio",
+          "size_m2": null,
+          "size_min_m2": 26,
+          "size_max_m2": 39,
+          "capacity": 1,
+          "furnished": true,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": null,
+          "source_url": "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "campus-diemen:type:2-person-studio",
+          "name": "2-Person Studio",
+          "size_m2": null,
+          "size_min_m2": 41,
+          "size_max_m2": 55,
+          "capacity": 2,
+          "furnished": true,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": null,
+          "source_url": "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        }
+      ]
     },
     "domain-diemen": {
       "source_checked_at": "2026-11-13",
@@ -437,7 +492,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-studio-diemen",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-diemen:type:1106316",
@@ -453,7 +510,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/executive-studio-diemen---short-stay",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-diemen:type:1106317",
@@ -469,7 +528,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-plus-studio",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-diemen:type:1106315",
@@ -485,7 +546,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-apartment-unfurnished",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-diemen:type:1106319",
@@ -501,7 +564,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-furnished-apartment",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-diemen:type:1106318",
@@ -517,7 +582,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-loft",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         }
       ]
     },
@@ -525,7 +592,7 @@
       "source_checked_at": "2026-11-13",
       "rent_source": "https://www.thisisourdomain.nl/amsterdam-south-east/home",
       "rent_verified_at": "2026-11-13",
-      "rent_note": "Room pages show base rent from values; service charges are separate and vary by type. The current Studio Suite rent text is malformed and is left unknown. No listed amount proves a unit is available.",
+      "rent_note": "Room pages show base rent from values; service charges are separate and vary by type. The current Studio Suite rent text is malformed and is left unknown. No listed amount proves a unit is available. Studio Suite minimum basic rent €1,111.39 corroborated by rental criteria and service-charge page (2026-12-22).",
       "allocation_mode": "first_come_first_served",
       "allocation_source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
       "housing_source_url": "https://southeast-thisisourdomain.securerc.co.uk/onlineleasing/ourdomain-amsterdam-south-east/floorplans.aspx",
@@ -554,7 +621,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-2-bathroom-superior",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-south-east:type:1101758",
@@ -570,7 +639,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-apartment",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-south-east:type:1101757",
@@ -586,7 +657,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/1-bedroom-superior",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-south-east:type:1101756",
@@ -602,7 +675,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/1-bedroom-apartment",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-south-east:type:1101762",
@@ -614,11 +689,13 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": null,
+          "rent_min": 1111.39,
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/studio-suite",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": "https://www.thisisourdomain.nl/amsterdam-south-east/criteria",
+          "rent_verified_at": "2026-12-22"
         },
         {
           "id": "domain-south-east:type:1101761",
@@ -634,7 +711,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-plus-studio-unfurnished",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-south-east:type:1101569",
@@ -650,7 +729,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/standard-studio",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-south-east:type:1101571",
@@ -666,7 +747,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/superior-studio-amsterdam",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-south-east:type:1101572",
@@ -682,7 +765,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-studio-amsterdam",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "domain-south-east:type:1101573",
@@ -698,7 +783,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-plus-studio-furnished",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         }
       ]
     },
@@ -735,7 +822,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/7even",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "h2s-7even:type:apartment",
@@ -751,7 +840,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/7even",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         }
       ],
       "pageWatchUrl": "https://codomo.eu/homes/nl/en"
@@ -789,7 +880,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/europahuis",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "h2s-europahuis:type:loft",
@@ -805,7 +898,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/europahuis",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "h2s-europahuis:type:apartment",
@@ -821,7 +916,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/europahuis",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         }
       ],
       "pageWatchUrl": "https://codomo.eu/homes/nl/en"
@@ -859,7 +956,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/java",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "h2s-java:type:maisonette",
@@ -875,7 +974,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/java",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         }
       ],
       "pageWatchUrl": "https://codomo.eu/homes/nl/en"
@@ -913,7 +1014,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/sloten",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         }
       ],
       "pageWatchUrl": "https://codomo.eu/homes/nl/en"
@@ -951,7 +1054,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/twin",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "h2s-twin:type:twin-1-3-bedrooms",
@@ -967,7 +1072,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/twin",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "h2s-twin:type:twin-1-4-bedrooms",
@@ -983,7 +1090,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/twin",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         }
       ],
       "pageWatchUrl": "https://codomo.eu/homes/nl/en"
@@ -1021,7 +1130,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/wfc-lofts",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "h2s-wfc:type:loft",
@@ -1037,7 +1148,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/wfc-lofts",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "h2s-wfc:type:apartment",
@@ -1053,7 +1166,9 @@
           "rent_max": null,
           "rent_basis": null,
           "source_url": "https://codomo.eu/homes/nl/en/amsterdam/wfc-lofts",
-          "source_checked_at": "2026-12-14"
+          "source_checked_at": "2026-12-14",
+          "rent_source_url": null,
+          "rent_verified_at": null
         }
       ],
       "pageWatchUrl": "https://codomo.eu/homes/nl/en"
@@ -1062,7 +1177,7 @@
       "source_checked_at": "2026-09-23",
       "rent_source": null,
       "rent_verified_at": null,
-      "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
+      "rent_note": "Official table dates its advertised rents to 1 March 2025; current price left unknown. Room sizes and amenities follow the official type table.",
       "allocation_mode": null,
       "allocation_source_url": null,
       "housing_source_url": "https://studentexperience.com/locations/5/amsterdam-amstel",
@@ -1076,7 +1191,116 @@
       "closing_date": null,
       "location_note": "官方地址为复合楼宇；使用该地址范围内的 BAG 地址点作参考，不是大堂或楼宇中心。",
       "monitorSupported": false,
-      "catalogRooms": [],
+      "catalogRooms": [
+        {
+          "id": "se-amstel:type:studio-1",
+          "name": "Studio type 1",
+          "size_m2": 21,
+          "size_min_m2": 21,
+          "size_max_m2": 21,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-amstel",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-amstel:type:studio-2",
+          "name": "Studio type 2",
+          "size_m2": 21,
+          "size_min_m2": 21,
+          "size_max_m2": 21,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-amstel",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-amstel:type:studio-3",
+          "name": "Studio type 3",
+          "size_m2": 21,
+          "size_min_m2": 21,
+          "size_max_m2": 21,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-amstel",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-amstel:type:studio-4",
+          "name": "Studio type 4",
+          "size_m2": 21,
+          "size_min_m2": 21,
+          "size_max_m2": 21,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-amstel",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-amstel:type:studio-5",
+          "name": "Studio type 5",
+          "size_m2": 27,
+          "size_min_m2": 27,
+          "size_max_m2": 27,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-amstel",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-amstel:type:studio-6",
+          "name": "Studio type 6",
+          "size_m2": 27,
+          "size_min_m2": 27,
+          "size_max_m2": 27,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-amstel",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        }
+      ],
       "pageWatchUrl": "https://studentexperience.com/locations/5/amsterdam-amstel"
     },
     "se-minervahaven": {
@@ -1112,7 +1336,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "se-minervahaven:type:essential",
@@ -1128,7 +1354,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "se-minervahaven:type:core%20flex",
@@ -1144,7 +1372,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "se-minervahaven:type:core",
@@ -1160,7 +1390,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "se-minervahaven:type:signature",
@@ -1176,7 +1408,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "se-minervahaven:type:prestige%20plus",
@@ -1192,7 +1426,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://studentexperience.com/student-housing/amsterdam/minervahaven/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         }
       ]
     },
@@ -1200,13 +1436,13 @@
       "source_checked_at": "2026-09-23",
       "rent_source": null,
       "rent_verified_at": null,
-      "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
+      "rent_note": "Provider's published type-level rent range, excluding service costs; effective date not specified. Not a unit quote. Provider also lists approximate €155 service costs plus separate heat/hot water (€75–90).",
       "allocation_mode": null,
       "allocation_source_url": null,
       "housing_source_url": "https://studentexperience.com/locations/4/amsterdam-ndsm",
-      "service_cost_min": null,
-      "service_cost_max": null,
-      "service_cost_note": null,
+      "service_cost_min": 155,
+      "service_cost_max": 155,
+      "service_cost_note": "Approximate monthly service costs; heat/hot water separately estimated €75–90 by provider.",
       "eligibility_summary": null,
       "room_type": "Studio",
       "status": "active",
@@ -1214,14 +1450,321 @@
       "closing_date": null,
       "location_note": "官方地址为复合楼宇；使用该地址范围内的 BAG 地址点作参考，不是大堂或楼宇中心。",
       "monitorSupported": false,
-      "catalogRooms": [],
+      "catalogRooms": [
+        {
+          "id": "se-ndsm:type:studio-1",
+          "name": "Studio type 1",
+          "size_m2": 23.9,
+          "size_min_m2": 23.9,
+          "size_max_m2": 23.9,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 898,
+          "rent_max": 898,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-2",
+          "name": "Studio type 2",
+          "size_m2": 21.1,
+          "size_min_m2": 21.1,
+          "size_max_m2": 21.1,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 816,
+          "rent_max": 864,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-3",
+          "name": "Studio type 3",
+          "size_m2": 43.1,
+          "size_min_m2": 43.1,
+          "size_max_m2": 43.1,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 1022,
+          "rent_max": 1022,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-4",
+          "name": "Studio type 4",
+          "size_m2": 24.5,
+          "size_min_m2": 24.5,
+          "size_max_m2": 24.5,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 891,
+          "rent_max": 891,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-4a",
+          "name": "Studio type 4A",
+          "size_m2": 23.2,
+          "size_min_m2": 23.2,
+          "size_max_m2": 23.2,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 905,
+          "rent_max": 905,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-5",
+          "name": "Studio type 5",
+          "size_m2": 24.5,
+          "size_min_m2": 24.5,
+          "size_max_m2": 24.5,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 836,
+          "rent_max": 891,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-5a",
+          "name": "Studio type 5A",
+          "size_m2": 23.2,
+          "size_min_m2": 23.2,
+          "size_max_m2": 23.2,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 891,
+          "rent_max": 891,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-6",
+          "name": "Studio type 6",
+          "size_m2": 24.5,
+          "size_min_m2": 24.5,
+          "size_max_m2": 24.5,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 836,
+          "rent_max": 891,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-6a",
+          "name": "Studio type 6A",
+          "size_m2": 23.2,
+          "size_min_m2": 23.2,
+          "size_max_m2": 23.2,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 905,
+          "rent_max": 905,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-7",
+          "name": "Studio type 7",
+          "size_m2": 24.5,
+          "size_min_m2": 24.5,
+          "size_max_m2": 24.5,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 843,
+          "rent_max": 912,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-7a",
+          "name": "Studio type 7A",
+          "size_m2": 22.5,
+          "size_min_m2": 22.5,
+          "size_max_m2": 22.5,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 891,
+          "rent_max": 891,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-8",
+          "name": "Studio type 8",
+          "size_m2": 27.3,
+          "size_min_m2": 27.3,
+          "size_max_m2": 27.3,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 905,
+          "rent_max": 939,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-9",
+          "name": "Studio type 9",
+          "size_m2": 24.9,
+          "size_min_m2": 24.9,
+          "size_max_m2": 24.9,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 836,
+          "rent_max": 877,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-10",
+          "name": "Studio type 10",
+          "size_m2": 31.4,
+          "size_min_m2": 31.4,
+          "size_max_m2": 31.4,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 925,
+          "rent_max": 974,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-11",
+          "name": "Studio type 11",
+          "size_m2": 22.2,
+          "size_min_m2": 22.2,
+          "size_max_m2": 22.2,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 905,
+          "rent_max": 905,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-12",
+          "name": "Studio type 12",
+          "size_m2": 24,
+          "size_min_m2": 24,
+          "size_max_m2": 24,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 898,
+          "rent_max": 898,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-ndsm:type:studio-12a",
+          "name": "Studio type 12A",
+          "size_m2": 22.5,
+          "size_min_m2": 22.5,
+          "size_max_m2": 22.5,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 898,
+          "rent_max": 898,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-ndsm",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        }
+      ],
       "pageWatchUrl": "https://studentexperience.com/locations/4/amsterdam-ndsm"
     },
     "se-zuidas": {
       "source_checked_at": "2026-09-23",
       "rent_source": null,
       "rent_verified_at": null,
-      "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
+      "rent_note": "Official table dates its advertised rents to 1 March 2025; current price left unknown. Room sizes and amenities follow the official type table.",
       "allocation_mode": null,
       "allocation_source_url": null,
       "housing_source_url": "https://studentexperience.com/locations/3/amsterdam-zuidas",
@@ -1235,14 +1778,87 @@
       "closing_date": null,
       "location_note": "官方地址为复合楼宇；使用该地址范围内的 BAG 地址点作参考，不是大堂或楼宇中心。",
       "monitorSupported": false,
-      "catalogRooms": [],
+      "catalogRooms": [
+        {
+          "id": "se-zuidas:type:studio-1",
+          "name": "Studio type 1",
+          "size_m2": 21,
+          "size_min_m2": 21,
+          "size_max_m2": 21,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-zuidas",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-zuidas:type:studio-2",
+          "name": "Studio type 2",
+          "size_m2": 21,
+          "size_min_m2": 21,
+          "size_max_m2": 21,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-zuidas",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-zuidas:type:studio-3",
+          "name": "Studio type 3",
+          "size_m2": 21,
+          "size_min_m2": 21,
+          "size_max_m2": 21,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-zuidas",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "se-zuidas:type:studio-4",
+          "name": "Studio type 4",
+          "size_m2": 21,
+          "size_min_m2": 21,
+          "size_max_m2": 21,
+          "capacity": null,
+          "furnished": false,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": "advertised_rent_excl_service_costs",
+          "source_url": "https://studentexperience.com/studios-zuidas",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        }
+      ],
       "pageWatchUrl": "https://studentexperience.com/locations/3/amsterdam-zuidas"
     },
     "social-city": {
       "source_checked_at": "2026-09-23",
       "rent_source": null,
       "rent_verified_at": null,
-      "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
+      "rent_note": "Current official student-stay page describes furnished rooms with private bath and shared kitchen, but no distinct room-type cards or comparable fixed monthly price were exposed. No invented room types.",
       "allocation_mode": null,
       "allocation_source_url": null,
       "housing_source_url": "https://www.thesocialhub.co/amsterdam-city/student-stay/",
@@ -1263,7 +1879,7 @@
       "source_checked_at": "2026-09-23",
       "rent_source": null,
       "rent_verified_at": null,
-      "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
+      "rent_note": "Advertised student-stay room types; provider states all-inclusive variable prices, no fixed comparable base monthly rent. Superior Double bed/sleeps text conflicts with capacity label; capacity unconfirmed.",
       "allocation_mode": null,
       "allocation_source_url": null,
       "housing_source_url": "https://www.thesocialhub.co/amsterdam-west/student-stay/",
@@ -1277,20 +1893,75 @@
       "closing_date": null,
       "location_note": "混合酒店、学生住宿及共享办公物业；无已核实关闭日期。",
       "monitorSupported": false,
-      "catalogRooms": [],
+      "catalogRooms": [
+        {
+          "id": "social-west:type:standard-single",
+          "name": "Standard Single",
+          "size_m2": 14,
+          "size_min_m2": 14,
+          "size_max_m2": 14,
+          "capacity": 1,
+          "furnished": true,
+          "private_bathroom": true,
+          "private_kitchen": false,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": null,
+          "source_url": "https://www.thesocialhub.co/amsterdam-west/student-stay/",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "social-west:type:standard-double",
+          "name": "Standard Double",
+          "size_m2": null,
+          "size_min_m2": 15,
+          "size_max_m2": 18,
+          "capacity": 1,
+          "furnished": true,
+          "private_bathroom": true,
+          "private_kitchen": false,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": null,
+          "source_url": "https://www.thesocialhub.co/amsterdam-west/student-stay/",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "social-west:type:superior-double",
+          "name": "Superior Double",
+          "size_m2": 18,
+          "size_min_m2": 18,
+          "size_max_m2": 18,
+          "capacity": null,
+          "furnished": true,
+          "private_bathroom": true,
+          "private_kitchen": false,
+          "rent_min": null,
+          "rent_max": null,
+          "rent_basis": null,
+          "source_url": "https://www.thesocialhub.co/amsterdam-west/student-stay/",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        }
+      ],
       "pageWatchUrl": "https://www.thesocialhub.co/amsterdam-west/student-stay/"
     },
     "xior-brinktoren": {
       "source_checked_at": "2026-09-23",
       "rent_source": null,
       "rent_verified_at": null,
-      "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
+      "rent_note": "Published monthly starting prices for five room types, excluding separate monthly advances; no unit-level quote.",
       "allocation_mode": null,
       "allocation_source_url": null,
-      "housing_source_url": null,
-      "service_cost_min": null,
-      "service_cost_max": null,
-      "service_cost_note": null,
+      "housing_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+      "service_cost_min": 283,
+      "service_cost_max": 283,
+      "service_cost_note": "Provider-published monthly advance charges.",
       "eligibility_summary": null,
       "room_type": null,
       "status": "coming_soon",
@@ -1298,7 +1969,98 @@
       "closing_date": null,
       "location_note": "Brinktoren 页面标为 Coming soon，未核实门牌及确切开放日期，暂不定位。",
       "monitorSupported": false,
-      "catalogRooms": []
+      "catalogRooms": [
+        {
+          "id": "xior-brinktoren:type:comfy-studio",
+          "name": "Comfy (Studio)",
+          "size_m2": 40,
+          "size_min_m2": 40,
+          "size_max_m2": 40,
+          "capacity": 2,
+          "furnished": null,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 1335,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "xior-brinktoren:type:comfy-plus-corner",
+          "name": "Comfy+ (Corner Studio)",
+          "size_m2": 40,
+          "size_min_m2": 40,
+          "size_max_m2": 40,
+          "capacity": 2,
+          "furnished": null,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 1343,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "xior-brinktoren:type:deluxe",
+          "name": "Deluxe",
+          "size_m2": 41,
+          "size_min_m2": 41,
+          "size_max_m2": 41,
+          "capacity": 2,
+          "furnished": null,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 1320,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "xior-brinktoren:type:deluxe-plus-corner",
+          "name": "Deluxe+ (Corner)",
+          "size_m2": 44,
+          "size_min_m2": 44,
+          "size_max_m2": 44,
+          "capacity": 2,
+          "furnished": null,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 1350,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        },
+        {
+          "id": "xior-brinktoren:type:deluxe-plus-corner-balcony",
+          "name": "Deluxe+ (Corner & Balcony)",
+          "size_m2": 40,
+          "size_min_m2": 40,
+          "size_max_m2": 40,
+          "capacity": 2,
+          "furnished": null,
+          "private_bathroom": true,
+          "private_kitchen": true,
+          "rent_min": 1350,
+          "rent_max": null,
+          "rent_basis": "advertised_starting_price",
+          "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+          "source_checked_at": "2026-12-22",
+          "rent_source_url": null,
+          "rent_verified_at": null
+        }
+      ]
     },
     "xior-karspeldreef": {
       "source_checked_at": "2026-11-13",
@@ -1333,7 +2095,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "xior-karspeldreef:type:33960",
@@ -1349,7 +2113,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "xior-karspeldreef:type:32251",
@@ -1365,7 +2131,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         }
       ]
     },
@@ -1402,7 +2170,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "xior-naritaweg:type:29893",
@@ -1418,7 +2188,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "xior-naritaweg:type:33947",
@@ -1434,7 +2206,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         },
         {
           "id": "xior-naritaweg:type:29891",
@@ -1450,7 +2224,9 @@
           "rent_max": null,
           "rent_basis": "advertised_starting_price",
           "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "source_checked_at": "2026-11-13"
+          "source_checked_at": "2026-11-13",
+          "rent_source_url": null,
+          "rent_verified_at": null
         }
       ]
     }

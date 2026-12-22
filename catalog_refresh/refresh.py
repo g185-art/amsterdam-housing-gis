@@ -7,8 +7,8 @@ from .adapters import read_rooms
 ROOT=Path(__file__).resolve().parents[1]
 CATALOG=ROOT/"data/processed/student_housing_buildings.json"
 STATE=ROOT/"work/catalog-refresh"
-FIELDS={"rent_min","size_m2","size_min_m2","size_max_m2","capacity","private_kitchen","private_bathroom","furnished","allowance_claim","service_cost_min","service_cost_max"}
-HOSTS={"domain":{"www.thisisourdomain.nl"},"xior":{"www.xiorstudenthousing.eu"},"student-experience":{"studentexperience.com"}}
+FIELDS={"rent_min","rent_max","size_m2","size_min_m2","size_max_m2","capacity","private_kitchen","private_bathroom","furnished","allowance_claim","service_cost_min","service_cost_max"}
+HOSTS={"domain":{"www.thisisourdomain.nl"},"xior":{"www.xiorstudenthousing.eu"},"student-experience":{"studentexperience.com"},"social-hub":{"www.thesocialhub.co"},"holland2stay":{"codomo.eu"},"campus":{"www.canvas-world.com"}}
 def iso(t):return t.astimezone(dt.timezone.utc).isoformat().replace("+00:00","Z")
 def parse(t):return dt.datetime.fromisoformat(t.replace("Z","+00:00"))
 def load(p,default=None):
@@ -28,10 +28,15 @@ def sources(catalog):
             u=r.get("source_url");p=urlparse(u or "")
             if p.hostname not in HOSTS.get(b["provider"],set()) or p.scheme!="https" or p.username or p.password or p.query or p.fragment:continue
             groups.setdefault(u,{"provider":b["provider"],"building_id":b["id"],"rooms":[]})["rooms"].append(r)
+            alt=r.get("rent_source_url")
+            if alt and alt!=u:
+                ap=urlparse(alt)
+                if ap.scheme=="https" and ap.hostname in HOSTS.get(b["provider"],set()) and not ap.query and not ap.fragment and not ap.username and not ap.password:
+                    groups.setdefault(alt,{"provider":b["provider"],"building_id":b["id"],"rooms":[]})["rooms"].append(r)
         # Explicit public brochure for discovery, not inventory; no stable ID invented.
-        if b["provider"]=="xior" and not b.get("room_types"):
-            u=b.get("official_url")
-            if u and urlparse(u).hostname in HOSTS["xior"]:groups.setdefault(u,{"provider":"xior","building_id":b["id"],"rooms":[]})
+        if b["provider"] in ("xior","social-hub","campus") and not b.get("room_types"):
+            u=b.get("housing_source_url") or b.get("official_url")
+            if u and urlparse(u).hostname in HOSTS[b["provider"]]:groups.setdefault(u,{"provider":b["provider"],"building_id":b["id"],"rooms":[]})
     return groups
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
@@ -63,7 +68,7 @@ def refresh(catalog,policy,state,now,reader=fetch):
         if last.get("paused"):report["sources"][url]="paused";continue
         if last.get("at") and (now-parse(last["at"])).total_seconds()<rule["minimum_interval_minutes"]*60:report["sources"][url]="not_due";continue
         attempts[url]={"at":iso(now)}
-        try:found,new=read_rooms(reader(url),group["provider"],group["rooms"])
+        try:found,new=read_rooms(reader(url),group["provider"],group["rooms"],url,now)
         except Exception as e:
             attempts[url]["paused"]=True;report["sources"][url]="paused: "+str(e)[:160]
             for prior in history.values():
@@ -83,7 +88,10 @@ def refresh(catalog,policy,state,now,reader=fetch):
             old=rooms[rid]
             for field,c in fields.items():
                 if field not in FIELDS or not valid(field,c["value"]):continue
-                if field=="rent_min" and old.get("rent_basis")!="advertised_starting_price":continue
+                if field in ("rent_min","rent_max"):
+                    if old.get("rent_basis") not in ("advertised_starting_price","advertised_rent_excl_service_costs"):continue
+                    if old.get("rent_source_url") and url!=old["rent_source_url"]:continue
+                    if field=="rent_max" and old.get("rent_basis")=="advertised_starting_price":continue
                 k=rid+"|"+field;prior=history.get(k,{})
                 count=prior.get("count",0)+1 if prior.get("value")==c["value"] and prior.get("source")==url else 1
                 history[k]={"room_id":rid,"building_id":group["building_id"],"field":field,"value":c["value"],"source":url,"checked_at":iso(now),"count":count,"evidence":c["evidence"]}

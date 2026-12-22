@@ -1,6 +1,9 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+priceExcludingService:['Advertised basic rent excluding service costs','官网公布基础租金（不含服务费）','Gepubliceerde kale huur exclusief servicekosten'],
 refreshedCatalogFacts:['Recently refreshed advertised facts','近期自动核验的公布资料','Recent gecontroleerde woninggegevens'],
+allowanceShared:['Rent allowance: shared facilities normally do not meet independent dwelling requirements; check exceptions.','房补：共享厨房或卫浴通常不符合独立住房条件；需核对指定例外。','Huurtoeslag: gedeelde voorzieningen voldoen meestal niet aan de voorwaarden; controleer uitzonderingen.'],
+allowancePrivate:['Rent allowance: private kitchen and bathroom recorded; other independent dwelling and personal requirements still need verification.','房补：有独立厨卫资料，仍须核实独立入口等住房条件和个人资格。','Huurtoeslag: eigen keuken en badkamer vermeld; overige woningvoorwaarden en persoonlijke voorwaarden moeten worden gecontroleerd.'],
 allowanceUnknown:['Rent allowance: dwelling eligibility not verified','房补：房屋资格待核验','Huurtoeslag: woningvoorwaarden niet geverifieerd'],
 allowanceClaim:['Provider rent allowance statement','房东公布的房补说明','Huurtoeslag volgens aanbieder'],
 allowanceProviderNotice:['Provider indicates rent allowance may be possible; dwelling and personal requirements still apply.','房东标注可能适用房补；仍须符合独立住房及个人资格条件。','Aanbieder vermeldt mogelijke huurtoeslag; woonruimte- en persoonlijke voorwaarden blijven gelden.'],

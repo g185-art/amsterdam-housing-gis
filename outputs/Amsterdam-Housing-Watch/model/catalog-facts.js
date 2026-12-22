@@ -1,5 +1,5 @@
 // Static brochure facts are independent of V0 observations and availability.
-const fields=new Set(['rent_min','size_m2','size_min_m2','size_max_m2','capacity','private_kitchen','private_bathroom','furnished','allowance_claim','service_cost_min','service_cost_max']);
+const fields=new Set(['rent_min','rent_max','size_m2','size_min_m2','size_max_m2','capacity','private_kitchen','private_bathroom','furnished','allowance_claim','service_cost_min','service_cost_max']);
 const booleans=new Set(['private_kitchen','private_bathroom','furnished','allowance_claim']);
 const day=86400000;
 function validValue(field,value){
@@ -17,9 +17,12 @@ export function mergeCatalogFacts(base,snapshot,now=Date.now()){
   if(seen.has(key))throw Error('Duplicate catalog fact');seen.add(key);
   if(!Number.isFinite(stamp)||stamp>now||now-stamp>30*day)continue;
   // Per-room canonical URL must match; do not allow a runtime source to silently relocate identity.
-  if(source!==match.room.source_url||typeof source!=='string'||!source.startsWith('https://'))continue;
-  if(field==='rent_min'&&match.room.rent_basis!=='advertised_starting_price')continue;
-  if(stamp<Date.parse(match.room.source_checked_at))continue;
+  const rentField=field==='rent_min'||field==='rent_max';
+  const expected=rentField&&match.room.rent_source_url?match.room.rent_source_url:match.room.source_url;
+  if(source!==expected||typeof source!=='string'||!source.startsWith('https://'))continue;
+  if(rentField&&!['advertised_starting_price','advertised_rent_excl_service_costs'].includes(match.room.rent_basis))continue;
+  if(field==='rent_max'&&match.room.rent_basis==='advertised_starting_price')continue;
+  if(stamp<Date.parse(rentField&&match.room.rent_verified_at?match.room.rent_verified_at:match.room.source_checked_at))continue;
   if(!groups.has(room_id))groups.set(room_id,[]);
   groups.get(room_id).push(fact);
  }

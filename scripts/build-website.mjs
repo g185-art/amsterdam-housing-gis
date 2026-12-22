@@ -15,7 +15,7 @@ const pick=(row,keys)=>Object.fromEntries(keys.map(key=>[key,row[key]??null]));
 // Canonical projection runs at build time only. Website code never imports collectors.
 const buildings=projectV0({properties,targets:{},now:0}).buildings;
 const profileKeys=['source_checked_at','rent_source','rent_verified_at','rent_note','allocation_mode','allocation_source_url','housing_source_url','service_cost_min','service_cost_max','service_cost_note','eligibility_summary','room_type','status','opening_date','closing_date','location_note'];
-const roomKeys=['id','name','size_m2','size_min_m2','size_max_m2','capacity','furnished','private_bathroom','private_kitchen','rent_min','rent_max','rent_basis','source_url','source_checked_at'];
+const roomKeys=['id','name','size_m2','size_min_m2','size_max_m2','capacity','furnished','private_bathroom','private_kitchen','rent_min','rent_max','rent_basis','source_url','source_checked_at','rent_source_url','rent_verified_at'];
 const catalog={catalogVersion:'1',contractVersion:'0',buildings,providers:PROVIDER_REGISTRY.map(p=>pick(p,['id','name','color','showInPrimaryUI'])),profiles:Object.fromEntries(properties.map(p=>{
  const target=Object.values(TARGETS).find(t=>t.building_id===p.id&&t.active&&t.monitoringSupported);
  return [p.id,{...pick(p,profileKeys),monitorSupported:!!target,catalogRooms:(p.room_types||[]).map(r=>pick(r,roomKeys))}];
@@ -36,7 +36,9 @@ for(const {id,url,factsUrl=url} of Object.values(globalThis.PageWatches)){
  b.eligibility_source=b.source_url=b.application_url=p.housing_source_url=factsUrl;
  p.pageWatchUrl=url;
  for(const [name,min,max] of units[id]||[]){
-  p.catalogRooms.push(pick({id:id+':type:'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name,
+  const roomId=id+':type:'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  if(p.catalogRooms.some(r=>r.id===roomId))continue;
+  p.catalogRooms.push(pick({id:roomId,name,
    size_m2:min===max?min:null,size_min_m2:min,size_max_m2:max,
    source_url:factsUrl,source_checked_at:'2026-12-14'},roomKeys));
  }

@@ -11,10 +11,10 @@
   "unlocated_count": 3,
   "sample_count": 0,
   "missing_rent_count": 13,
-  "source_sha256": "83ba81d6cd35e9b717647fc8f3a04209e3d89bdc51e881d96a88442fda72f665",
+  "source_sha256": "d5f43e2c1c060cfe79ae15348028f90d462ad9198608733ebdc2e05564cfbbd2",
   "output_sha256": {
-    "student_housing.geojson": "a55accc38be4083c8cfc9bf2c8561c36ff2b85c74a51481193d1d1986c2f5d00",
-    "student_housing.csv": "717b78ea80831a38ada6fd1a501db97d4e4b647fa00acd7ebadd0625ff3f76cb",
+    "student_housing.geojson": "03afe295c4865d429f03e358d798c3c49a999bed5818bc3fd7e4a11f945b3f1b",
+    "student_housing.csv": "979a704d82176c0df5d71422e18438de9c7b0b38c276ef6c0c4dd0a0463ad56f",
     "student_housing.csvt": "6943cd21f8b147313508a1a36de30de49ea366d7b0ed97057a2acef4a4f1e2e3"
   },
   "notes": [

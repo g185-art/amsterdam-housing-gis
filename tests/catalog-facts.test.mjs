@@ -5,12 +5,12 @@ import {mergeCatalogFacts} from '../outputs/Amsterdam-Housing-Watch/model/catalo
 import {createWebsiteClient} from '../outputs/Amsterdam-Housing-Watch/model/website-client.js';
 import worker from '../edge/worker.mjs';
 const base=JSON.parse(await readFile(new URL('../outputs/Amsterdam-Housing-Watch/website/catalog.json',import.meta.url),'utf8'));
-const now=Date.parse('2026-12-22T00:00:00Z'), room=base.profiles['domain-south-east'].catalogRooms.find(x=>x.id.endsWith('1101762'));
-const fact={building_id:'domain-south-east',room_id:room.id,field:'rent_min',value:1111.39,source:room.source_url,checked_at:'2026-12-21T00:00:00Z'};
+const now=Date.parse('2026-12-24T00:00:00Z'), room=base.profiles['domain-south-east'].catalogRooms.find(x=>x.id.endsWith('1101762'));
+const fact={building_id:'domain-south-east',room_id:room.id,field:'rent_min',value:1120.39,source:room.rent_source_url,checked_at:'2026-12-23T00:00:00Z'};
 const snap={version:1,facts:[fact]};
 test('overlay changes brochure field only, retains canonical source and other rooms',()=>{
  const d=mergeCatalogFacts(base,snap,now),r=d.profiles['domain-south-east'].catalogRooms.find(x=>x.id===room.id);
- assert.equal(r.rent_min,1111.39);assert.equal(room.rent_min,null);assert.equal(r.source_checked_at,room.source_checked_at);assert.equal(r.refreshedFacts.rent_min.source,room.source_url);assert.deepEqual(d.buildings,base.buildings);
+ assert.equal(r.rent_min,1120.39);assert.equal(room.rent_min,1111.39);assert.equal(r.source_checked_at,room.source_checked_at);assert.equal(r.refreshedFacts.rent_min.source,room.rent_source_url);assert.deepEqual(d.buildings,base.buildings);
 });
 test('unknown, stale, other sources, fields and duplicate patches fail closed',()=>{
  for(const x of [{...fact,field:'availability',value:true},{...fact,checked_at:'2026-10-01T00:00:00Z'},{...fact,source:'https://example.com'},{...fact,building_id:'xior-brinktoren'},{...fact,field:'capacity',value:1.5}]){

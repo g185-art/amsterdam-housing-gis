@@ -47,4 +47,27 @@ class Tests(unittest.TestCase):
   self.assertEqual(found["x:type:2"]["capacity"]["value"],2)
   self.assertEqual(new[0]["name"],"New Studio")
   self.assertNotIn("availability",found["x:type:1"])
+ def test_student_experience_table_dated_price(self):
+  rooms=[{"id":"se:type:1","name":"Studio type 1"}]
+  html="<h1>Price overview</h1><p>Your studio is unfurnished. A private kitchen and bathroom are provided.</p><table><tr><th>Studio type</th><th>m²</th><th>Rental price excl service costs</th></tr><tr><td>1</td><td>21,1</td><td>€ 816 - € 864</td></tr></table>"
+  args=("student-experience",rooms,"https://studentexperience.com/studios-ndsm",self.now)
+  found,_=read_rooms(html,*args)
+  self.assertEqual(found["se:type:1"]["rent_max"]["value"],864)
+  self.assertEqual(found["se:type:1"]["size_m2"]["value"],21.1)
+  found,_=read_rooms(html+"<p>Prices valid from 01-03-2025</p>",*args)
+  self.assertNotIn("rent_min",found["se:type:1"])
+ def test_canvas_brochure_no_booking(self):
+  rooms=[{"id":"campus:type:1","name":"1-Person Studio"}]
+  html="<p>Your own apartment with a private bathroom and kitchen</p><h4>1-PERSON STUDIO</h4><p>Single occupancy Private room 26-39 sqm</p><p>Furnished apartments with modern kitchen</p><p>Private bathroom</p><h4>2-PERSON STUDIO</h4><p>1 - 2 occupants Private room 41-55 sqm</p>"
+  found,new=read_rooms(html,"campus",rooms)
+  self.assertEqual(found["campus:type:1"]["capacity"]["value"],1)
+  self.assertEqual(found["campus:type:1"]["size_max_m2"]["value"],39)
+  self.assertTrue(found["campus:type:1"]["private_kitchen"]["value"])
+  self.assertEqual(new[0]["name"],"2-PERSON STUDIO")
+ def test_alternate_criteria_price_only(self):
+  html="<h3>Studio Suite</h3><p>Starting at €1,111.39 per month excluding service charges</p><h3>Different room</h3><p>Starting at €900 per month excluding service charges</p>"
+  room={"id":"domain:type:1","name":"Studio Suite (monthly income required)"}
+  found,_=read_rooms(html,"domain",[room],"https://www.thisisourdomain.nl/amsterdam-south-east/criteria")
+  self.assertEqual(found["domain:type:1"]["rent_min"]["value"],1111.39)
+  self.assertEqual(len(found["domain:type:1"]),1)
 if __name__=="__main__":unittest.main()

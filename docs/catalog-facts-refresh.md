@@ -8,7 +8,7 @@
  
 ## 取得、核对、显示
  
-1. `python3 -m catalog_refresh.refresh --plan`：输出来自现有 canonical catalog 的 20 个公开资料 URL，包括既有 29 房型与 Brinktoren 的发现页面。不会联网。
+1. `python3 -m catalog_refresh.refresh --plan`：输出来自现有 canonical catalog 的 当前 canonical 的公开资料网址，包括 81 个已建房型和待识别的 Social Hub City 页面。不会联网。
 2. `python3 -m catalog_refresh.refresh`：默认无已批准来源，生成本地覆盖报告和空快照，不访问任何网站。为已经确认自动访问和转发范围的精确 URL 提供 owner 审阅的本机策略（默认路径 `work/catalog-refresh/policy.json`，示例见 `catalog_refresh/policy.example.json`）。每项须经核验，不能将示例当作许可。
  
    单来源策略形状（仅示意，不是实际授权）：
@@ -27,7 +27,7 @@
      }
    }
    ```
-3. 解析器：OurDomain 单房型精确标题/基础月租及服务费；Xior、Student Experience 公共介绍页按精确房型标题分段，广告起价不解读为单元当前租金。缺失、冲突、无法关联稳定房型 ID 的候选不会发布。新房型可记录为待审阅的发现项，不分配虚构 provider ID。当前未有房型的其他楼宇仍需逐个添加有证据的解析适配器，报告提供逐楼覆盖状态。不能承诺全 18 栋的持续自动可读 coverage。
+3. 解析器：OurDomain 单房型精确标题/基础月租及服务费、已核对的租赁条件补充来源；Xior 与 Minervahaven 公共介绍页按精确房型标题分段；Student Experience Amstel/NDSM/Zuidas 价目表按房型编号识别；Canvas、Social Hub、Codomo 公开房型卡片。广告起价不解读为单元当前租金，明示超过一年旧价目表不自动更新租金。缺失、冲突、无法关联稳定房型 ID 的候选不会发布。新房型可记录为待审阅的发现项，不分配虚构 provider ID。当前 Social Hub City 的学生住宿房型卡未显示；报告提供逐楼覆盖状态。已建房型不等于所有字段都已知，不能承诺全 18 栋的持续自动可读 coverage。
 4. 同一字段同一来源需至少两次相隔策略最短周期的一致有效读取，默认建议 6 小时；最短周期 60 分钟。访问限制、结构失败或请求错误停止该来源，缺失值不写为零、不作库存变动。自动检查不会绕过验证、登录或重试被暂停的来源。仅经人工重新核实后恢复策略/暂停记录。
 5. 私有状态在 `work/catalog-refresh/state.json`；`report.json` 为覆盖、错误与待确认发现。原始证据不发到公网。对外 JSON `public-facts.json` 只含结构化字段和精确来源。它不是 V0，也不包含真实可租套数和用户信息。
 6. 前端开启配置 `AHI_CATALOG_FACTS=1 node scripts/build-edge.mjs` 时启用同源 `/api/catalog-facts` 接口，每五分钟刷新；默认关。无数据/错误时回到原 static catalog（保留核验日期）。字段过 30 天、时间无效、ID/来源不吻合、非法字段或冲突的值都不会覆盖原数据。房补无明确房东提示时仍显示待核验。
@@ -56,3 +56,14 @@ python3 scripts/export_student_housing.py --check
 ```
  
 模拟来源证明了两次观测后覆盖、间隔、缺失/冲突、暂停、独立发布审批以及网站读取失败回退等逻辑。没有启用持续真实采集、上传 KV 或部署，没有实测全平台兼容，不能将 fixture 结果作为供给数据或持续在线证据。需要独立技术审查及真实授权后分来源、分字段验收。原分支作为备份不变。
+
+## 2026-12-22 官方资料补查
+
+- [OurDomain South East 租赁条件](https://www.thisisourdomain.nl/amsterdam-south-east/criteria) 与 [服务费表](https://www.thisisourdomain.nl/amsterdam-south-east/service-charges)：Studio Suite 起租价 €1,111.39；保留原房型页面作为其他字段来源，不使用错误格式的数字猜测。
+- [Student Experience Amstel](https://studentexperience.com/studios-amstel) 六种、[Zuidas](https://studentexperience.com/studios-zuidas) 四种房型：官网表标注 2025-03-01 生效，因此面积和房型已录入，但旧租金留空（不可当做当前价格）；[NDSM](https://studentexperience.com/studios-ndsm) 17 种，录入官网显示的基础租金范围与精确面积，未标明价格生效日期，容量未知。官方价目表房补年龄文案与 2026 规则不一致，未沿用为资格判断。
+- [Xior Brinktoren](https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/) 五种房型和月租起价，月度预收费用 €283，家具及房补资格未确认，楼宇生命周期和坐标不改。
+- [Social Hub West](https://www.thesocialhub.co/amsterdam-west/student-stay/) 三种学生房型，面积与独立卫浴/共享厨卫录入，Superior Double 的 capacity 与 sleeps 标签矛盾故留空，价格需个别报价。 [Social Hub City](https://www.thesocialhub.co/amsterdam-city/student-stay/) 直接浏览证实有楼宇级设施介绍，未显示明确房型卡；不拿酒店房型补学生房型。
+- [Canvas Diemen](https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen) 直接浏览验证三种公开房型卡（Studio Standard Plus、1-Person Studio、2-Person Studio），公开面积分别为 21.05–28.5、26–39、41–55 m²，入住人数分别 1、1、2；固定价格未知。
+- Codomo 六个楼宇共 14 种房型延续现有网站 2026-12-14 的静态记录：转入 canonical 以复用既有 ID 和来源，未把其原日期改为今天，也没有虚构价格。
+
+合计 18 栋楼宇、17 栋具有房型资料、81 条稳定房型记录；51 条有来源所公布的租金字段，不代表签约报价。仅静态资料和自动资料更新，在此分支不读取、不改变任何空房监测结果。
