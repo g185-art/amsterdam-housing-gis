@@ -1,4 +1,13 @@
 export const messages={
+"costFrom":{"en": "Building minimum per month incl. service advance, from €{sum}. Excludes municipal taxes and laundry.", "zh-CN": "楼栋月租加服务费预付合计 €{sum} 起，市政税、洗烘另计。", "nl": "Vanaf €{sum} per maand inclusief voorschot servicekosten. Exclusief gemeentelijke belastingen en waskosten."},
+"advanceDetails":{"en": "Includes heating, electricity, water and internet. Upfront deposit €1,120 and administration €25.", "zh-CN": "含暖气、电、水和网络。另付押金 €1,120 和一次性管理费 €25。", "nl": "Inclusief verwarming, stroom, water en internet. Eenmalig €1.120 borg en €25 administratie."},
+"closesOn":{"en": "Permanent closure on {date}. Check your contract.", "zh-CN": "将于 {date} 永久关闭，请核对合同期限。", "nl": "Definitieve sluiting op {date}. Controleer je contract."},
+"pastRate":{"en": "Old price list from {date}, excluding services, for reference only", "zh-CN": "{date} 起旧价表，不含服务费，仅供参考", "nl": "Oude prijslijst vanaf {date}, excl. servicekosten, alleen ter indicatie"},
+"enquiry":{"en": "Ask for a quote. Internet included, other charges unconfirmed.", "zh-CN": "待询价。含网络，其他费用待核实。", "nl": "Vraag een offerte. Internet inbegrepen, overige kosten onbekend."},
+"stayQuote":{"en": "Select stay dates for a quote including utilities, Wi-Fi and regular cleaning.", "zh-CN": "按入住日期询价，含水电、Wi-Fi 和定期清洁。", "nl": "Prijs op basis van verblijfsdata inclusief nutsvoorzieningen, wifi en regelmatige schoonmaak."},
+"unitQuote":{"en": "Check rent and service costs for the specific unit.", "zh-CN": "待具体单元报价，租金和服务费均待核实。", "nl": "Controleer huur en servicekosten per woning."},
+"costChecked":{"en": "Pricing checked", "zh-CN": "价格资料核查日", "nl": "Prijsinformatie gecontroleerd"},
+
 "extraMonthly":{"en": "Monthly extras (building reference)", "zh-CN": "每月额外费用（楼栋参考）", "nl": "Maandelijkse extra kosten (gebouwindicatie)"},
 "feeConflict":{"en": "Conflicting amounts, check with provider", "zh-CN": "官网金额有冲突，请向房东确认", "nl": "Tegenstrijdige bedragen, vraag de verhuurder"},
 "ndsmExtras":{"en": "Approx. €155 plus €75–90 for heating and hot water", "zh-CN": "约 €155，另付暖气和热水 €75–90", "nl": "Circa €155 plus €75–90 voor verwarming en warm water"},
