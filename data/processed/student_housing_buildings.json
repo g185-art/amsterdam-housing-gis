@@ -512,7 +512,7 @@
       "latitude": 52.40521971,
       "longitude": 4.89042699,
       "room_type": "Studio",
-      "rent_min": null,
+      "rent_min": 767,
       "rent_max": null,
       "provider_url": "https://studentexperience.com/faq/amsterdam-ndsm",
       "city": "Amsterdam",
@@ -523,9 +523,9 @@
       "coordinate_record_id": "adr-47261f496a4152a3ee72bbd9a36e5e48",
       "coordinate_evidence_file": "data/raw/pdok/se-ndsm-2026-09-23.json",
       "verified_at": "2026-09-23",
-      "rent_source": null,
-      "rent_verified_at": null,
-      "rent_note": "Provider's published type-level rent range, excluding service costs; effective date not specified. Not a unit quote. Provider also lists approximate €155 service costs plus separate heat/hot water (€75–90). Provider FAQ says all studios are single occupancy. Housing allowance mentioned only conditionally for Standard Studio contracts over 12 months; actual contract and current official rules must be checked.",
+      "rent_source": "https://studentexperience.com/locations/4/amsterdam-ndsm",
+      "rent_verified_at": "2026-12-23",
+      "rent_note": "Building from EUR 767 excluding charges. Studio table dated 1 February 2025 retained for reference only. Provider FAQ says all studios are single occupancy. Housing allowance mentioned only conditionally for Standard Studio contracts over 12 months; actual contract and current official rules must be checked.",
       "is_sample": false,
       "building_id": "se-ndsm",
       "postcode": "1033SE",
@@ -554,10 +554,10 @@
       "application_url": null,
       "allocation_source_url": null,
       "housing_source_url": "https://studentexperience.com/studios-ndsm",
-      "rent_basis": null,
-      "service_cost_min": 155,
-      "service_cost_max": 155,
-      "service_cost_note": "Approximate monthly service costs; heat/hot water separately estimated €75–90 by provider.",
+      "rent_basis": "advertised_starting_price",
+      "service_cost_min": 230,
+      "service_cost_max": 245,
+      "service_cost_note": "Estimated total extra monthly costs: approx. EUR 155 service costs plus EUR 75–90 heat and hot water via Eteck. Municipal taxes and laundry excluded.",
       "room_types": [
         {
           "id": "se-ndsm:type:studio-1",
@@ -572,16 +572,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 898,
-          "rent_max": 898,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 898,
+            "max": 898,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-2",
@@ -596,16 +607,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 816,
-          "rent_max": 864,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 816,
+            "max": 864,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-3",
@@ -620,16 +642,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 1022,
-          "rent_max": 1022,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 1022,
+            "max": 1022,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-4",
@@ -644,16 +677,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 891,
-          "rent_max": 891,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 891,
+            "max": 891,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-4a",
@@ -668,16 +712,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 905,
-          "rent_max": 905,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 905,
+            "max": 905,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-5",
@@ -692,16 +747,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 836,
-          "rent_max": 891,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 836,
+            "max": 891,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-5a",
@@ -716,16 +782,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 891,
-          "rent_max": 891,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 891,
+            "max": 891,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-6",
@@ -740,16 +817,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 836,
-          "rent_max": 891,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 836,
+            "max": 891,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-6a",
@@ -764,16 +852,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 905,
-          "rent_max": 905,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 905,
+            "max": 905,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-7",
@@ -788,16 +887,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 843,
-          "rent_max": 912,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 843,
+            "max": 912,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-7a",
@@ -812,16 +922,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 891,
-          "rent_max": 891,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 891,
+            "max": 891,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-8",
@@ -836,16 +957,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 905,
-          "rent_max": 939,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 905,
+            "max": 939,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-9",
@@ -860,16 +992,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 836,
-          "rent_max": 877,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 836,
+            "max": 877,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-10",
@@ -884,16 +1027,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 925,
-          "rent_max": 974,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 925,
+            "max": 974,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-11",
@@ -908,16 +1062,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 905,
-          "rent_max": 905,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 905,
+            "max": 905,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-12",
@@ -932,16 +1097,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 898,
-          "rent_max": 898,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 898,
+            "max": 898,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         },
         {
           "id": "se-ndsm:type:studio-12a",
@@ -956,16 +1132,27 @@
           "furnished": false,
           "private_bathroom": true,
           "private_kitchen": true,
-          "rent_min": 898,
-          "rent_max": 898,
+          "rent_min": null,
+          "rent_max": null,
           "rent_basis": "advertised_rent_excl_service_costs",
           "source_url": "https://studentexperience.com/studios-ndsm",
           "source_checked_at": "2026-12-22",
           "verification_status": "VERIFIED",
-          "missing_fields": [],
+          "missing_fields": [
+            "rent_min",
+            "rent_max"
+          ],
           "capacity_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
           "capacity_verified_at": "2026-12-22",
-          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm"
+          "allowance_source_url": "https://studentexperience.com/faq/amsterdam-ndsm",
+          "reference_rent": {
+            "min": 898,
+            "max": 898,
+            "effective_from": "2025-02-01",
+            "basis": "excluding_service_costs"
+          },
+          "price_status": "dated_tariff",
+          "price_checked_at": "2026-12-23"
         }
       ],
       "eligibility_summary": null
@@ -1810,7 +1997,7 @@
       "address": "Wibautstraat 129, 1091 GL Amsterdam",
       "latitude": 52.35456993,
       "longitude": 4.91320364,
-      "room_type": null,
+      "room_type": "All-inclusive student room",
       "rent_min": null,
       "rent_max": null,
       "provider_url": "https://www.thesocialhub.co/amsterdam-city/",
@@ -1837,7 +2024,7 @@
       "closing_date": null,
       "official_url": "https://www.thesocialhub.co/amsterdam-city/",
       "source_url": "https://www.thesocialhub.co/amsterdam-city/",
-      "source_checked_at": "2026-09-23",
+      "source_checked_at": "2026-12-23",
       "monitor_supported": false,
       "eligibility_source": "https://www.thesocialhub.co/amsterdam-city/",
       "status_source": "https://www.thesocialhub.co/amsterdam-city/",
@@ -2596,20 +2783,20 @@
       "name": "Java Eiland / Sumatrakade",
       "provider": "holland2stay",
       "address": "Sumatrakade / Lamonggracht, Amsterdam",
-      "latitude": null,
-      "longitude": null,
+      "latitude": 52.377789,
+      "longitude": 4.934935,
       "room_type": "Apartment / Maisonette",
       "rent_min": null,
       "rent_max": null,
       "provider_url": "https://www.holland2stay.com/building/java",
       "city": "Amsterdam",
       "country": "NL",
-      "location_precision": "unknown",
+      "location_precision": "official_address_reference",
       "address_source": "https://www.holland2stay.com/building/java",
-      "coordinate_source": null,
-      "coordinate_record_id": null,
-      "coordinate_evidence_file": null,
-      "verified_at": null,
+      "coordinate_source": "Codomo official project map",
+      "coordinate_record_id": "https://codomo.eu/homes/nl/en/amsterdam/java",
+      "coordinate_evidence_file": "data/raw/provider-evidence/h2s-java-map-2026-12-23.json",
+      "verified_at": "2026-12-23",
       "rent_source": null,
       "rent_verified_at": null,
       "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
@@ -2629,7 +2816,7 @@
       "monitor_supported": false,
       "eligibility_source": null,
       "status_source": "https://www.holland2stay.com/city/amsterdam",
-      "location_note": "官方城市名录确认项目，但未核实具体门牌范围与代表楼栋；坐标留空，不采用街道中心点。",
+      "location_note": "采用 Codomo 官网项目地图标记，仅供定位项目，不表示某套住宅、入口或已核验的门牌。",
       "monitor_building_name": null,
       "coordinate_matched_address": null,
       "allocation_mode": null,
@@ -2724,20 +2911,20 @@
       "name": "Sloten / Leuvenstraat",
       "provider": "holland2stay",
       "address": "Leuvenstraat, Amsterdam",
-      "latitude": null,
-      "longitude": null,
+      "latitude": 52.349787,
+      "longitude": 4.811583,
       "room_type": "Apartment",
       "rent_min": null,
       "rent_max": null,
       "provider_url": "https://www.holland2stay.com/building/sloten",
       "city": "Amsterdam",
       "country": "NL",
-      "location_precision": "unknown",
+      "location_precision": "official_address_reference",
       "address_source": "https://www.holland2stay.com/city/amsterdam",
-      "coordinate_source": null,
-      "coordinate_record_id": null,
-      "coordinate_evidence_file": null,
-      "verified_at": null,
+      "coordinate_source": "Codomo official project map",
+      "coordinate_record_id": "https://codomo.eu/homes/nl/en/amsterdam/sloten",
+      "coordinate_evidence_file": "data/raw/provider-evidence/h2s-sloten-map-2026-12-23.json",
+      "verified_at": "2026-12-23",
       "rent_source": null,
       "rent_verified_at": null,
       "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
@@ -2757,7 +2944,7 @@
       "monitor_supported": false,
       "eligibility_source": null,
       "status_source": "https://www.holland2stay.com/city/amsterdam",
-      "location_note": "官方城市名录确认项目，但未核实具体门牌范围与代表楼栋；坐标留空，不采用街道中心点。",
+      "location_note": "采用 Codomo 官网项目地图标记，仅供定位项目，不表示某套住宅、入口或已核验的门牌。",
       "monitor_building_name": null,
       "coordinate_matched_address": null,
       "allocation_mode": null,
@@ -3153,7 +3340,7 @@
       "monitor_supported": false,
       "eligibility_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
       "status_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
-      "location_note": "Brinktoren 页面标为 Coming soon，未核实门牌及确切开放日期，暂不定位。",
+      "location_note": "官网公布合同自 2027-01-01 起，未核实具体门牌与实际开放日期，暂不定位。",
       "monitor_building_name": null,
       "coordinate_matched_address": null,
       "allocation_mode": null,

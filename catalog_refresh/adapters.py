@@ -108,7 +108,7 @@ def parse_studio_table(html,text,rooms,now):
     known={normalized(r["name"]):r for r in rooms};out={};new=[];counts={}
     heading=text.lower()
     allow_price=True
-    for m in re.finditer(r"(?i)prices\s+valid\s+from\s+(\d{2})[-/](\d{2})[-/](\d{4})",text):
+    for m in re.finditer(r"(?i)(?:prices\s+(?:valid\s+)?from|prijzen\s+geldig\s+vanaf)\s+(\d{2})[-/](\d{2})[-/](\d{4})",text):
         try:
             effective=dt.date(int(m[3]),int(m[2]),int(m[1]))
             if not 0<=(now.date()-effective).days<=365:allow_price=False

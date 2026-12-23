@@ -1,3 +1,4 @@
+import {TARGETS} from '../providers/registry.js';
 import {monitorSnapshot} from './status.js';
 import {WATCH_SITES} from '../config.js';
 import {canonicalRoomId} from '../model/v0-projection.js';
@@ -36,7 +37,8 @@ export function siteSummary(state,now=Date.now()){
    s.diagnostics?.status==='monitor_unverified'&&!row.pageOnly||row.errorType||s.failures||s.historyError?'watchFailed':!lastCheck||!lastSuccess||row.status!=='healthy'?'watchWaiting':
    row.pageOnly?(row.pageSignal==='reviewOpening'?'noticeReview':row.pageSignal==='noHomes'?'noticeClosed':'pageWatch'):'watchChecked';
   const rooms={};
-  if(status==='watchChecked'){
+  // Experimental checks may report health, never room-level vacancy signals.
+  if(status==='watchChecked' && TARGETS[row.id]?.status==='supported'){
    for(const plan of row.plans){
     if(plan.checkedAt<s.lastChecked||plan.checkedAt>now||plan.entityType==='unit')continue;
     try{

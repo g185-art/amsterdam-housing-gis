@@ -1,0 +1,11 @@
+{
+  "building_id": "h2s-java",
+  "source_url": "https://codomo.eu/homes/nl/en/amsterdam/java",
+  "checked_at": "2026-12-23",
+  "map_component": {
+    "name": "Java Eiland",
+    "lat": 52.377789,
+    "lng": 4.934935
+  },
+  "map_link": "https://www.google.com/maps/search/?api=1&query=52.377789,4.934935"
+}

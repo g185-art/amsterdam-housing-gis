@@ -119,11 +119,24 @@ class GISExportTests(unittest.TestCase):
         self.assertNotEqual(self.run_export(data).returncode, 0)
         self.assertEqual(before, self.output('student_housing.geojson').read_bytes())
 
-    def test_coordinates_match_retained_pdok_evidence(self):
+    def test_coordinates_match_retained_source_evidence(self):
         for record in self.source()['buildings']:
             if record['latitude'] is None:
                 continue
             evidence = json.loads((ROOT / record['coordinate_evidence_file']).read_text())
+            if record['id'] in {'h2s-java', 'h2s-sloten'}:
+                self.assertEqual(record['coordinate_source'], 'Codomo official project map')
+                self.assertEqual(record['location_precision'], 'official_address_reference')
+                self.assertEqual(record['id'], evidence['building_id'])
+                self.assertEqual(record['verified_at'], evidence['checked_at'])
+                self.assertEqual(record['coordinate_record_id'], evidence['source_url'])
+                self.assertEqual(record['housing_source_url'], evidence['source_url'])
+                pin = evidence['map_component']
+                self.assertIn(pin['name'], record['name'])
+                self.assertEqual((record['latitude'], record['longitude']), (pin['lat'], pin['lng']))
+                self.assertEqual(evidence['map_link'], 'https://www.google.com/maps/search/?api=1&query='
+                                 + str(pin['lat']) + ',' + str(pin['lng']))
+                continue
             matches = [r for r in evidence['response']['docs'] if r['id'] == record['coordinate_record_id']]
             self.assertEqual(len(matches), 1)
             match = matches[0]
