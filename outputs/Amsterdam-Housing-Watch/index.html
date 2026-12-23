@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore Amsterdam student housing on a map, compare rents and room types, and monitor official listings locally with the free AHI browser extension.">
+<title>Amsterdam Housing Intelligence</title>
+<link rel="canonical" href="https://amsterdam-housing-intelligence.housing-watch.workers.dev/">
+<meta property="og:title" content="Amsterdam Housing Intelligence">
+<meta property="og:description" content="Explore student housing in Amsterdam, compare rents and room types, and track official listings with the free AHI browser extension.">
+<meta property="og:image" content="https://amsterdam-housing-intelligence.housing-watch.workers.dev/website/ahi-social-v1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Amsterdam Housing Intelligence (AHI) — student housing maps and local alerts, illustrated with Amsterdam canal houses.">
+<meta property="og:url" content="https://amsterdam-housing-intelligence.housing-watch.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amsterdam Housing Intelligence">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Amsterdam Housing Intelligence">
+<meta name="twitter:description" content="Explore student housing in Amsterdam, compare rents and room types, and track official listings with the free AHI browser extension.">
+<meta name="twitter:image" content="https://amsterdam-housing-intelligence.housing-watch.workers.dev/website/ahi-social-v1.png">
+<meta name="twitter:image:alt" content="Amsterdam Housing Intelligence (AHI) — student housing maps and local alerts, illustrated with Amsterdam canal houses.">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="website/site.css">
+<link rel="stylesheet" href="navigation.css"></head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="#/">AHI<span>Amsterdam<br>Housing Intelligence</span></a>
+<nav aria-label="Main navigation" id="navigation"></nav>
+<label class="language"><span id="language-label">Language</span><select id="language"><option value="en">English</option><option value="zh-CN">简体中文</option><option value="nl">Nederlands</option></select></label>
+</header>
+<nav id="product-navigation" class="product-nav" aria-label="Housing Intelligence"></nav>
+<div id="connection" class="connection" role="status" aria-live="polite"></div>
+<main id="main" tabindex="-1"><p class="loading">Loading housing directory…</p></main>
+<footer id="footer"></footer>
+<noscript>This website needs JavaScript to display its housing directory. No browser extension is required for static information.</noscript>
+<script src="vendor/leaflet/leaflet.js"></script><script type="module" src="website/app.js"></script>
+</body></html>

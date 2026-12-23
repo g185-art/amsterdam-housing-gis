@@ -100,6 +100,22 @@ test('unconfigured relay exposes targets but refuses email without credentials o
   const req={url,method:'POST',headers:{host:'127.0.0.1:8767',origin:'http://127.0.0.1:8765'},async *[Symbol.asyncIterator](){yield '{}';}};
   let status;server.emit('request',req,{setHeader(){},writeHead(s){status=s;},end(body){resolve({status,body:JSON.parse(body)});}});
  });
- try{const result=await request('/subscriptions/targets');assert.equal(result.status,200);assert.equal(result.body.emailConfigured,false);assert.equal(result.body.targets.length,5);assert.equal((await request('/request-verification')).status,503);}
+ try{const result=await request('/subscriptions/targets');assert.equal(result.status,200);assert.equal(result.body.emailConfigured,false);assert.equal(result.body.verificationEnabled,false);assert.equal(result.body.targets.length,5);assert.equal((await request('/request-verification')).status,503);}
+ finally{server.close();await rm(dir,{recursive:true,force:true});}
+});
+
+test('local relay reports verification availability separately from general email credentials',async()=>{
+ const {createRelay}=await import('../scripts/email-relay.mjs');const dir=await mkdtemp(join(tmpdir(),'relay-verification-status-'));
+ const server=createRelay({apiKey:'fixture',from:'verified@example.invalid',streamId:'fixture-stream',extensionId:'a'.repeat(32),ledgerDir:dir,fetchImpl:async()=>({ok:true,json:async()=>({id:'fixture'})})});
+ const request=()=>new Promise(resolve=>{const req={url:'/subscriptions/targets',method:'POST',headers:{host:'127.0.0.1:8767',origin:'http://127.0.0.1:8765','content-type':'application/json'},async *[Symbol.asyncIterator](){yield '{}';}};server.emit('request',req,{setHeader(){},writeHead(status){this.status=status;},end(body){resolve({status:this.status,body:JSON.parse(body)});}});});
+ try{const result=await request();assert.equal(result.status,200);assert.equal(result.body.emailConfigured,true);assert.equal(result.body.verificationEnabled,true);}
+ finally{server.close();await rm(dir,{recursive:true,force:true});}
+});
+
+test('configured local relay keeps real verification disabled without explicit approval',async()=>{
+ const {createRelay}=await import('../scripts/email-relay.mjs');const dir=await mkdtemp(join(tmpdir(),'relay-verification-default-off-'));
+ const server=createRelay({apiKey:'fixture',from:'verified@example.invalid',streamId:'fixture-stream',extensionId:'a'.repeat(32),ledgerDir:dir});
+ const request=url=>new Promise(resolve=>{const req={url,method:'POST',headers:{host:'127.0.0.1:8767',origin:'http://127.0.0.1:8765','content-type':'application/json'},async *[Symbol.asyncIterator](){yield '{}';}};server.emit('request',req,{setHeader(){},writeHead(status){this.status=status;},end(body){resolve({status:this.status,body:JSON.parse(body)});}});});
+ try{const state=await request('/subscriptions/targets');assert.equal(state.status,200);assert.equal(state.body.emailConfigured,true);assert.equal(state.body.verificationEnabled,false);assert.equal((await request('/request-verification')).status,503);}
  finally{server.close();await rm(dir,{recursive:true,force:true});}
 });

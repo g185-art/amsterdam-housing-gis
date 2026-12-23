@@ -1,5 +1,6 @@
 import {initI18n,t,time} from './i18n/index.js';
-import {SITES,ACTIVE_SITES} from './config.js';
+import {TARGETS} from './providers/registry.js';
+import {SITES,ACTIVE_SITES,selectedIds} from './config.js';
 initI18n();
 const $=id=>document.getElementById(id);
 const fmt=time;
@@ -9,8 +10,8 @@ async function send(message) {if(!globalThis.chrome?.runtime?.sendMessage)throw 
 function error(e) {$('error').hidden=false;$('error').textContent=String(e.message || e);}
 export function renderHistory(history,state,provider) {
  const health=state.sites[provider] || {}, threshold=Math.max(180000,state.settings.interval*2500);
- const fresh=!!ACTIVE_SITES[provider] && state.enabled && !health.failures && !health.paused && health.lastGood && Date.now()-health.lastGood<=threshold;
- $('history-status').textContent=`${SITES[provider].name}：${fresh?t('ui.55'):t('ui.104')} · ${t('historySummary',{start:fmt(history.started_at),sample:fmt(history.last_observed_at)})}`;
+ const fresh=TARGETS[provider]?.status!=='experimental' && !!ACTIVE_SITES[provider] && selectedIds(state).includes(provider) && state.enabled && !health.errorType && !health.historyError && !health.failures && !health.paused && health.lastGood && health.lastGood>=(health.sessionStart||0) && Date.now()>=health.lastGood && Date.now()-health.lastGood<=threshold;
+ $('history-status').textContent=`${SITES[provider].name} ${TARGETS[provider]?.status==='experimental'?t('experimentShort'):''}：${fresh?t('ui.55'):t('ui.104')} · ${t('historySummary',{start:fmt(history.started_at),sample:fmt(history.last_observed_at)})}`;
  $('error').hidden=!health.historyError;$('error').textContent=health.historyError || '';
  const records=Object.values(history.listings).sort((a,b)=>b.listing.last_seen.localeCompare(a.listing.last_seen));
  $('listings').replaceChildren(...records.map(record=>{
@@ -26,8 +27,11 @@ export function renderHistory(history,state,provider) {
   cell.append(details);tr.append(cell);return tr;
  }));
  if(!records.length){const tr=node('tr'),td=node('td',t('ui.112'));td.colSpan=7;tr.append(td);$('listings').append(tr);}
- $('history-events').replaceChildren(...history.events.slice().reverse().map(e=>{const row=node('div');row.className='event';row.append(node('time',fmt(e.observed_at)),node('span',`${labels()[e.type] || e.type} · ${history.listings[e.listing_id]?.listing.room_type || e.listing_id}`));return row;}));
- if(!history.events.length)$('history-events').append(node('p',t('ui.113')));
+ // This panel is for confirmed availability detections. Catalog discovery,
+ // missing-source, price, and metadata events are not a newly available home.
+ const availabilityEvents=history.events.filter(e=>['NEW_LISTING','LISTING_RETURNED','LISTING_REMOVED'].includes(e.type));
+ $('history-events').replaceChildren(...availabilityEvents.slice(-100).reverse().map(e=>{const row=node('div');row.className='event';row.append(node('time',fmt(e.observed_at)),node('span',`${labels()[e.type] || e.type} · ${history.listings[e.listing_id]?.listing.room_type || e.listing_id}`));return row;}));
+ if(!availabilityEvents.length)$('history-events').append(node('p',t('ui.113')));
 }
 let requestId=0;
 async function refresh() {

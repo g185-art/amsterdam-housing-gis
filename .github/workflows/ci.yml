@@ -1,0 +1,34 @@
+name: V0 regression
+on:
+  pull_request:
+  push:
+    branches: [main, integration/v0-core-validation-website, feature/wg-public-beta-foundation, 'feature/v1-*', 'feature/v1.1-*', 'feature/winston-*']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.17.1'
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: npm test
+      - run: node scripts/prepare-test-postgres.mjs
+      - run: npm run test:email:postgres
+      - run: npm run test:email:https
+      - run: npm run test:refresh:postgres
+      - run: npm run check:website
+      - run: node scripts/build-edge.mjs
+# No secrets, deployment, live provider checks, or real notification sending.
+# Real Chromium acceptance remains a separate manual pre-release check.

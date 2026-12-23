@@ -1,0 +1,18 @@
+name = "amsterdam-housing-intelligence"
+main = "worker.mjs"
+compatibility_date = "2026-11-12"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "../work/website-dist"
+run_worker_first = ["/api/v0", "/api/monitoring"]
+not_found_handling = "none"
+
+[[kv_namespaces]]
+binding = "FIXTURE_TELEMETRY"
+id = "145fe41fcbe64585a5540688deb1f724"
+
+[[kv_namespaces]]
+binding = "PUBLIC_SNAPSHOT"
+id = "d7ddcd005d984ee8b3921b334662a1ee"

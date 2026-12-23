@@ -8,7 +8,7 @@ const create=()=>new DOMParser().parseFromString(html,'text/html');
 const target={monitor_id:'domain',building_id:'od-amsterdam-south-east',name:'OurDomain South East'};
 const storage=()=>{const values=new Map();return {getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};};
 test('main Alerts integrates preferences and gracefully isolates an unavailable relay',async()=>{
- const doc=create();assert.ok(doc.querySelector('nav a[href="#alerts"]'));assert.ok(doc.querySelector('#alerts #email-alerts'));
+ const doc=create();assert.ok(doc.querySelector('nav a[href="dashboard.html#alerts"]'));assert.ok(doc.querySelector('#alerts #email-alerts'));
  const app=mountEmailAlerts(doc,{fetchImpl:async()=>{throw Error('offline');},storage:storage(),location:{hash:''}});
  await app.initialized;
  assert.match(doc.getElementById('email-status').textContent,/unavailable/i);

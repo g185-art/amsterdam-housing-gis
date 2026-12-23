@@ -1,0 +1,33 @@
+name: Housing E2-B scheduled Node acceptance
+on: deployment
+permissions:
+  contents: read
+concurrency:
+  group: housing-e2b-zero-target
+  cancel-in-progress: false
+jobs:
+  run:
+    if: >-
+      github.run_attempt == 1 &&
+      github.event.deployment.task == 'housing-e2b-zero-target' &&
+      github.event.deployment.environment == 'housing-e2b'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.17.1'
+      - run: pnpm install --prod --frozen-lockfile --ignore-scripts
+      - name: Verify scheduled Node execution against isolated Neon
+        env:
+          DATABASE_URL: ${{ secrets.HOUSING_E2B_DATABASE_URL }}
+          MONITOR_TARGETS: ''
+          LIVE_MONITORING_APPROVED: 'false'
+        run: node scripts/gate-e2-b-run.mjs

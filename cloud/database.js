@@ -1,7 +1,7 @@
 import pg from 'pg';import fs from 'node:fs/promises';
 import {emptyHistory} from '../outputs/Amsterdam-Housing-Watch/history/reducer.js';
 export function poolFor(url){if(!url)throw Error('DATABASE_URL is required');return new pg.Pool({connectionString:url,max:8,connectionTimeoutMillis:10000});}
-export async function migrate(pool){const c=await pool.connect();try{await c.query('BEGIN');await c.query("SELECT pg_advisory_xact_lock(hashtext('housing-cloud-schema'))");await c.query(await fs.readFile(new URL('./migrations/001_initial.sql',import.meta.url),'utf8'));await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}}
+export async function migrate(pool){const c=await pool.connect();try{await c.query('BEGIN');await c.query("SELECT pg_advisory_xact_lock(hashtext('housing-cloud-schema'))");await c.query(await fs.readFile(new URL('./migrations/001_initial.sql',import.meta.url),'utf8'));await c.query(await fs.readFile(new URL('./migrations/002_email.sql',import.meta.url),'utf8'));await c.query(await fs.readFile(new URL('./migrations/003_email_runtime.sql',import.meta.url),'utf8'));await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}}
 export async function seed(pool,targets){
  const {buildings}=JSON.parse(await fs.readFile(new URL('../data/processed/student_housing_buildings.json',import.meta.url)));
  const c=await pool.connect();try{await c.query('BEGIN');for(const t of targets){const b=buildings.find(b=>b.id===t.adapter.building_id);if(!b)throw Error('Missing canonical building: '+t.id);

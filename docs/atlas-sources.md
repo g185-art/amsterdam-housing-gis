@@ -4,7 +4,11 @@
 
 每条记录保留官方 URL、检查日期、地址来源、资格来源及状态来源；原始 PDOK 响应与请求 URL 在 `data/raw/pdok/`，选中的记录通过 `coordinate_record_id` 对应。结构化事实摘要在 `data/raw/provider-evidence/2026-09-23-registry-review.json`。
 
-## 全部项目
+## 2026-12-13 名称核对
+
+[原 OurCampus 官网](https://www.ourcampus.nl/) 已跳转至 [Canvas Student Amsterdam Diemen](https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen)。页面标题与 Dalsteindreef 6002 地址一致。旧名 OurCampus Amsterdam Diemen 和 Campus Diemen Zuid 继续用于历史匹配。保留 campus 与 campus-diemen，历史事件和原始证据不改写。与 OurDomain Amsterdam Diemen 分别统计。更名没有启用新的采集端点，Canvas 官方页面 Education status 字段要求在荷兰教育机构正式在读，并明确排除博士生和博士后。该要求仅适用于 Canvas Diemen。
+
+## 全部项目（2026-09-23 历史记录）
 
 | 平台 / 项目 | 官方来源 | 定位与限制 | 学生专属 / 状态 |
 |---|---|---|---|

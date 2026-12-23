@@ -1,9 +1,35 @@
 # Amsterdam Student Housing Intelligence
 
+[打开 Amsterdam Housing Intelligence](https://amsterdam-housing-intelligence.housing-watch.workers.dev/) · [V1.0 安装、隐私与验收](docs/ahi-v1-release.md)
+
+当前由 Winston 独立维护。请先阅读 [单机 Alpha 运行与验收](docs/internal-alpha.md)。此前 [公共网站交付记录](docs/public-beta-foundation.md) 和 [协作记录](docs/team-next-sprint.md) 仅供追溯。
+
+## 在自己的电脑上监测
+
+从已构建网站的房源或监测页下载扩展 ZIP，解压到固定目录。打开 `chrome://extensions`，启用开发者模式，点击“加载已解压的扩展程序”，选择含 manifest.json 的文件夹。已安装的用户请保留原浏览器配置和原安装路径，先备份历史，再更新文件并重新加载。换路径、换配置或卸载可能导致旧记录不可见。
+
+[1.5.0 安装说明及实站检查记录](docs/local-extension-1.5.md)。[1.5.3 七栋监测说明](docs/seven-monitors.md)。共可选 18 栋，新增的 11 栋只监测官网公告或楼宇线索。新安装预选七栋，升级保留原选择。若原先只选了部分公寓，请先停止，再勾选要增加的公寓。在扩展中确认选择并点击启动监测和网站连接按钮。停止后可以调整目标。启动后请保持浏览器运行、设备唤醒并联网。暂停或访问受限时不得把缺失数据解释成无房。电脑休眠期间无法补查。历史留在此扩展的本机存储中。新版公开站点只在同一浏览器配置中展示已授权的只读摘要。网页无法控制监测。
+
+开发者通过 `node scripts/build-edge.mjs` 生成不依赖共享库存的网站和 `work/website-dist/website/ahi-extension.zip`。ZIP 只包含 scripts/extension-files.txt 列出的文件。新增运行时依赖后同步更新清单。运行本机预览后，用 `node tests/site-link-browser.mjs` 在独立 Chromium 配置中验证扩展联动。需要 Playwright Chromium 和 unzip，无需访问房源。公开发布前需单独部署构建产物。本仓库未发布 Chrome 应用商店版本。
+
+## 独立网站前端
+
+**Windows 用户：解压整个项目后，双击根目录的 `Start-Website.cmd`。它会自动进入项目目录并尝试打开浏览器，使用期间保持黑色窗口运行。** 需要 Node.js 22 或更新版本；如果提示端口占用，先关闭之前的网站窗口。
+
+也可以运行 `npm run dev` 后，打开终端打印的根地址，进入新的住房网站。无需安装 Extension 即可浏览楼宇列表、地图和完整详情；实时监测与历史不可用时会明确提示。旧 GIS、监测和扩展页面仍保留。
+
+网站支持 EN / 简体中文 / Nederlands、手机列表／地图切换，以及可直接打开和刷新的楼宇详情链接。静态房型资料不代表当前有房。打开新网站只读取 V0，不启动监测。
+
+- `npm run build:website`：从现有 GIS / V0 数据生成目录，并输出静态部署目录 `work/website-dist/`。
+- `npm run check:website`：检查静态目录是否与源数据一致。
+- `npm run test:website:browser`：运行浏览器验收（需要 Playwright Chromium 或 `CHROMIUM_PATH`）。
+
+实现边界、V0 字段缺口、测试及部署说明见 [网站开发与交付说明](docs/website-development.md)。本次代码提供可部署的静态产物，不代表已经发布公网网站或启用云端监测。
+
 当前维护版：**房源监测为主，GIS 与历史分析提供支持**。[本次审计、架构变更与限制](docs/maintenance-audit.md)。
 
-- 自动调度 **5 个楼盘 / 3 个平台**：OD South East、OD Diemen、SE Minervahaven、Xior Karspeldreef 和 Naritaweg。Xior 标记实验性；有房响应尚待实站验证。
-- Brinktoren 无可用公开选择器，保留资料但不计入自动监测。OurCampus 退出主要界面，保留原适配器与历史兼容。
+- 原有 **5 个楼盘 / 3 个平台** 可单独勾选：OD South East、OD Diemen、SE Minervahaven、Xior Karspeldreef 和 Naritaweg。Xior 标记实验性；有房响应尚待实站验证。
+- Brinktoren 恢复本机可选实验监测。Canvas Student Diemen 可单独监测官网公告，保留 OurCampus 历史，不据公告推算可租单元。
 - 18 条楼宇记录、15 个已定位参考点、3 条未定位记录均保留。地图名录不代表实时空房。
 - 首页显示真实监测状态和官方入口；不收集申请资料，不自动登录或提交申请。
 - EN / 简体中文 / Nederlands 可切换并记忆。Email / WhatsApp 接口已建立，尚未配置实际发送服务。

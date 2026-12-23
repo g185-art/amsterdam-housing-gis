@@ -1,1 +1,32 @@
-body{width:310px;margin:0;padding:20px;font:14px/1.5 system-ui,sans-serif;color:#203331;background:#fff}h1{font-size:18px;margin:0 0 18px}p{margin:8px 0;color:#52635f}strong{font-size:17px}#status[data-state=running]{color:#167148}#status[data-state=error]{color:#a43a28}#detail{font-size:12px;overflow-wrap:anywhere}div{display:flex;gap:8px;margin-top:18px}button{padding:9px 12px;border:1px solid #bcc9c4;border-radius:5px;background:#f5f7f6;color:#203331;cursor:pointer}button:disabled{opacity:.5;cursor:default}#start:not(:disabled){background:#176a52;color:#fff;border-color:#176a52}
+*{box-sizing:border-box}
+body{width:364px;margin:0;padding:14px 18px;font:14px/1.4 system-ui,sans-serif;color:#183b38;background:#f7f8f2}
+header,.actions,.times{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:17px;margin:0}select{background:white;border:1px solid #ccd6ce;border-radius:6px;padding:4px}
+strong{display:block;margin:4px 0;color:#21664f}
+#status[data-state=error],#detail{color:#994116}
+p,small,.times{font-size:12px;color:#52635f;margin:6px 0}
+fieldset{min-width:0;padding:6px 10px;border:1px solid #dce3db;background:white;border-radius:10px}
+legend{font-weight:650}
+label{display:grid;grid-template-columns:24px 1fr;padding:3px 0;align-items:center;cursor:pointer}
+label+label{border-top:1px solid #eef1ec}
+input{accent-color:#226854;margin:0;width:16px;height:16px}
+small{grid-column:2;margin:0}small:empty{display:none}
+button{flex:1;padding:10px 5px;border:none;border-radius:8px;background:#18634e;color:white;font-weight:650;cursor:pointer}
+button:disabled{background:#e0e6df;color:#67756c;cursor:default}
+.actions{margin:10px 0}
+a{display:block;text-align:center;color:#12634e;padding:5px;font-weight:600}
+
+#paused-actions>div{display:flex;align-items:center;gap:6px;background:#fff3df;padding:6px;border-radius:8px;font-size:12px}
+#paused-actions button{flex:none;padding:7px;background:#784321}
+#paused-actions a{flex:1;text-align:left}
+
+html:has(.welcome){background:#e9efe4}
+body.welcome{margin:5vh auto;width:min(460px,95vw);padding:24px;border-radius:18px;box-shadow:0 8px 36px #183b3810}
+.welcome #welcome-note{font-size:14px;line-height:1.6;margin:12px 0}
+.welcome label{padding:7px 0}
+
+.site-pair{padding:10px 12px;background:#e2f1e7;border-radius:12px;margin:10px 0}
+.site-pair label{display:flex;align-items:center;gap:7px;font-weight:650;cursor:pointer}
+.site-pair small{display:block;color:#39574f;line-height:1.5}
+.site-pair a[hidden]{display:none}
+.welcome .actions{position:sticky;bottom:0;background:#f7f8f2;padding-block:10px}

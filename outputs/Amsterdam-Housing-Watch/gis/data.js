@@ -1,10 +1,12 @@
+import {TARGETS} from '../providers/registry.js';
 import {SITES,ACTIVE_SITES} from '../config.js';
 import {joinBuildingObservations,PROVIDERS} from './registry.js';
 import {propertyFor,CENTRUM} from './properties.js';
 import {distanceMeters,pointGeometry,insideRadius,pricePerSquareMetre} from './spatial.js';
 export function providerHealth(state,provider,now) {
+  if(state.settings?.targetIds&&!state.settings.targetIds.includes(provider))state={...state,enabled:false};
   const health=state.sites?.[provider] || {},threshold=Math.max(180000,(state.settings?.interval || 60)*2500);
-  const recent=Number.isFinite(health.lastGood)&&now-health.lastGood>=0&&now-health.lastGood<=threshold;
+  const recent=health.lastGood>=(health.sessionStart||0)&&Number.isFinite(health.lastGood)&&now-health.lastGood>=0&&now-health.lastGood<=threshold;
   return {provider,status:!state.enabled?'stopped':health.paused||health.failures||health.historyError||health.diagnostics&&!health.diagnostics.status.startsWith('monitor_ok_')?'attention':!recent?'stale':Object.values(health.plans || {}).some(p=>p.status==='unknown')?'partial':'healthy',
     diagnostics:health.diagnostics || null,last_meaningful_change:health.lastMeaningfulChange || null,last_checked:health.lastChecked || null,last_good:health.lastGood || null,threshold,history_error:health.historyError || null};
 }
@@ -20,10 +22,10 @@ export function buildGISData({histories={},properties=[],state={},errors={},now=
       const ownGeometry=pointGeometry(l),geoOK=geo?.status==='ok'&&pointGeometry(geo);
       const point=ownGeometry?l:geoOK?geo:null;
       const observedAt=Date.parse(l.last_seen),h=health[provider];
-      const fresh=['healthy','partial'].includes(h?.status) && !errors[provider] && Number.isFinite(observedAt) && now-observedAt>=0 && now-observedAt<=h.threshold && !record.uncertain_since;
+      const fresh=TARGETS[provider]?.status!=='experimental' && h?.status==='healthy' && !errors[provider] && Number.isFinite(observedAt) && observedAt>=(state.sites?.[provider]?.sessionStart||0) && now-observedAt>=0 && now-observedAt<=h.threshold && !record.uncertain_since;
       const current=!!fresh && l.availability_status==='available';
       const latestEpisode=record.episodes?.at(-1);
-      const item={...l,property_id:p?.id || null,building_id:p?.id || null,address:l.address || p?.address || null,
+      const item={...l,building:p?.name||l.building,property_id:p?.id || null,building_id:p?.id || null,address:l.address || p?.address || null,
         latitude:point?.latitude ?? null,longitude:point?.longitude ?? null,
         location_precision:ownGeometry?'listing_coordinate':point?p?.location_precision:null,
         coordinate_source:ownGeometry?'listing':geoOK?geo.source:null,

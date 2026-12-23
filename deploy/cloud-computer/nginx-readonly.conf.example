@@ -1,0 +1,16 @@
+# REVIEW ONLY: replace paths/hostname and configure TLS with a trusted certificate.
+# Build the static allowlisted website separately with WEBSITE_V0_ENDPOINT=/api/v0.
+# Never expose 8766, a profile, logs, browser control, or an extension management page.
+server {
+    listen 443 ssl;
+    server_name housing.example.invalid;
+    ssl_certificate /etc/ssl/example/fullchain.pem;
+    ssl_certificate_key /etc/ssl/example/privkey.pem;
+    root /srv/housing/website-dist;
+    location = /api/v0 {
+        limit_except GET { deny all; }
+        proxy_pass http://127.0.0.1:8765/api/v0;
+        add_header Cache-Control "no-store" always;
+    }
+    location / { limit_except GET { deny all; } try_files $uri $uri/ /index.html; }
+}

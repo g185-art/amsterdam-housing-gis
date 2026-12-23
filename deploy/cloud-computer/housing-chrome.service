@@ -1,0 +1,14 @@
+[Unit]
+Description=Housing Chromium collector (graphical session)
+Requires=housing-snapshot.service
+After=graphical-session.target housing-snapshot.service
+PartOf=graphical-session.target
+
+[Service]
+EnvironmentFile=%h/.config/housing/snapshot.env
+ExecStart=/bin/sh -c 'exec "$$HOUSING_ROOT/deploy/cloud-computer/housing-browser.sh"'
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=graphical-session.target

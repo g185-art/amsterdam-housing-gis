@@ -1,23 +1,30 @@
 {
   "manifest_version": 3,
-  "name": "\u963f\u59c6\u65af\u7279\u4e39\u623f\u6e90\u63d0\u9192",
-  "version": "1.4.2",
+  "name": "Amsterdam Housing Intelligence",
+  "version": "1.5.7",
   "description": "Housing monitoring, official application navigation, observation history and GIS intelligence.",
   "minimum_chrome_version": "116",
   "permissions": [
     "storage",
+    "scripting",
     "alarms",
     "notifications",
-    "offscreen"
+    "offscreen",
+    "webRequest"
   ],
   "host_permissions": [
+    "https://amsterdam-housing-intelligence.housing-watch.workers.dev/*",
     "https://southeast-thisisourdomain.securerc.co.uk/*",
     "https://new-ourcampus-amsterdam-diemen-rentcafewebsiteuk.securerc.co.uk/*",
     "https://api.pdok.nl/*",
     "https://thisisourdomain.securerc.co.uk/*",
     "https://studentexperience.com/*",
     "https://www.xiorstudenthousing.eu/*",
-    "http://127.0.0.1/*"
+    "http://127.0.0.1/*",
+    "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen",
+    "https://codomo.eu/homes/nl/en",
+    "https://www.thesocialhub.co/amsterdam-city/student-stay/",
+    "https://www.thesocialhub.co/amsterdam-west/student-stay/"
   ],
   "background": {
     "service_worker": "background.js",
@@ -41,9 +48,17 @@
         "https://studentexperience.com/studios*",
         "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/*",
         "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/*",
-        "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/*"
+        "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/*",
+        "https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen",
+        "https://codomo.eu/homes/nl/en",
+        "https://www.thesocialhub.co/amsterdam-city/student-stay/",
+        "https://www.thesocialhub.co/amsterdam-west/student-stay/",
+        "https://studentexperience.com/locations/5/amsterdam-amstel",
+        "https://studentexperience.com/locations/4/amsterdam-ndsm",
+        "https://studentexperience.com/locations/3/amsterdam-zuidas"
       ],
       "js": [
+        "providers/page-sources.js",
         "model/listing.js",
         "providers/rentcafe.js",
         "providers/our-domain.js",
@@ -52,6 +67,8 @@
         "providers/student-experience.js",
         "providers/xior.js",
         "parser.js",
+        "validation/source-evidence.js",
+        "providers/canvas.js",
         "content.js"
       ],
       "run_at": "document_idle"
@@ -64,6 +81,15 @@
         "local-bridge-content.js"
       ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "http://127.0.0.1/*",
+        "https://amsterdam-housing-intelligence.housing-watch.workers.dev/*"
+      ],
+      "js": [
+        "website-status.js"
+      ]
     }
   ]
 }
