@@ -37,16 +37,43 @@ export function propertyDetails(p) {
  dl.append(element('dt',t(key)),element('dd',(value===null?t('unknown'):String(localizedData(value)))+' · '+t(f.status)));}box.append(dl);}
  section('facts',['availability','rent','roomType','area','eligibility']);
  section('secondary',['availableFrom','contract','deposit','furnished','utilities','registration','age','income','student','allocation','roomCount']);
- if(p.service_cost_note)box.append(element('p',p.service_cost_note,'important'));
+ if(Number.isFinite(p.service_cost_min)){
+   const range=p.service_cost_max>p.service_cost_min?'–'+p.service_cost_max:'';
+   const fee=p.id==='xior-karspeldreef'?t('feeConflict'):p.id==='se-ndsm'?t('ndsmExtras'):'€ '+p.service_cost_min+range;
+   box.append(element('p',t('extraMonthly')+': '+fee,'important'));
+ }
+ if(p.service_cost_note && p.id!=='se-ndsm')box.append(element('p',p.service_cost_note,'important'));
  if(p.allocation_note)box.append(element('p',p.allocation_note,'important'));
  const catalogue=p.room_types?.length?p.room_types:(p.detected_room_types || []);
+ if(!catalogue.length && p.id==='social-city')box.append(element('p',t('noStudentTypes')));
  if(catalogue.length){box.append(element('h4',t('roomType')));
  for(const room of catalogue){
  const live=(p.detected_room_types || []).find(l=>String(l.id)===String(room.provider_room_type_id)&&room.provider_room_type_id!=null)||(!p.room_types?.length?room:null);
  const row=element('div','', 'field-note');row.append(element('strong',room.name));
  const size=room.size_m2!=null?room.size_m2:room.size_min_m2!=null?`${room.size_min_m2}–${room.size_max_m2}`:t('unknown');
  const rent=room.rent_min!=null?(room.rent_max!=null?`€ ${room.rent_min}–${room.rent_max}`:`≥ € ${room.rent_min}`):room.rent_raw || t('unknown');
- row.append(element('p',`${t('area')}: ${size} m² · ${t('rent')}: ${rent}`));
+ const basis=room.rent_basis;
+ const reason=['se-amstel','se-zuidas'].includes(p.id)?'oldRate':p.id==='social-west'?'quoteRate':'missingRate';
+ const amount=room.rent_min==null && p.room_types?.length?t(reason):rent;
+ const label=room.rent_min==null?'':basis==='advertised_inclusive_starting_price'?t('priceInclusive'):basis==='advertised_rent_excl_service_costs'?t('priceExclusive'):'';
+ row.append(element('p',t('area')+': '+size+(room.size_m2!=null||room.size_min_m2!=null?' m²':'')+' · '+t('rent')+': '+amount+(label?' · '+label:'')));
+ if(p.room_types?.length){
+   if(room.contract_duration)row.append(element('p',t('contract')+': '+room.contract_duration));
+   const allowance=t(room.allowance_claim==null?'allowUnknown':room.allowance_claim?'allowMaybe':'allowNo');
+   row.append(element('p',allowance));
+   const links=new Map();
+   for(const [url,key,date] of [[room.source_url,'roomSource',room.source_checked_at],[room.rent_source_url,'rentSource',room.rent_verified_at],[room.allowance_source_url,'eligibilitySource',room.allowance_verified_at],[room.capacity_source_url,'capacity',room.capacity_verified_at]]){
+     const href=safeListingLink(url);
+     if(!href)continue;
+     const labels=links.get(href)||[];
+     labels.push(t(key)+(date?' · '+date:''));
+     links.set(href,labels);
+   }
+   for(const [href,labels] of links){
+     const a=element('a',labels.join(' / '),'source-link');
+     a.href=href;a.target='_blank';a.rel='noopener noreferrer';row.append(a);
+   }
+ }
  row.append(element('p',`${t('furnished')}: ${room.furnished==null?t('unknown'):t(room.furnished?'yes':'no')} · ${t('availability')}: ${t(live?.status || 'unknown')} · ${t('lastCheck')}: ${formatTime(live?.last_seen)}`));
  const dl=element('dl');for(const [label,value] of [[t('capacity'),room.capacity],[t('privateBathroom'),room.private_bathroom],[t('privateKitchen'),room.private_kitchen]])dl.append(element('dt',label),element('dd',value==null?t('unknown'):typeof value==='boolean'?t(value?'yes':'no'):value));row.append(dl);box.append(row);
  }}

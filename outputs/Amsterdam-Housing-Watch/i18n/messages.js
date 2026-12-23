@@ -1,4 +1,18 @@
 export const messages={
+"extraMonthly":{"en": "Monthly extras (building reference)", "zh-CN": "每月额外费用（楼栋参考）", "nl": "Maandelijkse extra kosten (gebouwindicatie)"},
+"feeConflict":{"en": "Conflicting amounts, check with provider", "zh-CN": "官网金额有冲突，请向房东确认", "nl": "Tegenstrijdige bedragen, vraag de verhuurder"},
+"ndsmExtras":{"en": "Approx. €155 plus €75–90 for heating and hot water", "zh-CN": "约 €155，另付暖气和热水 €75–90", "nl": "Circa €155 plus €75–90 voor verwarming en warm water"},
+"priceInclusive":{"en": "From, including listed charges", "zh-CN": "含官网列明费用的起租价", "nl": "Vanaf, inclusief vermelde kosten"},
+"priceExclusive":{"en": "Excludes service charges, effective date unknown", "zh-CN": "不含服务费，生效日期未注明", "nl": "Exclusief servicekosten, ingangsdatum onbekend"},
+"oldRate":{"en": "Old price list, current rent unverified", "zh-CN": "价目表已过期，现租金待核实", "nl": "Oude prijslijst, huidige huur onbevestigd"},
+"quoteRate":{"en": "Variable price, request a quote", "zh-CN": "动态定价，请查询官方报价", "nl": "Variabele prijs, vraag een offerte aan"},
+"missingRate":{"en": "No comparable monthly rate on file", "zh-CN": "暂无可比月租，请查看官网", "nl": "Geen vergelijkbare maandhuur bekend"},
+"allowMaybe":{"en": "Housing allowance may apply, check personal eligibility", "zh-CN": "房东提示可能可申请房补，个人资格需核实", "nl": "Huurtoeslag mogelijk, controleer uw situatie"},
+"allowNo":{"en": "Provider rules out housing allowance", "zh-CN": "房东明确说明不可申请房补", "nl": "Volgens verhuurder geen huurtoeslag"},
+"allowUnknown":{"en": "Housing allowance unverified", "zh-CN": "房补条件待核实", "nl": "Huurtoeslag onbekend"},
+"roomSource":{"en": "Room details", "zh-CN": "房型资料", "nl": "Kamerdetails"},
+"noStudentTypes":{"en": "No verified student room types yet", "zh-CN": "暂无已核实的学生房型", "nl": "Nog geen geverifieerde studentenkamers"},
+
 "emailAlerts":{"en": "Email Alerts", "zh-CN": "邮件提醒", "nl": "E-mailmeldingen"},
 "emailAddress":{"en": "Email address", "zh-CN": "邮箱地址", "nl": "E-mailadres"},
 "emailTargets":{"en": "Choose buildings / monitor targets", "zh-CN": "选择楼宇／监测目标", "nl": "Kies gebouwen / monitordoelen"},
