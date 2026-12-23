@@ -18,7 +18,7 @@ node scripts/serve-gis.mjs
 
 Python 3.10+（标准库），Node 22+。预览地址 http://127.0.0.1:8765/dashboard.html 使用同一份页面，仅显示静态名录或导入历史。实时数据需要在 Chrome 中重新加载现有同路径扩展，然后从扩展图标打开监测首页。QGIS 不参与网页或监测运行。
 
-导出脚本自动生成与 QGIS 文件字节一致的扩展打包副本；不要手工编辑 outputs/Amsterdam-Housing-Watch/gis/exports。几何采用 EPSG:4326 / WGS84，顺序 [longitude, latitude]。租金范围未知；房型数不等于可租公寓套数。资料检查日期是 2026-09-23，不表示实时库存核验。
+导出脚本自动生成与 QGIS 文件字节一致的扩展打包副本；不要手工编辑 outputs/Amsterdam-Housing-Watch/gis/exports。几何采用 EPSG:4326 / WGS84，顺序 [longitude, latitude]。房型数不等于可租公寓套数。楼宇、房型和各项资料的核验日期分别记录。详见[房型目录与核查流程](docs/catalog-main.md)。
 
 ## 原监测器与历史基础
 

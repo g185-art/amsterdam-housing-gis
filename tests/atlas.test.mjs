@@ -95,7 +95,7 @@ test('details use safe text and reject executable or credentialed URLs',async()=
  const {parseHTML}=await import('linkedom');const {propertyDetails}=await import('../outputs/Amsterdam-Housing-Watch/gis/views.js');
  const {document}=parseHTML('<html><body></body></html>');globalThis.document=document;
  try{
-  const p={...parseRegistry(source())[0],name:'<img src=x onerror=bad()>',official_url:'javascript:bad()',address_source:'https://user:password@example.com',source_url:null,eligibility_source:null};
+  const p={...parseRegistry(source())[0],room_types:[{name:'<img>',source_url:'javascript:bad()',allowance_source_url:'https://user:pass@example.com'}],name:'<img src=x onerror=bad()>',official_url:'javascript:bad()',address_source:'https://user:password@example.com',source_url:null,eligibility_source:null};
   const view=propertyDetails(p);assert.equal(view.querySelectorAll('img,a').length,0);assert.match(view.textContent,/<img/);assert.match(view.textContent,/Unknown/);
  }finally{delete globalThis.document;}
 });
@@ -103,4 +103,24 @@ test('details use safe text and reject executable or credentialed URLs',async()=
 test('building coordinates live only in generated data, not frontend JS',()=>{
  const scripts=fs.readdirSync('outputs/Amsterdam-Housing-Watch/gis').filter(n=>n.endsWith('.js')).map(n=>fs.readFileSync('outputs/Amsterdam-Housing-Watch/gis/'+n,'utf8')).join('\n');
  for(const f of source().features)if(f.geometry)for(const c of f.geometry.coordinates)assert.ok(!scripts.includes(String(c)),`manually duplicated coordinate: ${c}`);
+});
+
+test('catalog distinguishes dated tariffs, inclusive rates and conflicting charges',async()=>{
+ const {parseHTML}=await import('linkedom');
+ const {propertyDetails}=await import('../outputs/Amsterdam-Housing-Watch/gis/views.js');
+ globalThis.document=parseHTML('<html></html>').document;
+ try {
+  const rows=parseRegistry(source());
+  const rooms=rows.flatMap(p=>p.room_types??[]);
+  assert.equal(new Set(rooms.map(r=>r.id)).size,rooms.length);
+  assert.ok(rooms.length>=81);
+  const show=id=>propertyDetails(rows.find(p=>p.id===id));
+  assert.match(show('se-amstel').textContent,/Old price list/);
+  assert.match(show('se-ndsm').textContent,/Excludes service charges/);
+  assert.match(show('se-minervahaven').textContent,/including listed charges/);
+  assert.match(show('xior-karspeldreef').textContent,/Conflicting amounts/);
+  assert.match(show('social-city').textContent,/No verified student room types/);
+  for(const r of rooms)assert.match(r.source_url,/^https:\/\//);
+  assert.ok(show('se-amstel').querySelector('a[href="https://studentexperience.com/studios-amstel"]'));
+ }finally{delete globalThis.document;}
 });
