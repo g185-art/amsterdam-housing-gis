@@ -11,3 +11,11 @@
 .observation-legend{bottom:22px}.map-empty{bottom:132px;font-size:11px;padding:9px 12px}
 .building-row{text-align:left;width:100%;display:block;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font-size:11px;line-height:1.7}
 .building-row span{display:block;color:var(--muted);font-size:10px}.selection .source-link{margin-top:7px}
+.cost-line,.building-row .cost-line{display:block;font-size:12px;font-weight:600;line-height:1.5;color:#175b56;margin:6px 0;white-space:normal}
+.cost-line.over,.building-row .cost-line.over{color:#993a24}
+.cost-line.unclear,.building-row .cost-line.unclear{color:#54646d}
+.price-badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;background:#eef1f4;color:#364855}
+.price-badge.published{background:#dcf4e9;color:#145844}
+.price-badge.conflict{background:#ffe7df;color:#903116}
+.price-badge.historical,.price-badge.stale,.price-badge.undated{background:#fff0d2;color:#77480a}
+.price-badge.dynamic{background:#e2ecff;color:#224e91}

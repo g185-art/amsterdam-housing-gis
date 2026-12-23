@@ -1,3 +1,4 @@
+import {buildingCost} from './budget.js';
 import {ACTIVE_SITES} from '../config.js';
 // Portable data layer: no Chrome APIs or manually maintained building geography.
 import {insideRadius,validPoint} from './spatial.js';
@@ -28,9 +29,10 @@ export async function loadRegistry({fetcher=globalThis.fetch,url=new URL('./expo
  if(!response.ok)throw Error('楼宇资料无法加载：HTTP '+response.status);
  return parseRegistry(await response.json());
 }
-export function filterBuildings(rows,{providers=PROVIDERS.map(p=>p.id),radiusKm=null,maxRent=null,studentOnly=false,mixedOnly=false,monitorOnly=false}={}){
+export function filterBuildings(rows,{providers=PROVIDERS.map(p=>p.id),radiusKm=null,maxRent=null,budgetCap=null,studentOnly=false,mixedOnly=false,monitorOnly=false}={}){
  return rows.filter(p=>providers.includes(p.provider)&&(!studentOnly||p.student_only===true)&&(!mixedOnly||p.student_only===false)&&(!monitorOnly||p.monitor_supported===true)
   &&(radiusKm===null||p.geocode&&insideRadius(p.geocode,CENTRUM,radiusKm))
+  &&(budgetCap===null || buildingCost(p)?.low <= Math.round(budgetCap*100))
   &&(maxRent===null||Number.isFinite(p.rent_max)&&p.rent_max<=maxRent));
 }
 export function joinBuildingObservations(rows,features,health={}){

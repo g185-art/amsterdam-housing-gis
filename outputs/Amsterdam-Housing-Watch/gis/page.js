@@ -5,13 +5,13 @@ import {CENTRUM} from './properties.js';
 import {PRIMARY_PROVIDERS as PROVIDERS,filterBuildings} from './registry.js';
 import {insideRadius} from './spatial.js';
 import {filterFeatures,featureCollection} from './data.js';
-import {element,listingDetails,propertyDetails,formatTime,formatRent} from './views.js';
+import {buildingSummary,element,listingDetails,propertyDetails,formatTime,formatRent} from './views.js';
 initI18n();
 const $=id=>document.getElementById(id),client=createGISClient();
 let data=null,visible=[],selection=null,requestId=0;
 const healthLabels=()=>({partial:t('ui.54'),healthy:t('ui.55'),stopped:t('ui.56'),stale:t('ui.57'),attention:t('ui.58')});
 function showError(e){$('error').hidden=false;$('error').textContent=String(e.message || e);}
-function choose(item,{scroll=true}={}){selection=item;$('selection').replaceChildren(item.kind==='listing'?listingDetails(item.listing):propertyDetails(item.property));if(scroll)document.querySelector('.inspector').scrollTop=0;}
+function choose(item,{scroll=true}={}){selection=item;$('selection').replaceChildren(item.kind==='listing'?listingDetails(item.listing):propertyDetails(item.property,monthlyLimit()));if(scroll)document.querySelector('.inspector').scrollTop=0;}
 const map=createHousingMap(choose);
 for(const p of PROVIDERS){
  const label=element('label',null,'check provider-label'),input=element('input');input.type='checkbox';input.checked=true;input.value=p.id;input.className='provider-input';
@@ -19,10 +19,17 @@ for(const p of PROVIDERS){
  label.append(input,dot,element('span',p.name));const status=element('p',t('ui.53'),'provider-health');status.id='health-'+p.id;$('provider-filters').append(label,status);
  const legend=element('span'),icon=element('i',null,'legend-dot');icon.style.background=p.color;legend.append(icon,element('span',p.name));$('provider-legend').append(legend);
 }
+function monthlyLimit(){
+ const input=$('monthly-budget');
+ return input.value!=='' && input.validity.valid ? input.valueAsNumber : null;
+}
 function settings(){
+ const limit=monthlyLimit();
+ $('budget-only').disabled=limit===null;
+ const budgetCap=$('budget-only').checked ? limit : null;
  const raw=$('max-rent').value.trim(),maxRent=raw===''?null:Number(raw);
  if(maxRent!==null&&(!Number.isFinite(maxRent)||maxRent<0))throw Error(t('ui.59'));
- return {providers:Array.from(document.querySelectorAll('.provider-input:checked')).map(e=>e.value),radiusKm:Number($('radius').value),currentOnly:$('current-only').checked,maxRent,
+ return {budgetCap,providers:Array.from(document.querySelectorAll('.provider-input:checked')).map(e=>e.value),radiusKm:Number($('radius').value),currentOnly:$('current-only').checked,maxRent,
    studentOnly:$('student-only').checked,mixedOnly:$('mixed-only').checked,monitorOnly:$('monitor-only').checked,showRings:$('show-rings').checked,showProperties:$('show-properties').checked,showListings:$('show-listings').checked,showBasemap:$('show-basemap').checked};
 }
 function render(){
@@ -43,7 +50,7 @@ function render(){
  $('map-empty').textContent=!options.showListings?t('ui.65'):visible.length?'':data.features.length||data.unlocated.length?t('ui.66'):t('ui.67');
  for(const p of PROVIDERS){const targets=data.properties.filter(b=>b.provider===p.id&&b.monitor_supported);$('health-'+p.id).textContent=targets.length?targets.map(b=>b.name.replace(/^OurDomain Amsterdam |^Student Experience Amsterdam |^Xior /,'')+': '+(data.source_mode==='extension'?(healthLabels()[b.monitor_status] || t('ui.107')):t('availabilityUnavailable'))).join(' · '):t('ui.68');}
  $('building-result-count').textContent=buildings.length;
- $('building-results').replaceChildren(...buildings.map(p=>{const b=element('button',p.name,'building-row');b.dataset.buildingId=p.id;b.append(element('span',(p.geocode?t('ui.69'):t('ui.70'))+' · '+(p.monitor_supported?t('ui.71'):t('ui.53'))));b.onclick=()=>{choose({kind:'property',property:p});if(p.geocode){$('show-properties').checked=true;map.selectBuilding(p.id);}};return b;}));
+ $('building-results').replaceChildren(...buildings.map(p=>{const b=element('button',p.name,'building-row');b.dataset.buildingId=p.id;b.append(buildingSummary(p,monthlyLimit()));b.append(element('span',(p.geocode?t('ui.69'):t('ui.70'))+' · '+(p.monitor_supported?t('ui.71'):t('ui.53'))));b.onclick=()=>{choose({kind:'property',property:p});if(p.geocode){$('show-properties').checked=true;map.selectBuilding(p.id);}};return b;}));
  if(!buildings.length)$('building-results').append(element('p',t('ui.72'),'field-note'));
  $('listing-results').replaceChildren(...visible.map(f=>{const p=f.properties,b=element('button',p.room_type,'listing-row');b.append(element('span',`${formatRent(p)} · ${(p.distance_to_centrum_m/1000).toFixed(2)} km · ${p.current_available?t('available'):t('ui.43')}`));b.onclick=()=>{$('show-listings').checked=true;map.select(f.id);};return b;}));
  if(!visible.length)$('listing-results').append(element('p',t('ui.73'),'field-note'));
@@ -69,7 +76,7 @@ async function locate(){
  catch(e){showError(e);}finally{$('locate').disabled=false;}
 }
 for(const input of document.querySelectorAll('.filters input:not([type=file]),.filters select'))input.addEventListener('change',()=>{try{render();}catch(e){showError(e);}});
-$('max-rent').addEventListener('input',()=>{try{render();}catch(e){showError(e);}});
+for(const id of ['monthly-budget','max-rent'])$(id).addEventListener('input',()=>{try{render();}catch(e){showError(e);}});
 $('all-providers').onclick=()=>{for(const input of document.querySelectorAll('.provider-input'))input.checked=true;try{render();}catch(e){showError(e);}};
 $('refresh').onclick=()=>refresh().catch(showError);$('locate').onclick=locate;$('fit').onclick=()=>map.home();
 $('import').onchange=async()=>{
