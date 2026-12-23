@@ -1,0 +1,11 @@
+{
+  "building_id": "h2s-sloten",
+  "source_url": "https://codomo.eu/homes/nl/en/amsterdam/sloten",
+  "checked_at": "2026-12-23",
+  "map_component": {
+    "name": "Sloten",
+    "lat": 52.349787,
+    "lng": 4.811583
+  },
+  "map_link": "https://www.google.com/maps/search/?api=1&query=52.349787,4.811583"
+}

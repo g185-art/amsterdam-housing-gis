@@ -282,7 +282,9 @@ async function tick(force = false, sampleExisting = false, only = null) {
   const s = await load();
   if (!s.enabled) return;
   const now = Date.now();
-  if (s.lastTick && now - s.lastTick > Math.max(180000, s.settings.interval * 2500)) {
+  const freshness = Math.max(180000, s.settings.interval * 2500);
+  const interrupted = s.lastTick && now - s.lastTick > freshness;
+  if (interrupted) {
     log(s, "gap", "system", "检测到运行中断；休眠或浏览器关闭期间的房源无法补查。");
   }
   s.lastTick = now;
@@ -302,9 +304,17 @@ async function tick(force = false, sampleExisting = false, only = null) {
     }
     try {
       if (tab.status === "loading") {
-        if (now - (r.pendingSince || now) <= 45000) continue;
-        await markError(s, key, "network", "页面加载超时，正在延长重试间隔。");
-      } else if (!only && !r.failures && (sampleExisting || !r.lastChecked || r.lastChecked < (r.pendingSince || 0))) {
+        // Back off once per navigation. Only retry the hung load at its deadline.
+        if (!r.pendingSince) r.pendingSince = now;
+        if (now - r.pendingSince <= 45000) continue;
+        if (r.errorType !== 'network' || !(r.errorAt >= r.pendingSince)) {
+          await markError(s, key, "network", "页面加载超时，正在延长重试间隔。");
+          continue;
+        }
+      } else if (!only && !r.failures &&
+                 now - (r.pendingSince || r.lastChecked || 0) <= freshness &&
+                 (sampleExisting || !r.lastChecked || r.lastChecked < (r.pendingSince || 0))) {
+        // After sleep reload the provider instead of re-dating a cached document.
         // A stalled content script must not hold the serialized queue indefinitely.
         let timer, result;
         try {

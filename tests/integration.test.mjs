@@ -104,5 +104,36 @@ test('real background wiring: migration, adapters, archive errors, sender valida
   assert.ok(!reloads.includes(stuck.tabId)&&reloads.includes(other.tabId));
   now+=60000;await poll();assert.ok(!reloads.includes(stuck.tabId));
   now+=60000;await poll();assert.ok(reloads.includes(stuck.tabId));
+  // A hung navigation respects backoff and does not stop other sites.
+  await report('domain');
+  const tab=tabs.get(stuck.tabId);
+  tab.status='loading';
+  Object.assign(state().sites.domain,{pendingSince:now,nextAt:0});
+  reloads.length=0;
+  now+=60000;await poll();
+  assert.equal(state().sites.domain.errorType,'network');
+  assert.ok(!reloads.includes(tab.id));
+  now+=60000;await poll();assert.ok(!reloads.includes(tab.id));
+  now+=60000;await poll();assert.equal(reloads.filter(id=>id===tab.id).length,1);
+  tab.status='complete';
+  await report('domain');
+  assert.equal(state().sites.domain.failures,0);
+  // Wake after eight hours with an unfinished sample. Never re-date the old DOM.
+  const beforeSleep=state().sites.domain.lastGood;
+  state().sites.domain.pendingSince=now+1;
+  let samples=0;
+  chrome.tabs.sendMessage=id=>{if(id===tab.id)samples++;return send(id);};
+  reloads.length=0;
+  now+=8*3600000;await poll();
+  assert.equal(samples,0);
+  assert.equal(state().sites.domain.lastGood,beforeSleep);
+  assert.equal(reloads.filter(id=>id===tab.id).length,1);
+  now+=1000;await report('domain');
+  assert.equal(state().sites.domain.lastGood,now);
+  const historyCount=saved[HISTORY_PREFIX+'domain'].events.length;
+  const alerts=notices.length;
+  for(let i=0;i<10;i++){now+=60000;await report('domain');}
+  assert.equal(saved[HISTORY_PREFIX+'domain'].events.length,historyCount);
+  assert.equal(notices.length,alerts);
  } finally {Date.now=originalNow;}
 });

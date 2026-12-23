@@ -13,18 +13,17 @@ export function priceTrust(p, r, now = Date.now()) {
 }
 
 export function monthlyCost(p, r) {
- if (p.id === 'xior-karspeldreef' || !valid(r.rent_min)) return null;
+ if (r.price_status === 'dated_tariff' || p.id === 'xior-karspeldreef' || !valid(r.rent_min)) return null;
  if (r.rent_basis === 'advertised_inclusive_starting_price')
    return {low:cents(r.rent_min), high:null, kind:'included'};
  if (!['advertised_rent_excl_service_costs','advertised_starting_price'].includes(r.rent_basis)) return null;
  // Only add charges for providers reviewed as quoting rent separately.
  if (!['se-ndsm','domain-south-east','domain-diemen','xior-naritaweg','xior-brinktoren'].includes(p.id)) return null;
  if (!valid(p.service_cost_min) || !valid(p.service_cost_max) || p.service_cost_max < p.service_cost_min) return null;
- const ndsm = p.id === 'se-ndsm';
- // NDSM lists a separate €75–90 advance for heat and hot water.
- const low = cents(r.rent_min) + cents(p.service_cost_min) + (ndsm ? 7500 : 0);
+ // NDSM's monthly extras already include Eteck. Never add heat twice.
+ const low = cents(r.rent_min) + cents(p.service_cost_min);
  if (valid(r.rent_max) && r.rent_max >= r.rent_min)
-   return {low, high:cents(r.rent_max)+cents(p.service_cost_max)+(ndsm ? 9000 : 0), kind:'range'};
+   return {low, high:cents(r.rent_max)+cents(p.service_cost_max), kind:'range'};
  // Building-wide fees cannot identify a particular unit's exact service charge.
  return {low, high:null, kind:'floor'};
 }

@@ -46,3 +46,23 @@ test('first connection only attaches to missing AHI top-level receivers',async t
  assert.deepEqual(seen,[0,1]);
  assert.deepEqual(injected,[{target:{tabId:1,frameIds:[0]},files:['website-status.js']}]);
 });
+
+test('experimental Xior checks never publish positive or negative room signals',()=>{
+ const now=900000;
+ for(const [key,sourceId] of [['xior-karspeldreef','32249'],['xior-naritaweg','123']]){
+  for(const status of ['available','unavailable']){
+   const site={tabId:7,lastChecked:now,lastGood:now,plans:{p:{name:'Studio',sourceId,status,checkedAt:now}}};
+   const row=siteSummary({enabled:true,settings:{targetIds:[key]},sites:{[key]:site}},now).rows[0];
+   assert.equal(row.id,key);
+   assert.equal(row.status,'watchChecked');
+   assert.deepEqual(row.rooms,{});
+  }
+ }
+});
+test('new session and future timestamps cannot revive cached availability',()=>{
+ const now=900000, plan={name:'Studio',sourceId:'1101760',status:'available',checkedAt:now};
+ const site={tabId:3,lastChecked:now,lastGood:now,sessionStart:now-10,plans:{p:plan}};
+ const read=()=>siteSummary({enabled:true,settings:{targetIds:['domain']},sites:{domain:site}},now).rows[0];
+ assert.equal(read().rooms['domain-south-east:type:1101760'],'watchReview');
+ for(const time of [now-11,now+1]){plan.checkedAt=time;assert.equal(read().status,'watchWaiting');assert.deepEqual(read().rooms,{});}
+});

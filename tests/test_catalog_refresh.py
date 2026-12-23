@@ -55,6 +55,10 @@ class Tests(unittest.TestCase):
   found,_=read_rooms(html,*args)
   self.assertEqual(found["se:type:1"]["rent_max"]["value"],864)
   self.assertEqual(found["se:type:1"]["size_m2"]["value"],21.1)
+  for label in ("Prices from 01-02-2025","Prijzen geldig vanaf 01-02-2025"):
+   found,_=read_rooms(html+"<p>*"+label+"</p>",*args)
+   self.assertNotIn("rent_min",found["se:type:1"])
+   self.assertNotIn("rent_max",found["se:type:1"])
   found,_=read_rooms(html+"<p>Prices valid from 01-03-2025</p>",*args)
   self.assertNotIn("rent_min",found["se:type:1"])
  def test_canvas_brochure_no_booking(self):

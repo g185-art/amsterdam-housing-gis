@@ -141,9 +141,9 @@ test('catalog distinguishes dated tariffs, inclusive rates and conflicting charg
   assert.match(show('social-west').textContent,/including utilities/);
   assert.match(show('h2s-java').textContent,/specific unit/);
   const dated=rooms.filter(r=>r.reference_rent);
-  assert.equal(dated.length,10);
+  assert.equal(dated.length,27);
   for(const r of dated)assert.equal(r.rent_min,null);
-  assert.match(show('se-ndsm').textContent,/Excludes service charges/);
+  assert.match(show('se-ndsm').textContent,/Old price list/);
   assert.match(show('se-minervahaven').textContent,/including listed charges/);
   assert.match(show('xior-karspeldreef').textContent,/Conflicting amounts/);
   assert.match(show('social-city').textContent,/No verified student room types/);
@@ -161,10 +161,12 @@ test('monthly estimates keep historical, variable, conflicting and inclusive cha
  assert.equal(cost('social-west'),null);
  assert.equal(cost('xior-karspeldreef'),null);
  assert.equal(cost('se-minervahaven').low,184900);
- assert.deepEqual(cost('se-ndsm'),{low:112800,high:114300,kind:'range'});
- assert.equal(compareCost(cost('se-ndsm'),1143),'within');
- assert.equal(compareCost(cost('se-ndsm'),1142.99),'possible');
- assert.equal(compareCost(cost('se-ndsm'),1127.99),'over');
+ assert.equal(cost('se-ndsm'),null);
+ assert.equal(buildingCost(get('se-ndsm')).low,99700);
+ const range={low:112800,high:114300,kind:'range'};
+ assert.equal(compareCost(range,1143),'within');
+ assert.equal(compareCost(range,1142.99),'possible');
+ assert.equal(compareCost(range,1127.99),'over');
  assert.equal(compareCost(cost('domain-diemen'),2000),'possible');
  assert.equal(compareCost(null,0),'unclear');
  assert.equal(filterBuildings(rows,{budgetCap:671.81}).length,0);
