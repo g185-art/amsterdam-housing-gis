@@ -134,3 +134,28 @@ test('catalog distinguishes dated tariffs, inclusive rates and conflicting charg
   assert.ok(show('se-amstel').querySelector('a[href="https://studentexperience.com/studios-amstel"]'));
  }finally{delete globalThis.document;}
 });
+
+test('monthly estimates keep historical, variable, conflicting and inclusive charges separate',async()=>{
+ const {monthlyCost,buildingCost,compareCost,priceTrust}=await import('../outputs/Amsterdam-Housing-Watch/gis/budget.js');
+ const rows=parseRegistry(source()),get=id=>rows.find(b=>b.id===id);
+ const cost=id=>monthlyCost(get(id),get(id).room_types[0]);
+ assert.equal(buildingCost(get('se-amstel')).low,83400);
+ assert.equal(cost('se-amstel'),null);
+ assert.equal(cost('social-west'),null);
+ assert.equal(cost('xior-karspeldreef'),null);
+ assert.equal(cost('se-minervahaven').low,184900);
+ assert.deepEqual(cost('se-ndsm'),{low:112800,high:114300,kind:'range'});
+ assert.equal(compareCost(cost('se-ndsm'),1143),'within');
+ assert.equal(compareCost(cost('se-ndsm'),1142.99),'possible');
+ assert.equal(compareCost(cost('se-ndsm'),1127.99),'over');
+ assert.equal(compareCost(cost('domain-diemen'),2000),'possible');
+ assert.equal(compareCost(null,0),'unclear');
+ assert.equal(filterBuildings(rows,{budgetCap:671.81}).length,0);
+ assert.deepEqual(filterBuildings(rows,{budgetCap:834}).map(p=>p.id).sort(),['domain-south-east','se-amstel','se-zuidas']);
+ const p=get('domain-diemen'),r=p.room_types[0];
+ assert.equal(priceTrust(p,r,Date.parse(r.source_checked_at)),'published');
+ assert.equal(priceTrust(p,r,Date.parse(r.source_checked_at)+91*86400000),'stale');
+ assert.equal(priceTrust(p,r,0),'unknown');
+ for(const [id,status] of Object.entries({'se-amstel':'historical','social-west':'dynamic','xior-karspeldreef':'conflict','h2s-java':'unknown'}))
+   assert.equal(priceTrust(get(id),get(id).room_types[0]),status);
+});

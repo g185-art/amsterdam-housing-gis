@@ -1,3 +1,4 @@
+import {monthlyCost,buildingCost,priceTrust,compareCost} from './budget.js';
 import {t,time,localizedData} from '../i18n/index.js';
 import {propertyFacts,generalSource} from './facts.js';
 import {providerInfo} from './registry.js';
@@ -28,13 +29,24 @@ export function listingDetails(p,{compact=false}={}) {
   if(href){const link=element('a',t('ui.128'),'source-link');link.href=href;link.target='_blank';link.rel='noopener noreferrer';box.append(link);}
   return box;
 }
-export function propertyDetails(p) {
+function costSummary(cost,limit) {
+ const money=n=>'€'+(n/100).toFixed(2).replace(/\.00$/,'');
+ const result=compareCost(cost,limit);
+ const amounts=cost ? money(cost.low)+(cost.high!==null && cost.high!==cost.low?'–'+money(cost.high):'') : '';
+ const label=cost ? t('budget.'+cost.kind)+' · '+amounts : '';
+ return element('span',[label,result && t('budget.'+result)].filter(Boolean).join(' · '),'cost-line '+(result||''));
+}
+export function buildingSummary(p,limit) {
+ return costSummary(buildingCost(p),limit);
+}
+export function propertyDetails(p,limit=null) {
  const box=element('div'),facts=propertyFacts(p);
  box.append(element('h3',p.name),element('p',p.address || t('unknown')));
  function section(title,keys){box.append(element('h4',t(title)));const dl=element('dl');
  for(const key of keys){const f=facts.fields[key];if(title==='secondary'&&f.value===null)continue;let value=f.value;
  if(key==='availability'&&value)value=t(value);if(typeof value==='boolean')value=t(value?'yes':'no');
  dl.append(element('dt',t(key)),element('dd',(value===null?t('unknown'):String(localizedData(value)))+' · '+t(f.status)));}box.append(dl);}
+ if(p.room_types?.[0]?.price_status!=='dated_tariff' || limit!=null)box.append(buildingSummary(p,limit));
  section('facts',['availability','rent','roomType','area','eligibility']);
  section('secondary',['availableFrom','contract','deposit','furnished','utilities','registration','age','income','student','allocation','roomCount']);
  if(Number.isFinite(p.service_cost_min)){
@@ -63,12 +75,16 @@ export function propertyDetails(p) {
  const label=room.rent_min==null?'':basis==='advertised_inclusive_starting_price'?t('priceInclusive'):basis==='advertised_rent_excl_service_costs'?t('priceExclusive'):'';
  row.append(element('p',t('area')+': '+size+(room.size_m2!=null||room.size_min_m2!=null?' m²':'')+' · '+t('rent')+': '+amount+(label?' · '+label:'')));
  if(p.room_types?.length){
+   const trust=priceTrust(p,room);
+   const date=room.price_checked_at || room.rent_verified_at || room.source_checked_at;
+   row.append(element('span',t('trust.'+trust)+(date?' · '+date:''),'price-badge '+trust));
+   row.append(costSummary(monthlyCost(p,room),limit));
    const ref=room.reference_rent;
    if(room.rent_min==null && ref && ref.basis==='excluding_service_costs'){
      const range=ref.min===ref.max?ref.min:ref.min+'–'+ref.max;
      row.append(element('p',t('pastRate',{date:ref.effective_from})+' · €'+range,'field-note'));
    }
-   if(room.price_checked_at)row.append(element('p',t('costChecked')+' · '+room.price_checked_at,'field-note'));
+
    if(room.contract_duration)row.append(element('p',t('contract')+': '+room.contract_duration));
    const allowance=t(room.allowance_claim==null?'allowUnknown':room.allowance_claim?'allowMaybe':'allowNo');
    row.append(element('p',allowance));
