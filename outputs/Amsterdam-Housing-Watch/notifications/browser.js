@@ -1,4 +1,9 @@
 // Notification transport, independent of provider parsing and history storage.
+import {messages} from '../i18n/messages.js';
+function reviewTitle(){
+ const locale=chrome.i18n?.getUILanguage?.()||'en';
+ return messages.reviewTitle[locale.startsWith('zh')?'zh-CN':locale.startsWith('nl')?'nl':'en'];
+}
 let audioCreation;
 function log(s, kind, site, message) {
   s.events.unshift({at:Date.now(), kind, site, message});
@@ -16,20 +21,24 @@ async function sound() {
     return null;
   } catch (error) { return String(error.message || error); }
 }
-export async function notify(s, site, kind, message, bookingUrl=null) {
+export async function notify(s, site, kind, message, bookingUrl=null,room=null) {
+  let delivered=false;
+  const id=['housing',site,kind,...(room?[room]:[])].join(':');
   log(s, kind, site, message);
-  if(bookingUrl){s.notificationLinks ||= {};s.notificationLinks[`housing:${site}:${kind}`]=bookingUrl;}
+  if(bookingUrl){s.notificationLinks ||= {};s.notificationLinks[id]=bookingUrl;}
   try {
     const permission = await chrome.notifications.getPermissionLevel();
     if (permission !== "granted") throw new Error("Chrome 扩展通知未获允许");
-    await chrome.notifications.create(`housing:${site}:${kind}`, {
-      type:"basic", iconUrl:"icon.png", title:kind === "available" ? "房型出现可选入口，请立即查看" : kind === "test" ? "房源提醒测试（不是放房）" : "房源监测需要注意",
+    await chrome.notifications.create(id, {
+      type:"basic", iconUrl:"icon.png", title:kind === "review"?reviewTitle():kind === "available" ? "房型出现可选入口，请立即查看" : kind === "test" ? "房源提醒测试（不是放房）" : "房源监测需要注意",
       message:message.slice(0, 2000), priority:2, requireInteraction:true, silent:!s.settings.sound
     });
+    delivered=true;
     s.noticeError = null;
   } catch (error) { s.noticeError = "通知发送失败：" + error.message; log(s, "error", site, s.noticeError); }
   if (s.settings.sound) {
     const error = await sound();
     if (error) { s.noticeError = "提示音未播放：" + error; log(s, "error", site, s.noticeError); }
   }
+  return delivered;
 }

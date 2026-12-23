@@ -51,7 +51,7 @@ test('map renders every located building and routes clicks to inspector without 
   assert.equal(created.length,rows.filter(p=>p.geocode).length);
   const row=rows.find(p=>p.id==='domain-diemen');view.selectBuilding(row.id);
   assert.equal(selection.property.id,row.id);
-  assert.ok(created.some(m=>m.options.title.includes('OurCampus')));
+  assert.ok(created.some(m=>m.options.title.includes('Canvas Student Amsterdam Diemen')));
   assert.ok(created.every(m=>!('bindPopup' in m)));
  }finally{delete globalThis.L;}
 });
@@ -74,6 +74,13 @@ test('read model joins legacy OD/OC without mutating history; gaps and provider 
  const stale=buildGISData({histories,properties,state,now:now+3600000});
  assert.equal(stale.features.filter(f=>f.properties.current_available).length,0);
  assert.equal(JSON.stringify(histories),before);
+ for(const provider of ['xior-karspeldreef','xior-naritaweg']){
+  const listing=providers[provider].normalize({sourceId:'1',name:'Example',status:'available'},at);
+  const history=reduceObservation(emptyHistory(provider),{provider,observed_at:at,listings:[listing]}).state;
+  const experiment=buildGISData({histories:{[provider]:history},properties,state:{enabled:true,sites:{[provider]:{lastGood:now}}},now});
+  const row=[...experiment.features,...experiment.unlocated][0];
+  assert.equal((row.properties||row).current_available,false);
+ }
 });
 
 test('portable client preserves static registry during Chrome failure and offline imports are not live',async()=>{
@@ -105,6 +112,16 @@ test('building coordinates live only in generated data, not frontend JS',()=>{
  for(const f of source().features)if(f.geometry)for(const c of f.geometry.coordinates)assert.ok(!scripts.includes(String(c)),`manually duplicated coordinate: ${c}`);
 });
 
+test('Canvas and both former names resolve only within the historical campus provider',async()=>{
+ const {propertyFor}=await import('../outputs/Amsterdam-Housing-Watch/gis/properties.js');
+ const rows=parseRegistry(source());
+ for(const building of ['Canvas Student Amsterdam Diemen','OurCampus Amsterdam Diemen','Campus Diemen Zuid']){
+  const row=propertyFor({provider:'campus',building},rows);
+  assert.equal(row.id,'campus-diemen');assert.equal(row.monitor_supported,false);
+  assert.equal(propertyFor({provider:'domain',building},rows),null);
+  assert.equal(propertyFor({provider:'campus',building,building_id:'domain-diemen'},rows),null);
+ }
+});
 test('catalog distinguishes dated tariffs, inclusive rates and conflicting charges',async()=>{
  const {parseHTML}=await import('linkedom');
  const {propertyDetails}=await import('../outputs/Amsterdam-Housing-Watch/gis/views.js');

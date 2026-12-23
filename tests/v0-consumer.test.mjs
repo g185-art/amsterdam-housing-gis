@@ -120,3 +120,10 @@ test('checked-in five-target example is valid and explicitly synthetic',async()=
  assert.equal(example.monitorStatus.length,5);assert.equal(example.listings.length,5);
  assert.ok(example.roomTypes.every(r=>r.name==='SYNTHETIC EXAMPLE ONLY'));
 });
+test('new monitor zero timestamps are not observations on 1970-01-01',()=>{
+ const input=fixture();
+ input.state.sites['domain-diemen']={tabId:123,lastGood:0,lastChecked:0,plans:{}};
+ const m=projectV0(input).monitorStatus.find(m=>m.monitor_id==='domain-diemen');
+ assert.equal(m.last_success,null);assert.equal(m.last_checked,null);
+ assert.equal(m.status,'ERROR');
+});

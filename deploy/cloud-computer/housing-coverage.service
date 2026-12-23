@@ -1,0 +1,8 @@
+[Unit]
+Description=Read local OurDomain evidence without contacting sources
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/housing/snapshot.env
+ExecCondition=/bin/sh -c 'test -n "$$AHI_COVERAGE_DIR"'
+ExecStart=/bin/sh -c 'exec "$$NODE_BIN" "$$HOUSING_ROOT/deploy/cloud-computer/coverage.mjs" sample'

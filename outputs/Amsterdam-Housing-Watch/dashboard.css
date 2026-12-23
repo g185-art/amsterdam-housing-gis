@@ -6,3 +6,8 @@
 
 /* Email preferences share the existing Alerts section. */
 #email-alerts fieldset{margin:14px 0;border:1px solid #dbe1d6;padding:12px}#email-target-options{display:flex;flex-direction:column;gap:8px}#email-target-options input{width:auto;margin-right:6px}#email-subscriptions li{margin:10px 0}#email-subscriptions button{margin:4px;font-size:13px;padding:8px 12px}
+#selection{margin:14px 0;padding:14px;border:1px solid #b8cec4;border-radius:10px}
+#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px;margin:8px 0}
+#choices label{display:grid;grid-template-columns:22px 1fr;align-items:center;cursor:pointer}
+#choices input{width:16px;height:16px;accent-color:#226854}
+#choices small{grid-column:2}

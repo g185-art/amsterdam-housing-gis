@@ -111,3 +111,13 @@ Official references: [Railway Compose migration](https://docs.railway.com/guides
 Provider permission/rate-limit review; OD/Xior 403 and site verification; SE missing Amsterdam source content; real Xior positive unit response; headless Linux image validation; continuous-run verification; production resource sizing/backups/retention. No deployment or notification integration has occurred.
 
 Verification artifacts: `work/cloud/http-audit.json`, `work/cloud/browser-audit.json`, `work/cloud/postgres-verification.json`. Broad regression: 64 Node tests, 10 Python GIS tests, 13 legacy parser checks and legacy background/profile checks passed. Later disabled-target configuration checks were rerun separately.
+
+## Public Beta V0 consumer projection
+
+`GET /api/v0` now supplies the complete frozen consumer envelope via `cloud/v0.js`.
+It reads a consistent transaction and preserves the existing stored stream; it does not
+start workers, alter history, or qualify monitors from HTTP success alone. Static
+`room_types` seed identities and duplicated BECAME_* aliases are not separate V0
+observations/events. See [Public Beta foundation](public-beta-foundation.md) for exact
+trust, static-build, failure and production-release boundaries. Earlier test counts and
+live-provider observations above are historical evidence, not current qualification.

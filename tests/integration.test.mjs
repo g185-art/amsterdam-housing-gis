@@ -47,7 +47,7 @@ test('real background wiring: migration, adapters, archive errors, sender valida
   now+=120000;await report('domain');assert.equal(saved[HISTORY_PREFIX+'domain'].events.filter(e=>e.type==='NEW_LISTING').length,1);
   failArchive=true;now+=120000;await report('domain',{error:null,plans:[{...domainPlan,status:'unavailable',fingerprint:'none'}]});
   assert.match(state().sites.domain.historyError,/quota/);assert.equal(state().sites.domain.plans['Standard Studio'].status,'unavailable');
-  now+=120000;await report('domain');assert.ok(notices.filter(n=>n.id==='housing:domain:available').length===2);
+  now+=120000;await report('domain');assert.ok(notices.filter(n=>n.id==='housing:domain:available:domain-south-east:room-type:id:1101569').length===2);
   failArchive=false;now+=120000;await report('domain');assert.equal(state().sites.domain.historyError,null);
   const exported=await request({type:'get-history',site:'domain',export:true});
   assert.ok(exported.events.every(e=>e.listing_id.startsWith('domain:')));assert.ok(!JSON.stringify(exported).includes('private@example.com'));
@@ -65,10 +65,44 @@ test('real background wiring: migration, adapters, archive errors, sender valida
   now+=120000;await report('domain',{error:null,plans:[{...domainPlan,bookingUrl}]});
   assert.ok(notices.at(-1).o.message.includes(bookingUrl));
   assert.ok(notices.at(-1).o.message.includes(new Date(now).toISOString()));
-  await handlers.notification('housing:domain:available');
+  await handlers.notification('housing:domain:available:domain-south-east:room-type:id:1101569');
   assert.equal([...tabs.values()].at(-1).url,bookingUrl);
   now+=120000;await report('domain',{error:null,plans:[{...domainPlan,sourceId:'new-type',name:'Another type',status:'unavailable'}]});
   assert.equal(state().sites.domain.plans['Standard Studio'].status,'unknown');
 
+  const count=notices.filter(n=>n.id.startsWith('housing:domain:available:')).length;
+  const settings=await request({type:'settings',value:{interval:60,sound:false,campusMode:'single',focus:{domain:{enabled:false,rooms:[]}}}});
+  assert.ok(settings.ok);
+  now+=120000;await report('domain',{error:null,plans:[{...domainPlan,status:'unavailable'}]});
+  now+=120000;await report('domain');
+  assert.equal(notices.filter(n=>n.id.startsWith('housing:domain:available:')).length,count);
+  assert.equal(state().sites.domain.plans['Standard Studio'].status,'available');
+
+  const previousGood=state().sites.domain.lastGood;
+  now+=60000;
+  await report('domain',{plans:[{...domainPlan,status:'unknown'}]});
+  assert.equal(state().sites.domain.lastGood,previousGood);
+  assert.equal(state().sites.domain.errorType,'structure');
+  const retry=state().sites.domain.nextAt;
+  now+=5000;
+  await report('domain',{plans:[{...domainPlan,status:'unknown'}]});
+  assert.equal(state().sites.domain.nextAt,retry);
+  assert.equal(state().sites.domain.failures,1);
+  await report('domain');
+  // One unresponsive page must not strand later targets or the command queue.
+  const stuck=state().sites.domain,other=state().sites['domain-diemen'];
+  now+=120000;
+  Object.assign(stuck,{pendingSince:now-50000,lastChecked:0,nextAt:0});
+  Object.assign(other,{lastChecked:now,nextAt:0,paused:false,failures:0});
+  const realTimer=globalThis.setTimeout,send=chrome.tabs.sendMessage;
+  globalThis.setTimeout=(fn,ms,...args)=>realTimer(fn,ms===15000?1:ms,...args);
+  chrome.tabs.sendMessage=id=>id===stuck.tabId?new Promise(()=>{}):send(id);
+  reloads.length=0;
+  const poll=async()=>{handlers.alarm({name:'housing-watch-poll'});await request({type:'get-state'});};
+  try{await poll();}finally{globalThis.setTimeout=realTimer;chrome.tabs.sendMessage=send;}
+  assert.equal(state().sites.domain.errorType,'network');
+  assert.ok(!reloads.includes(stuck.tabId)&&reloads.includes(other.tabId));
+  now+=60000;await poll();assert.ok(!reloads.includes(stuck.tabId));
+  now+=60000;await poll();assert.ok(reloads.includes(stuck.tabId));
  } finally {Date.now=originalNow;}
 });

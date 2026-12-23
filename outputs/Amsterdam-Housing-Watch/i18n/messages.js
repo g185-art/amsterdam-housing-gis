@@ -1,4 +1,50 @@
 export const messages={
+"watchAuto":{"en": "Automatic vacancy checks", "zh-CN": "自动监测空房", "nl": "Automatische beschikbaarheidscontrole"},
+"watchAdvert":{"en": "Automatic checks · ads only", "zh-CN": "自动监测广告 · 需核实空房", "nl": "Automatisch · alleen advertenties"},
+"watchManualOnly":{"en": "Manual verification required", "zh-CN": "需人工验证 · 暂不支持全自动", "nl": "Handmatige controle vereist"},
+"watchNotice":{"en": "Page alerts only · no vacancy checks", "zh-CN": "仅公告或目录提醒 · 不支持自动查空房", "nl": "Alleen paginameldingen · geen kamercontrole"},
+
+startConnected:{en:'Start monitoring & connect to AHI','zh-CN':'启动监测并连接 AHI 网站',nl:'Start monitoring en verbind met AHI'},
+localShareHelp:{en:'Only the AHI website in this browser profile receives read-only check results and times. Uncheck to disconnect at any time.','zh-CN':'仅向本浏览器当前用户的 AHI 网页提供只读检查结果和时间。随时取消勾选即可断开。',nl:'Alleen de AHI-website in dit browserprofiel kan de resultaten en tijdstippen lezen. Vink uit om de verbinding te verbreken.'},
+issue_partial:{en:'Partial page · check the source','zh-CN':'部分房型未知，请查看官网',nl:'Onvolledige gegevens · bekijk de bron'},
+experimentShort:{en:'Experimental','zh-CN':'实验性',nl:'Experimenteel'},
+reviewTitle:{en:'Check the booking page · no unit confirmed','zh-CN':'请核对官网预订提示，尚未确认具体空房',nl:'Bekijk de boekingspagina · geen kamer bevestigd'},
+block_document:{en:'Building page','zh-CN':'公寓主页',nl:'Gebouwpagina'},
+block_units:{en:'Unit details','zh-CN':'单元详情',nl:'Kamerdetails'},
+welcomeNote:{en:'Your extension is ready. Keep Chromium running and the monitoring tabs open. Find AHI in the Extensions menu to return.', 'zh-CN':'扩展已安装。请保持 Chromium 运行，保留监测标签页。以后可从浏览器扩展菜单打开 AHI。',nl:'De extensie is klaar. Houd Chromium en de controletabbladen open. Je vindt AHI terug in het extensiemenu.'},
+firstStep:{en:'Choose a building and press Start monitoring. You can change alerts later.','zh-CN':'勾选公寓，点“开始监测”即可。提醒偏好可稍后调整。',nl:'Kies een gebouw en start de monitoring. Meldingen kun je later aanpassen.'},
+runSummary:{en:'{ok} checked · {paused} paused · {other} pending or incomplete','zh-CN':'已确认 {ok} 栋 · 暂停 {paused} 栋 · 等待或不完整 {other} 栋',nl:'{ok} gecontroleerd · {paused} gepauzeerd · {other} in afwachting of onvolledig'},
+checkAgain:{en:'Check again','zh-CN':'重新检查',nl:'Opnieuw controleren'},
+siteLink:{en:'Official site','zh-CN':'打开官网',nl:'Officiële site'},
+pickHomes:{en:'Choose buildings', 'zh-CN':'选择监测公寓',nl:'Kies gebouwen'},
+chooseFirst:{en:'Select at least one building to start.', 'zh-CN':'请至少选择一栋公寓。',nl:'Kies ten minste één gebouw.'},
+pauseToEdit:{en:'Stop to change buildings. Keep the dedicated tabs open.', 'zh-CN':'停止后可以更换公寓。请保留专用监测标签页。',nl:'Stop om gebouwen te wijzigen. Laat de controletabbladen open.'},
+pageOnly:{en:'Page notice only · no unit data', 'zh-CN':'仅监测官网公告，不代表具体空房',nl:'Alleen paginameldingen, geen kamerdata'},
+noHomes:{en:'Site reports no homes at this check', 'zh-CN':'本次官网公告称暂无房源',nl:'Website meldt nu geen woningen'},
+reviewOpening:{en:'Check the new booking notice', 'zh-CN':'官网出现新预订提示，请核实',nl:'Controleer de nieuwe boekingsmelding'},
+issue_verification:{en:'Paused · verification required','zh-CN':'已暂停，网站要求验证',nl:'Gepauzeerd · verificatie vereist'},
+issue_restricted:{en:'Paused · access restricted','zh-CN':'已暂停，访问受限',nl:'Gepauzeerd · toegang beperkt'},
+issue_network:{en:'Network error · retrying later','zh-CN':'网络错误，稍后重试',nl:'Netwerkfout · later opnieuw'},
+issue_structure:{en:'Incomplete page · unknown','zh-CN':'页面不完整，状态未知',nl:'Onvolledige pagina · onbekend'},
+issue_closed:{en:'Tab closed · paused','zh-CN':'标签页已关闭，监测暂停',nl:'Tab gesloten · gepauzeerd'},
+issue_navigated:{en:'Page changed · paused','zh-CN':'页面地址变化，监测暂停',nl:'Pagina gewijzigd · gepauzeerd'},
+issue_open:{en:'Could not open tab','zh-CN':'无法打开监测页',nl:'Tab openen mislukt'},
+'issue_missing-target':{en:'Room types missing','zh-CN':'未找到房型',nl:'Kamertypen ontbreken'},
+popupRunning:{en:'Running','zh-CN':'监测中',nl:'Actief'},
+popupStarting:{en:'Waiting for checks','zh-CN':'正在等待检查结果',nl:'Wachten op controles'},
+popupIssues:{en:'Some checks need attention','zh-CN':'部分检查需要处理',nl:'Controleer de meldingen'},
+nextCheckLabel:{en:'Next check','zh-CN':'下次检查',nl:'Volgende controle'},
+alertProblem:{en:'Check browser notification settings','zh-CN':'请检查浏览器通知设置',nl:'Controleer de browsermeldingen'},
+popupGuide:{en:'Keep Chromium awake and online. Your history stays in this profile.', 'zh-CN':'保持电脑唤醒、联网，浏览器持续运行。历史保存在本机。',nl:'Houd de computer wakker en Chromium online. Geschiedenis blijft in dit profiel.'},
+focusLegend:{en:'Browser alerts · leave rooms empty for all types', 'zh-CN':'浏览器提醒 · 不选房型表示全部',nl:'Browsermeldingen · geen selectie betekent alle kamertypes'},
+"navHousing":{"en": "Housing Website", "zh-CN": "住房网站", "nl": "Woningwebsite"},
+"navMonitor":{"en": "Monitor Console", "zh-CN": "监测控制台", "nl": "Monitorconsole"},
+"navGis":{"en": "GIS", "zh-CN": "GIS 地图", "nl": "GIS"},
+"navHistory":{"en": "History", "zh-CN": "历史记录", "nl": "Geschiedenis"},
+"navValidation":{"en": "Validation", "zh-CN": "数据验证", "nl": "Validatie"},
+"navAlerts":{"en": "Alerts", "zh-CN": "提醒订阅", "nl": "Meldingen"},
+
+"emailConnect":{"en":"Connect to optional local email service","zh-CN":"连接可选的本机邮件服务","nl":"Verbinding maken met de optionele lokale e-mailservice"},
 "monthlyLimit":{"en": "Monthly housing budget (€)", "zh-CN": "每月住房预算（€）", "nl": "Maandelijks woonbudget (€)"},
 "budgetHint":{"en": "Compare listed rent and known charges. Starting prices may rise. Excludes deposits and unlisted costs. Does not check vacancies.", "zh-CN": "比较标价和已知月费。起价可能上浮，不含押金及未列费用。预算结果不代表有房。", "nl": "Vergelijk huur en bekende kosten. Vanafprijzen kunnen stijgen. Exclusief borg en onbekende kosten. Geen beschikbaarheidscheck."},
 "budgetOnly":{"en": "Show only buildings with a known minimum within budget", "zh-CN": "只看已知起价不超预算的楼栋", "nl": "Alleen gebouwen met bekende vanafprijs binnen budget"},
@@ -941,9 +987,9 @@ export const messages={
     "nl": "Historische wijzigingen"
   },
   "ui.95": {
-    "en": "Latest 100 changes",
-    "zh-CN": "最近 100 条房源变化",
-    "nl": "Laatste 100 wijzigingen"
+    "en": "Latest 100 confirmed availability detections",
+    "zh-CN": "最近 100 条已确认可用房源检测",
+    "nl": "Laatste 100 bevestigde beschikbaarheidsdetecties"
   },
   "ui.96": {
     "en": "Exports contain stored events and observation periods, without tenant data. Data stays local and is lost if the extension is uninstalled.",
@@ -1031,9 +1077,9 @@ export const messages={
     "nl": "Geen geschiedenis. Start monitoring en wacht op een geldige waarneming."
   },
   "ui.113": {
-    "en": "No availability changes. Persistent unavailability does not produce new-listing events.",
-    "zh-CN": "尚无房源变化事件。持续不可用不会产生“新房源”事件。",
-    "nl": "Geen beschikbaarheidswijzigingen. Voortdurende onbeschikbaarheid veroorzaakt geen nieuwe-woningmelding."
+    "en": "No confirmed available homes detected yet. Persistent unavailability and room-catalog entries do not create availability events.",
+    "zh-CN": "尚未检测到已确认可用的房源。持续不可用和房型目录记录不会生成可用房源历史。",
+    "nl": "Nog geen bevestigde beschikbare woningen gedetecteerd. Onbeschikbaarheid en catalogusitems maken geen beschikbaarheidsgebeurtenis aan."
   },
   "ui.114": {
     "en": "(archive)",
@@ -1126,9 +1172,9 @@ export const messages={
     "nl": "Laatst gezien"
   },
   "historySummary": {
-    "en": "History began {start} · Last sample {sample}",
-    "zh-CN": "历史起点 {start} · 最近采样 {sample}",
-    "nl": "Geschiedenis sinds {start} · Laatste waarneming {sample}"
+    "en": "Today only (Amsterdam) · From {start} · Last sample {sample}",
+    "zh-CN": "仅保留阿姆斯特丹当天历史 · 起点 {start} · 最近采样 {sample}",
+    "nl": "Alleen vandaag (Amsterdam) · Vanaf {start} · Laatste waarneming {sample}"
   },
   "periodCount": {
     "en": "{versions} observation intervals · {episodes} availability periods",

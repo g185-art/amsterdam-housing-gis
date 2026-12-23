@@ -24,11 +24,11 @@ async function stop(child){const exited=once(child,'exit');child.kill('SIGTERM')
 test('static dev server serves GIS assets and restarts without backend services',async()=>{
  let server=await start();
  try{
-  for(const [path,type] of [['/','text/html'],['/gis.html','text/html'],['/gis.css','text/css'],['/gis/page.js','text/javascript'],['/manifest.json','application/json'],['/gis/exports/student_housing.geojson','application/geo+json']]){
+  for(const [path,type] of [['/','text/html'],['/index.html','text/html'],['/website/catalog.json','application/json'],['/website/app.js','text/javascript'],['/gis.html','text/html'],['/gis.css','text/css'],['/gis/page.js','text/javascript'],['/manifest.json','application/json'],['/gis/exports/student_housing.geojson','application/geo+json']]){
    const response=await fetch(server.url+path);
    assert.equal(response.status,200,path);assert.ok(response.headers.get('content-type').startsWith(type),path);
    if(path.endsWith('.geojson'))assert.equal((await response.json()).type,'FeatureCollection');
-   else assert.ok((await response.text()).length>0);
+   else {const text=await response.text();assert.ok(text.length>0);if(path==='/')assert.ok(text.includes('website/app.js'));}
   }
   assert.equal(server.child.exitCode,null);
   const port=new URL(server.url).port;

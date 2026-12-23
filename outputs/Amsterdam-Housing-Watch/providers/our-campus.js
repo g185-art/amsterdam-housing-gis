@@ -2,7 +2,7 @@
   "use strict";
   const {clean, inspectAvailability, page} = root.RentCafe;
   const metadata = {
-  "name": "OurCampus · Diemen",
+  "name": "Canvas Student · Diemen (OurCampus)",
   "url": "https://new-ourcampus-amsterdam-diemen-rentcafewebsiteuk.securerc.co.uk/onlineleasing/new-ourcampus-amsterdam-diemen/floorplans.aspx",
   "city": "Diemen",
   "building": "OurCampus Amsterdam Diemen",

@@ -87,3 +87,21 @@ test('storage rejection preserves data and does not poison another provider or f
  const tiny=new HistoryRepository(storage,{maxBytes:10});await assert.rejects(tiny.record(obs(3,[listing(3)])),/容量/);
  assert.equal((await repo.read('domain')).events.length,2);
 });
+
+
+test('enabled synchronization queues history changes together and retains them across restart',async()=>{
+ const storage=area();storage.data.housingSyncQueueV1={enabled:true,instanceId:'fixture-instance',nextSequence:1,records:[]};
+ const repo=new HistoryRepository(storage);
+ await Promise.all([repo.record(obs(0,[listing(0)])),repo.record(obs(1,[providers.campus.normalize(plan(),time(1))],null,'campus'))]);
+ const restarted=new HistoryRepository(storage);
+ assert.equal((await restarted.read('domain')).revision,1);
+ assert.deepEqual(storage.data.housingSyncQueueV1.records.map(r=>r.id),['fixture-instance:1','fixture-instance:2']);
+ assert.equal(storage.data.housingSyncQueueV1.records[0].observation.observed_at,time(0));
+});
+test('failed persistence does not advance history or queued observation',async()=>{
+ const storage=area();storage.data.housingSyncQueueV1={enabled:true,instanceId:'fixture',nextSequence:1,records:[]};
+ const repo=new HistoryRepository(storage);storage.set=async()=>{throw Error('quota');};
+ await assert.rejects(repo.record(obs(0,[listing(0)])),/quota/);
+ assert.equal(storage.data.housingSyncQueueV1.nextSequence,1);
+ assert.equal(storage.data[HISTORY_PREFIX+'domain'],undefined);
+});

@@ -50,4 +50,17 @@ export function mountEmailAlerts(root=document,{fetchImpl=fetch,storage=globalTh
  });
  return {initialized};
 }
-if(typeof document!=='undefined')mountEmailAlerts();
+// Opening the options page on installation must not probe a local mail relay.
+if(typeof document!=='undefined'){
+ const connect=document.getElementById('email-connect');
+ function activate(){
+  if(!connect||connect.hidden)return;
+  connect.hidden=true;
+  document.getElementById('email-form').hidden=false;
+  mountEmailAlerts();
+ }
+ if(connect){
+  connect.onclick=activate;
+  if(new URLSearchParams(location.hash.slice(1)).has('verify'))activate();
+ }
+}

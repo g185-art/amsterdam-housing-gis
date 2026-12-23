@@ -74,6 +74,7 @@
  const start=new Date().toISOString(),request={url:plan.bookingUrl,at:start,http_status:null,success:false};requests.push(request);
  try{const response=await fetcher(plan.bookingUrl,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(12000)});
  request.http_status=response.status;request.success=response.ok;
+ if([401,403,429].includes(response.status))return {...result,plans:[],requests,error:'verification',partial:true};
  if(!response.ok)throw Error('HTTP '+response.status);
  const parsed=new DOMParser().parseFromString(await response.text(),'text/html');const units=parseUnits(parsed,plan,plan.bookingUrl);
  plans.push(...units);complete.push(plan.sourceId);request.units=units.length;

@@ -3,6 +3,9 @@
  const clean=root.RentCafe.clean,cache=new WeakMap();
  const fail=(message,error='structure')=>({error,message,plans:[]});
  const shown=e=>!!e&&!e.hidden&&!/display\s*:\s*none/.test(e.getAttribute('style') || '');
+ function verificationVisible(doc){
+  return !!doc.querySelector('#yardi-modal .js-yardi-turnstile-wrap')?.getClientRects?.().length;
+ }
  function official(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&/^[a-z0-9-]+\.securerc\.co\.uk$/.test(u.hostname)&&/^\d+$/.test(u.searchParams.get('UnitID') || '')?u:null;}catch{return null;}}
  function metadata(doc,id,name){
  const block=doc.getElementById('room-features-list-'+id)?.closest('.rooms-slider-content'),text=clean(block?.textContent),area=clean(block?.querySelector('.key-info-list')?.textContent).match(/(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)m2/);
@@ -17,14 +20,14 @@
  matches(value){try{const a=new URL(value),b=new URL(this.url);return a.origin===b.origin&&a.pathname===b.pathname;}catch{return false;}},targetNames(){return [];},
  async prepare(doc){
  const open=doc.querySelector('a.js-open-yardi-booking');if(!open||clean(open.textContent).toLowerCase()!=='check availability')return;
- open.click();const next=doc.querySelector('#yardi-modal-form button.js-yardi-next[data-current-step="1"]');if(!next||next.type!=='button')return;
+ open.click();const next=doc.querySelector('#yardi-modal-form button.js-yardi-next[data-current-step="1"]');if(!next||next.type!=='button'||verificationVisible(doc))return;
  const inputs=Array.from(doc.querySelectorAll('#yardi-modal-form input[name="room_type"][data-room-id]'));
  const collected=new Map(),complete=new Set();cache.set(doc,{running:true,collected,complete});
  try{for(const input of inputs){
  if(input.disabled){complete.add(input.getAttribute('data-room-id'));continue;}
  const back=doc.querySelector('.js-yardi-back');if(shown(back))back.click();input.click();
  // Never solve verification or force a disabled Next button.
- if(next.disabled||clean(next.textContent)!=='Next'||!shown(next))break;
+ if(verificationVisible(doc)||next.disabled||clean(next.textContent)!=='Next'||!shown(next))break;
  next.click();const until=Date.now()+12000;let result;
  do{await new Promise(resolve=>setTimeout(resolve,250));result=this.parseDOM(doc);
  if(result.error||clean(next.textContent)!=='Loading...'&&(result.plans.some(p=>p.entityType==='unit')||input.disabled))break;
@@ -35,9 +38,44 @@
  if(input.disabled||result.plans.some(p=>p.entityType==='unit'&&p.roomTypeId===id))complete.add(id);else break;
  }}finally{cache.get(doc).running=false;}
  },
+ // Only read a result already displayed by the official UI. No query,
+ // form submission, cached unit list or verification token is needed here.
+ manualSelection(doc){
+  const form=doc.querySelector('#yardi-modal-form');
+  if(!form||[...form.querySelectorAll('[data-step="2"],[data-step="fullybooked"]')].some(e=>e.getClientRects?.().length))return null;
+  const input=form.querySelector('input[name="room_type"]:checked');
+  return input&&!input.disabled?input.getAttribute('data-room-id'):null;
+ },
+ manualResult(doc,requested){
+  const result=this.parseDOM(doc);
+  if(result.error)return result;
+  const types=result.plans.filter(p=>!p.entityType);
+  const units=result.plans.filter(p=>p.entityType==='unit');
+  const step=doc.querySelector('#yardi-modal-form [data-step="2"]');
+  const selected=doc.querySelector('#yardi-modal-form input[name="room_type"]:checked')?.getAttribute('data-room-id');
+  if(!requested||!types.some(t=>t.sourceId===requested))return fail('Missing room selection','verification');
+  const visibleUnits=requested===selected&&step?.getClientRects?.().length&&units.length&&
+    units.every(p=>p.roomTypeId===selected&&p.providerListingId&&
+      [...step.querySelectorAll('input[name="selected_room"]')].some(input=>
+       input.value===p.providerListingId&&!input.disabled&&input.closest('label')?.getClientRects?.().length));
+  const sold=doc.querySelector('#yardi-modal-form [data-step="fullybooked"] .modal-fullybooked__text');
+  const visibleSold=sold?.getClientRects?.().length&&/fully booked at the moment/i.test(clean(sold.textContent))&&
+    types.every(p=>p.status==='unavailable');
+  if(!visibleUnits&&!visibleSold)return fail('Waiting for an official availability result','verification');
+  if(units.length&&!visibleUnits)return fail('Room selection changed','verification');
+  return {...result,plans:result.plans.map(p=>({...p,bookingUrl:this.url})),
+    partial:types.some(p=>p.status==='unknown'),complete_unit_types:[]};
+ },
+ reviewCards(result){
+  if(result.error||!result.partial)return [];
+  return result.plans.filter(p=>p.status==='available'&&!p.entityType&&
+   result.plans.some(u=>u.entityType==='unit'&&u.roomTypeId===p.sourceId&&u.providerListingId))
+   .map(p=>({...p,bookingUrl:this.url}));
+ },
  parseDOM(doc){
  if(/just a moment|access denied|verify you are human/i.test(doc.title))return fail('Manual verification required','verification');
  const form=doc.querySelector('#yardi-modal-form');if(!form)return fail('No published room selector','not-released');
+ if(verificationVisible(doc))return fail('Manual verification required','verification');
  const error=clean(form.querySelector('.modal-error')?.textContent);
  if(error&&/connection error/i.test(error))return fail(error,'network');
  if(error&&!/no rooms available/i.test(error))return fail(error,'request');
@@ -57,7 +95,7 @@
  bookingUrl:valid[0]?.url.href || this.url,providerListingId:null,evidence:no?'Not available':valid.length?'Official room list loaded':'Availability query not confirmed',fingerprint:no?'unavailable':valid.map(x=>x.url.searchParams.get('UnitID')).sort().join(',')};plans.push(p);
  for(const {e,url} of valid){if(e.hasAttribute('data-room-id'))continue; // old templates are not native unit rows
  const native=url.searchParams.get('UnitID'),row=e.closest('label'),value=clean(row?.querySelector('.modal-room-option__detail--room .modal-room-option__text')?.textContent);
- if(!/^\d+$/.test(e.value || e.getAttribute('value') || '')||String(e.value || e.getAttribute('value'))!==native)return fail('Unit identity mismatch');
+ if(!row||!/^\d+$/.test(e.value || e.getAttribute('value') || '')||String(e.value || e.getAttribute('value'))!==native)return fail('Unit identity mismatch');
  plans.push({...p,sourceId:'unit_'+native,roomTypeId:id,roomTypeName:name,name:name+' · '+(value || native),entityType:'unit',providerListingId:native,roomNumber:value&&value!==name?value:null,
  ...root.RentCafe.measurements(clean(row.querySelector('.modal-room-option__detail--size .modal-room-option__text')?.textContent)),
  rent:'€ '+clean(row.querySelector('.modal-room-option__detail--price .modal-room-option__text')?.textContent),fromPrice:false,bookingUrl:url.href,availableDate:(()=>{const raw=clean(row.querySelector('.modal-room-option__detail--date .modal-room-option__text')?.textContent);return /^\d{4}-\d{2}-\d{2}$/.test(raw)&&Number.isFinite(Date.parse(raw))&&new Date(raw).toISOString().slice(0,10)===raw?raw:null;})()});

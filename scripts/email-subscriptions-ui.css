@@ -1,0 +1,20 @@
+:root { font: 16px/1.5 system-ui,sans-serif; color:#193c38; background:#f4f7f2; }
+* { box-sizing:border-box; }
+main { margin:clamp(8px,4vw,48px) auto; padding:clamp(14px,4vw,36px); max-width:44rem; background:white; border:1px solid #dbe5de; border-radius:16px; overflow-wrap:anywhere; }
+h1,h2 { line-height:1.2; letter-spacing:-.025em; }
+h1 { font-size:clamp(1.45rem,5vw,2.2rem); }
+h2 { font-size:1.2rem; }
+form,li { display:grid; gap:12px; padding:16px 0; border-top:1px solid #dbe5de; }
+ul { padding:0; }
+label { display:block; }
+select,input,button { font:inherit; max-width:100%; min-width:0; }
+select,input[type=email],button { min-height:44px; padding:8px 12px; border-radius:8px; border:1px solid #75958b; }
+select,input[type=email] { width:100%; background:white; color:inherit; }
+button { color:white; background:#186354; cursor:pointer; }
+button:disabled { background:#64716d; cursor:default; }
+fieldset { min-width:0; border:0; padding:0; }
+legend { font-weight:600; }
+fieldset label,#rooms label { display:flex; align-items:center; min-height:44px; gap:8px; }
+input[type=checkbox] { flex:none; width:20px; height:20px; accent-color:#186354; }
+:focus-visible { outline:3px solid #bc6900; outline-offset:3px; }
+#message:not(:empty),main>strong { display:block; background:#e7f2e9; border-radius:8px; padding:12px; }

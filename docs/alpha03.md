@@ -1,0 +1,30 @@
+# Internal Alpha 0.3 · Mac trial and evidence
+
+The two-building trial is **stopped on an access restriction**. There is no background retry. Do not restart against a denied source. Ask OurDomain for supported read-only access, permitted cadence and separate redistribution terms. Keep this evidence private. Winston is the sole maintainer.
+
+## 2026-12-13 trial (UTC)
+
+* macOS 26.0.1 arm64, 8 CPU cores, 8 GiB memory, about 56 GiB free storage, AC power and active GUI login. Playwright 1.63.0 Chromium build 1243, Node 24.22.3. Suitable for a bounded test. Battery, long-duration thermals, OS reboot recovery and sustained uptime remain untested.
+* Started 03:19:56.269. At 03:20:09.947 South East had a valid observation of ten unavailable listings. The export completed at 03:20:09.960. No Diemen success was recorded. No statement about absence of vacancies can be made.
+* The guard stopped the session at 03:20:10.374 on an HTTP access restriction. The first run retained neither the exact HTTP status nor which target returned it. The failed target cannot be inferred from missing data. Zero complete five-minute slots. No 72-hour result. The revised guard saves only target ID, HTTP status and resource class for relevant 401/403/429 responses.
+* A subsequent disposable test intended to be offline produced ten unexpected real-looking listings instead of the synthetic fixture. Additional source traffic cannot be excluded. Stopped and excluded that run. Removed the browser-based denial harness. The replacement replay reads explicit local files only. Do not use the discarded directory for real or simulated evidence.
+* An isolated website replay used the first saved V0 with a fixed browser clock at shutdown and five minutes later. South East changed from no confirmed openings to unknown. Diemen stayed unknown. This provides no public deployment or continuous-monitoring evidence.
+
+## Operator controls
+
+Use the same checkout and Node 24 environment as [Alpha 0.2](alpha02.md). The commands below refer to the current user's private ~/.ahi-ourdomain-03 directory. Do not publish or commit it. The profile holds history and may contain sensitive browser data. The snapshot holds current state only. Use encrypted local backups while stopped.
+
+1. Inspect with `node deploy/cloud-computer/mac-trial.mjs status`. A fresh heartbeat indicates the supervisor is running. Inspect each source and last export separately. The final result is fixed at shutdown. Early runs with a missing final report can display a read-only reconstruction from the last pre-stop export.
+2. Stop with `node deploy/cloud-computer/mac-trial.mjs stop`. Check the phase, loopback ports 8765 and 8766, and `launchctl print gui/$(id -u)/local.ahi.ourdomain03`. After exit unload the session job with `launchctl bootout gui/$(id -u)/local.ahi.ourdomain03` if still loaded. The December trial was unloaded.
+3. Replay a stopped snapshot with `node tests/acceptance/mac-trial-offline.mjs "$HOME/.ahi-ourdomain-03"`. This checks V0 interpretation and expiry without opening pages. Run `node --test tests/mac-trial.test.mjs` for timing, denial reporting and cleanup. No real email or external site request is needed.
+4. For a future permitted campaign only, archive the stopped directory privately, verify the two original endpoints and interval remain appropriate, keep the lid open and log in on AC power. Use `node deploy/cloud-computer/mac-trial.mjs start-72h` once with both ports free and no other collector. Existing directories are refused. The launcher creates a one-session launchd job and a new dedicated profile. It never installs a login item. It does not resume after logout, reboot, source denial or browser closure. The active extension uses the existing 60-second setting. Failed requests retain extension backoff. A temporary caffeinate assertion prevents idle system sleep during the run. It cannot prevent lid sleep or a shutdown. No global energy settings are changed.
+
+The browser route guard narrows monitored pages to the two existing floorplan URLs and public unit lookups. Ordinary HTTPS page assets may come from other origins. The guard is not a network sandbox. Both monitors stop together on detected access restrictions. Never use browser interception as the only isolation for a synthetic test. No remote debugging listener, production mail integration, external publication or remote desktop is required.
+
+## No added fixed-cost operation
+
+Keep the local profile, V0 file, local browser alerts and SQLite rehearsal. Power and hardware are still costs. An additional average watt over 72 hours consumes 0.072 kWh. Measure the difference against the same desktop idle before projecting month-long operation. No new hosting account is required.
+
+Only the Workers hostname amsterdam-housing-intelligence.housing-watch.workers.dev was identified. Public DNS checks found no answers at the default Resend DKIM TXT and send SPF TXT / MX names there or under housing-watch.workers.dev. This does not establish ownership, custom return paths or the state of a private account. No configured project sender or Resend key was visible in the checked environment. A [Workers route](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) cannot establish [Resend DNS ownership](https://resend.com/docs/dashboard/domains/introduction). [resend.dev](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) is for tests to the account owner only.
+
+Use an already controlled domain if available. Check the [free quotas](https://resend.com/docs/knowledge-base/account-quotas-and-limits) and actual account usage before delivery. Keep the [local rehearsal limits](alpha02.md) separate from provider accounting. With no domain, browser alerts remain the dependable low-cost option. [Brevo](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan) may delay excess transactional messages, which is a poor fit for short-lived opportunities. Do not auto-upgrade, send test mail, change DNS or enable a provider from this runbook.
