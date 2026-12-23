@@ -34,7 +34,7 @@ def price_pairs(text,provider,allow_bare=False):
     if provider=="domain":
         pattern=r"(?im)^ *\b(?:base rent from|basic rent from|kale huur vanaf) *[:\-]?\s*"+(r"€? *" if allow_bare else r"€ *")+amount+r"\s*"+month+r" *$"
     else:
-        pattern=r"(?im)^ *\b(?:from|starting (?:at|from)) *€ *"+amount+r"\s*"+month+r" *$"
+        pattern=r"(?im)^ *\b(?:from|starting (?:at|from))\s*€ *"+amount+r"\s*"+month+r" *$"
     return [(money(m.group(1)),m.group(0)) for m in re.finditer(pattern,text)]
 
 def consistent_merge(out,key,facts,counts):
@@ -72,14 +72,46 @@ def scoped_facts(text,provider,allow_bare=False):
     family=[(int(m[1])+int(m[2]),m[0]) for m in re.finditer(r"(?im)^\s*(?:suitable for[ :]*\s*)?(?:max(?:imum)?\.?\s*)?(\d+)\s*adults?\s*\+\s*(\d+)\s*child(?:ren)?\b",text)]
     if family:
         old=out.get("capacity");collect("capacity",family+([(old["value"],old["evidence"])] if old else []))
+    combined=list(re.finditer(r"(?im)^ *(?:[-•*] *)?(private|shared) +(kitchen(?:ette)? +and +bathroom|bathroom +and +kitchen(?:ette)?) *$",text))
     for field,label in [("private_kitchen","kitchen(?:ette)?"),("private_bathroom","bathroom")]:
-        collect(field,[(m.group(1).lower()=="private",m.group(0)) for m in re.finditer(r"(?im)^\s*(?:[-•*]\s*)?(private|shared)\s+"+label+r"\s*$",text)])
+        standalone=list(re.finditer(r"(?im)^\s*(?:[-•*]\s*)?(private|shared)\s+"+label+r"\s*$",text))
+        collect(field,[(m.group(1).lower()=="private",m.group(0)) for m in standalone+combined])
     collect("furnished",[(m.group(1).lower()!="unfurnished",m.group(0)) for m in re.finditer(r"(?im)^\s*(?:[-•*]\s*)?(?:feature\s*[:\-]?\s*)?(fully furnished|furnished|unfurnished)\s*$",text)])
     if provider=="xior" and re.search(r"(?im)^\s*(?:[-•*]\s*)?self-contained unit(?:\s*\(zelfstandige unit\))?\s*$",text) and re.search(r"(?im)^\s*(?:[-•*]\s*)?full kitchen\s*$",text):
-        if out.get("private_kitchen",{}).get("value") is not False:out["private_kitchen"]={"value":True,"evidence":"Self-contained unit and full kitchen"}
+        if not re.search(r"(?i)\b(?:shared|communal)\s+(?:kitchen(?:ette)?|bathroom and kitchen(?:ette)?)\b",text):
+            out.setdefault("private_kitchen",{"value":True,"evidence":"Self-contained unit and full kitchen"})
     # Advertised provider claim is not a determination of an individual's eligibility.
     collect("allowance_claim",[(True,m.group(0)) for m in re.finditer(r"(?im)^\s*(?:[-•*]\s*)?(?:rent allowance\s*\(NL\)|huurtoeslag mogelijk)\s*$",text)])
     return out
+
+def explicit_furniture_labels(text):
+    return [(m.group(1).lower()!="unfurnished",m[0]) for m in re.finditer(r"(?im)^ *(?:[-•*] *)?(?:feature *[:\-]?\s*)?(fully furnished|furnished|unfurnished) *$",text)]
+
+def domain_room_amenities(text,facts):
+    # Only the single confirmed room page before any related rooms/footer.
+    # An isolated appliance, generic equipped label, negated or contradictory
+    # statement is not confirmation of privacy or furnishing.
+    for field,label in (("private_kitchen","kitchen(?:ette)?"),("private_bathroom","bathroom")):
+        positive=list(re.finditer(r"(?i)\b(?:your (?:own |private )|en[- ]suite )"+label+r"\b",text))
+        positive+=list(re.finditer(r"(?im)^ *(?:[-•*] *)?private +"+label+r" *$",text))
+        positive+=list(re.finditer(r"(?i)\bprivate (?:bathroom and kitchen(?:ette)?|kitchen(?:ette)? and bathroom)\b",text))
+        positive+=list(re.finditer(r"(?i)\b(?:this|your|our) (?:room|studio|apartment|loft) (?:has|includes|provides|comes with) (?:a |its own )?private "+label+r"\b",text))
+        negative=list(re.finditer(r"(?i)\b(?:shared|communal)\s+"+label+r"\b",text))
+        negative+=list(re.finditer(r"(?i)\b(?:shared|communal) (?:bathroom and kitchen(?:ette)?|kitchen(?:ette)? and bathroom)\b",text))
+        ambiguous=any(re.search(r"(?i)\b(?:no|not|never|without|cannot|doesn.t|isn.t)\b",line) and re.search(r"(?i)\b"+label+r"\b",line) for line in text.splitlines())
+        if ambiguous or positive and negative:facts.pop(field,None)
+        elif positive or negative:
+            candidate=not bool(negative)
+            if field in facts and facts[field]["value"]!=candidate:facts.pop(field,None)
+            else:facts[field]={"value":candidate,"evidence":(positive or negative)[0][0]}
+    matches=list(re.finditer(r"(?i)\b(?:this|your|our) (?:fully furnished|unfurnished|furnished)\s+(?:standard |superior |executive(?: plus)? |\d[- ]bedroom )?(?:studios?|apartments?|lofts?)\b|\b(?:this|your|our) (?:studio|apartment|loft) is (?:fully )?(?:unfurnished|furnished)\b",text))
+    values={v for v,_ in explicit_furniture_labels(text)}
+    values.update(not bool(re.search(r"(?i)\bunfurnished\b",m[0])) for m in matches)
+    if field_value:=facts.get("furnished"):values.add(field_value["value"])
+    ambiguous=any(re.search(r"(?i)\b(?:no|not|never|without|cannot|doesn.t|isn.t)\b",line) and re.search(r"(?i)\b(?:unfurnished|furnished)\b",line) for line in text.splitlines())
+    if ambiguous or len(values)>1:facts.pop("furnished",None)
+    elif matches and len(values)==1:facts["furnished"]={"value":values.pop(),"evidence":matches[0][0][:200]}
+    return facts
 
 def explicit_brochure_rent(text):
     # For previously unpriced brochures, accept only unambiguous base or inclusive
@@ -157,6 +189,13 @@ def minervahaven_cards(text,rooms):
     known={normalized(r["name"]):r for r in rooms}
     out={};counts={}
     lines=text.splitlines()
+    # The exact property brochure states all studios have their own kitchen and
+    # bathroom before the first named room card. Do not infer privacy from a
+    # list of facilities, nor borrow declarations from another property/FAQ.
+    first_card=next((i for i,line in enumerate(lines) if normalized(re.sub(r"^§h[1234] *","",line)) in known),len(lines))
+    intro="\n".join(lines[:first_card])
+    declarations=re.findall(r"(?im)(?:^|[.!?] +)all studios include a private kitchen and bathroom\b[^.!?\n]*",intro)
+    common_private=bool(declarations and not any(re.search(r"(?i)\b(?:except|unless|not|without|some)\b",d) for d in declarations) and not re.search(r"(?i)\bnot all studios\b",intro))
     for i,line in enumerate(lines):
         key=normalized(re.sub(r"^§h[1234] *","",line))
         if key not in known:continue
@@ -167,11 +206,18 @@ def minervahaven_cards(text,rooms):
             block.append(nxt)
         scoped="\n".join(block)
         facts=scoped_facts(scoped,"student-experience")
-        # An isolated room label in a FAQ is not a price card.
-        if "rent_min" not in facts or "size_min_m2" not in facts:continue
+        # An isolated room label in a FAQ is not a price card. An exact room
+        # label, size and the published inclusion marker establish card identity;
+        # missing/malformed rent must not prevent confirming its other facts.
+        if "size_min_m2" not in facts:continue
         if not re.search(r"(?i)price includes VAT, electricity, water",scoped):continue
-        # Explicit inclusive advertised rate. Keep source-basis identity in canonical catalog.
-        facts["rent_min"]["rent_basis"]="advertised_inclusive_starting_price"
+        if "rent_min" in facts:facts["rent_min"]["rent_basis"]="advertised_inclusive_starting_price"
+        if common_private:
+            for field,label in (("private_kitchen","kitchen(?:ette)?"),("private_bathroom","bathroom")):
+                # Contradictory explicit card evidence is not a confirmation.
+                if re.search(r"(?i)\b(?:shared|communal)\s+(?:"+label+r"|kitchen(?:ette)? and bathroom|bathroom and kitchen(?:ette)?)\b",scoped) or any(re.search(r"(?i)\b(?:no|not|never|without|cannot|doesn.t|isn.t)\b",line) and re.search(r"(?i)\b"+label+r"\b",line) for line in scoped.splitlines()):
+                    facts.pop(field,None)
+                else:facts.setdefault(field,{"value":True,"evidence":"All studios include a private kitchen and bathroom"})
         consistent_merge(out,known[key]["id"],facts,counts)
     return out,[]
 
@@ -254,10 +300,22 @@ def xior_fee_section(text,url):
     if len(starts)!=1:return {}
     start=starts[0]
     if any(re.search(r"(?i)^(?:let.s book|select your room|book your room|booking|frequently asked questions)",line) for line in lines[:start]):return {}
-    end=next((i for i in range(start+1,min(len(lines),start+70)) if re.search(r"(?i)^(?:let.s book|select your room|book your room|booking|frequently asked questions|deposit|security deposit)",lines[i])),min(len(lines),start+70))
+    component_labels={"utilities":r"utilities|energy|utilities\s*/\s*energy","service":r"service charges?","internet":r"internet(?:\s*(?:&|and)\s*tv)?","laundry":r"laundry","furnishing":r"furnishings?|furniture"}
+    def section_boundary(i):
+        line=lines[i]
+        if re.search(r"(?i)^(?:let.s book|select your room|book your room|booking|frequently asked questions|deposit|security deposit|discover your xior living experience)\b",line):return True
+        # This public fee table starts at h1. Stop at the next top-level
+        # section (even if renamed), not a later facility/FAQ/booking card.
+        # Some fee labels and amounts themselves are headings; retain those.
+        if re.match(r"^§h[12]\s+",original[i]):
+            return not (re.fullmatch(r"(?i)total(?:\s+per month)?|per month",line) or
+                        any(re.fullmatch(pattern,line,re.I) for pattern in component_labels.values()) or
+                        amount_range(line,True) is not None or re.fullmatch(r"€?\s*[-–—]",line))
+        return False
+    limit=min(len(lines),start+70)
+    end=next((i for i in range(start+1,limit) if section_boundary(i)),limit)
     block=lines[start+1:end]
     totals=[]
-    component_labels={"utilities":r"utilities|energy|utilities\s*/\s*energy","service":r"service charges?","internet":r"internet(?:\s*(?:&|and)\s*tv)?","laundry":r"laundry","furnishing":r"furnishings?|furniture"}
     components={}
     for i,line in enumerate(block):
         total=re.fullmatch(r"(?i)total(?:\s+per month)?",line)
@@ -328,7 +386,9 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
             raise ValueError("Room identity not confirmed")
         if len(re.findall(r"(?im)^ *base rent from *$",txt))>1:
             raise ValueError("Duplicate room-price cards; identity ambiguous")
-        return {room["id"]:scoped_facts(txt,provider,allow_bare=source_url=="https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-studio-diemen")},[]
+        room_text=re.split(r"(?im)^§h[1-4] +(?:looking for your future home|follow us|important information|resident portal|other (?:apartments|rooms|studios|properties)|related (?:apartments|rooms|studios|properties)|similar (?:apartments|rooms|studios|properties)|explore (?:other|more)|discover (?:other|more))\b",txt,maxsplit=1)[0]
+        facts=scoped_facts(room_text,provider,allow_bare=source_url=="https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-studio-diemen")
+        return {room["id"]:domain_room_amenities(room_text,facts)},[]
     if provider not in ("xior","student-experience","social-hub","holland2stay","campus"):return {},[]
     blocks=[]
     parts=re.split(r"(?m)^§h"+("[1234]" if provider=="campus" else "[123]")+r"\s+(.+)$",txt)
@@ -337,6 +397,11 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
         if re.search(r"(?i)let.s book|select your room|book your room|booking|frequently asked questions",heading):break
         block=parts[i+1]
         facts=scoped_facts(block,provider)
+        if provider=="xior" and XIOR_FEES.get(source_url)=="xior-brinktoren":
+            if (re.search(r"(?im)^ *kitchenette *$",block) and
+                facts.get("private_bathroom",{}).get("value") is True and
+                not re.search(r"(?i)\b(?:shared|communal)\s+kitchen(?:ette)?\b",block)):
+                facts.setdefault("private_kitchen",{"value":True,"evidence":"Kitchenette in named private room feature list"})
         if provider in ("social-hub","campus"):
             areas=[]
             for m in re.finditer(r"(?i)(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?\s*(?:sqm|m²)",block):
@@ -375,10 +440,10 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
                 nums=set(re.findall(r"(?im)^\s*(?:[-•*]\s*)?([234]) bedrooms?\s*$",block))
                 if len(nums)==1:facts["_bedrooms"]={"value":int(next(iter(nums))),"evidence":"Exact bedroom label"}
 
-        if facts:blocks.append((heading,facts))
+        if facts:blocks.append((heading,facts,block))
     known={normalized(r["name"]):r for r in rooms}
     out={};discovered=[];counts={}
-    for heading,facts in blocks:
+    for heading,facts,block in blocks:
         r=known.get(normalized(heading))
         if provider=="holland2stay" and source_url.endswith("/twin") and normalized(heading)=="apartment":
             # heading block was retained with the room facts below, including bedroom count marker
@@ -389,6 +454,17 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
                 discovered.append({"name":heading,"facts":facts})
             continue
         rid=r["id"]
+        if provider=="xior":
+            # Naritaweg publishes furniture configuration in the exact room
+            # type heading, not necessarily among its feature bullets.
+            m=re.search(r"(?i)\s*/\s*(furnished|unfurnished)\s*$",heading)
+            if m:
+                value=m[1].lower()=="furnished"
+                previous=facts.get("furnished")
+                values={v for v,_ in explicit_furniture_labels(block)}
+                if previous:values.add(previous["value"])
+                if any(v!=value for v in values):facts.pop("furnished",None)
+                else:facts["furnished"]={"value":value,"evidence":heading[:200]}
         consistent_merge(out,rid,facts,counts)
     # Brinktoren explicitly links each canonical room to the common fixed fee.
     # A varying or internally conflicting building total cannot establish room fees.

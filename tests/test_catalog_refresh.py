@@ -41,6 +41,31 @@ class Tests(unittest.TestCase):
  def test_no_guessing_prices(self):
   for text in ["Base Rent From € 1,11.39 p/m","Service Charges € 180","Base Rent From € 500 p/m\nBase Rent From € 700 p/m"]:
    self.assertNotIn("rent_min",scoped_facts(text,"domain"))
+ def test_domain_room_amenity_prose_and_footer_scope(self):
+  b=next(b for b in self.catalog["buildings"] if b["id"]=="domain-south-east")
+  room=next(r for r in b["room_types"] if r["name"].startswith("Executive Plus Studio - Furnished"))
+  u=room["source_url"]
+  h="<h1>Executive Plus Studio Furnished</h1><p>This fully furnished studio has an en-suite bathroom and your private kitchen.</p><p>Feature</p><p>Equipped</p><p>Size</p><p>26.5 - 32.7 m²</p><h2>Looking for your future home?</h2><p>Shared kitchen</p><p>Unfurnished apartment</p>"
+  # Footer facts must not impact this room. Parse only the confirmed room page.
+  found,_=read_rooms(h,"domain",[room],u)
+  f=found[room["id"]]
+  self.assertTrue(f["private_kitchen"]["value"])
+  self.assertTrue(f["private_bathroom"]["value"])
+  self.assertTrue(f["furnished"]["value"])
+  self.assertEqual((f["size_min_m2"]["value"],f["size_max_m2"]["value"]),(26.5,32.7))
+  ambiguous="<h1>Executive Plus Studio Furnished</h1><p>Feature</p><p>Equipped</p><h2>Kitchen</h2><p>Cooktop</p><h2>Bathroom</h2><p>Shower</p>"
+  found,_=read_rooms(ambiguous,"domain",[room],u)
+  self.assertTrue(all(k not in found[room["id"]] for k in ("private_kitchen","private_bathroom","furnished")))
+  clash=h.replace("your private kitchen","your private kitchen and a shared kitchen")
+  self.assertNotIn("private_kitchen",read_rooms(clash,"domain",[room],u)[0][room["id"]])
+  for page in (
+   "<h1>Executive Plus Studio Furnished</h1><p>This room does not have a private kitchen or private bathroom.</p><p>22 m²</p>",
+   "<h1>Executive Plus Studio Furnished</h1><p>22 m²</p><h2>Other apartments</h2><h3>Executive Studio</h3><p>Enjoy your own kitchen and your private bathroom in this furnished apartment.</p>",
+   "<h1>Executive Plus Studio Furnished</h1><p>Furnished</p><p>Unfurnished</p><p>This furnished apartment.</p>",
+   "<h1>Executive Plus Studio Furnished</h1><p>Private kitchen</p><p>Shared kitchen</p><p>Private bathroom</p><p>Shared bathroom</p>"):
+   facts=read_rooms(page,"domain",[room],u)[0][room["id"]]
+   self.assertTrue(all(k not in facts for k in ("private_kitchen","private_bathroom","furnished")))
+
  def test_discovery_and_room_scope(self):
   rooms=[{"id":"x:type:1","name":"Comfy"},{"id":"x:type:2","name":"Comfy (2 pers)"}]
   html="<h3>Comfy</h3><p>30m²</p><p>From € 932 per month</p><h3>Comfy (2 pers)</h3><p>31m²</p><p>From € 950 per month</p><p>Allow 2 persons in the room</p><h3>New Studio</h3><p>40m²</p><p>From € 1200 per month</p><h3>Let's book your room</h3><p>Now € 999</p>"
@@ -78,6 +103,66 @@ class Tests(unittest.TestCase):
   found,_=read_rooms(html,"student-experience",rooms,"https://studentexperience.com/student-housing/amsterdam/minervahaven/",self.now)
   self.assertEqual(found["se:type:core"]["rent_min"]["value"],1550)
   self.assertEqual(found["se:type:prestige"]["rent_min"]["value"],1849)
+ def test_minervahaven_all_studio_privacy_scope(self):
+  b=next(b for b in self.catalog["buildings"] if b["id"].endswith("minervahaven"))
+  url="https://studentexperience.com/student-housing/amsterdam/minervahaven/"
+  intro="<h1>Amsterdam Minervahaven</h1><p>All studios include a private kitchen and bathroom and access to shared facilities.</p>"
+  cards="".join(f'<h3>Amsterdam Minervahaven</h3><div>{room["name"]}</div><p>20-22 m²</p><p>Furnished</p><p>Price includes VAT, electricity, water.</p><p>From</p><p>€ 1.550,00/Month</p>' for room in b["room_types"])
+  for page,want in ((intro+cards,True),(cards+"<h2>FAQ</h2>"+intro,False)):
+   facts,_=read_rooms(page,"student-experience",b["room_types"],url)
+   self.assertEqual(len(facts),6)
+   self.assertEqual(sum("private_kitchen" in f and "private_bathroom" in f for f in facts.values()),6 if want else 0)
+   self.assertTrue(all(f["furnished"]["value"] is True for f in facts.values()))
+  malformed=intro+cards.replace("€ 1.550,00/Month","Price unavailable",1)
+  facts,_=read_rooms(malformed,"student-experience",b["room_types"],url)
+  self.assertEqual(len(facts),6)
+  self.assertEqual(sum("rent_min" in f for f in facts.values()),5)
+  self.assertTrue(all("private_kitchen" in f and "size_min_m2" in f for f in facts.values()))
+  negated=intro.replace("All studios","Not all studios")+cards
+  facts,_=read_rooms(negated,"student-experience",b["room_types"],url)
+  self.assertTrue(all("private_kitchen" not in f and "private_bathroom" not in f for f in facts.values()))
+  clash=intro+cards.replace("<p>Furnished</p>","<p>Furnished</p><p>Shared kitchen</p>",1)
+  facts,_=read_rooms(clash,"student-experience",b["room_types"],url)
+  self.assertEqual(sum("private_kitchen" in f for f in facts.values()),5)
+  self.assertEqual(sum("private_bathroom" in f for f in facts.values()),6)
+ def test_naritaweg_exact_room_heading_furniture(self):
+  b=next(b for b in self.catalog["buildings"] if b["id"]=="xior-naritaweg")
+  # Provider's exact slash-separated furnishing variants (not guessed from rent).
+  page="".join(f'<h3>{r["name"]}</h3><p>30m²</p><p>Private bathroom</p><p>Full kitchen</p><p>Self-contained unit</p>' for r in b["room_types"])
+  facts,_=read_rooms(page,"xior",b["room_types"],b["housing_source_url"])
+  self.assertEqual([facts[r["id"]]["furnished"]["value"] for r in b["room_types"]],[r["furnished"] for r in b["room_types"]])
+  page=page.replace("Unfurnished</h3><p>30m²</p>","Unfurnished</h3><p>Fully furnished</p><p>30m²</p>")
+  facts,_=read_rooms(page,"xior",b["room_types"],b["housing_source_url"])
+  self.assertTrue(all("furnished" not in facts[r["id"]] for r in b["room_types"] if not r["furnished"]))
+  page=page.replace("<p>Fully furnished</p><p>30m²</p>","<p>Fully furnished</p><p>Unfurnished</p><p>30m²</p>")
+  facts,_=read_rooms(page,"xior",b["room_types"],b["housing_source_url"])
+  self.assertTrue(all("furnished" not in facts[r["id"]] for r in b["room_types"] if not r["furnished"]))
+ def test_combined_privacy_labels_and_brinktoren_room_feature(self):
+  for phrase in ("Private bathroom and kitchen","Private kitchen and bathroom","Private bathroom and kitchenette"):
+   f=scoped_facts(phrase,"domain")
+   self.assertTrue(f["private_kitchen"]["value"])
+   self.assertTrue(f["private_bathroom"]["value"])
+  f=scoped_facts("Private bathroom and kitchen\nShared kitchen","domain")
+  self.assertNotIn("private_kitchen",f)
+  self.assertTrue(f["private_bathroom"]["value"])
+  b=next(b for b in self.catalog["buildings"] if b["id"]=="xior-brinktoren")
+  h="".join(f'<h3>{r["name"]}</h3><p>40m²</p><h4>Features</h4><ul><li>Kitchenette</li><li>Private bathroom</li></ul>' for r in b["room_types"])
+  f,_=read_rooms(h,"xior",b["room_types"],b["housing_source_url"])
+  self.assertEqual(sum(v.get("private_kitchen",{}).get("value") is True for v in f.values()),5)
+  f,_=read_rooms(h.replace("<li>Kitchenette</li>","<li>Kitchenette</li><li>Shared kitchen</li>"),"xior",b["room_types"],b["housing_source_url"])
+  self.assertTrue(all(v.get("private_kitchen",{}).get("value") is not True for v in f.values()))
+ def test_real_archived_amenity_dom_replay(self):
+  # Existing repository archive: genuine 2026-09-24 public DOM, not live.
+  archive=Path(__file__).parents[1]/"data/raw/live-audit-2026-09-24"
+  targets={"se-minervahaven":"se-property-dom.html","xior-karspeldreef":"xior-karspeldreef-dom.html","xior-naritaweg":"xior-naritaweg-dom.html"}
+  for b in self.catalog["buildings"]:
+   if b["id"] not in targets:continue
+   u=b["room_types"][0]["source_url"]
+   found,_=read_rooms((archive/targets[b["id"]]).read_text(),b["provider"],b["room_types"],u,dt.datetime(2026,9,24,tzinfo=dt.timezone.utc))
+   self.assertEqual(len(found),len(b["room_types"]),b["id"])
+   for room in b["room_types"]:
+    for field in ("private_kitchen","private_bathroom","furnished","size_min_m2","size_max_m2"):
+     self.assertEqual(found[room["id"]][field]["value"],room[field],(room["id"],field))
  def test_full_money_tokens_and_monthly_basis(self):
   self.assertEqual(scoped_facts("Base Rent From\n€ 1 111,39\np/m","domain")["rent_min"]["value"],1111.39)
   for raw in ["Base Rent From € 1,11.39 p/m","Base Rent From € 400 per week","Base Rent From € 1 11,39 p/m","Base Rent From € 400"]:
@@ -292,6 +377,27 @@ class Tests(unittest.TestCase):
   self.assertEqual(read_building_fees(h,"xior",u),{})
   h="<h1>Monthly advance charges</h1><p>TOTAL</p><p>€ 500</p><p>TOTAL</p><p>€ 600</p>"
   self.assertEqual(read_building_fees(h,"xior",u),{})
+ def test_xior_full_page_fee_boundary_and_conflict(self):
+  b=next(b for b in self.catalog["buildings"] if b["id"]=="xior-karspeldreef")
+  u=b["housing_source_url"]
+  h=(Path(__file__).parent/"fixtures/xior-karspeldreef-full-page.html").read_text()
+  fields=("service_cost_min","service_cost_max")
+  for page in (h,h.replace("<h2>Discover your Xior living experience</h2>","<h2>Residence facilities</h2>"),h.replace("<h2>Discover your Xior living experience</h2>","<div>Discover your Xior living experience</div>")):
+   facts=read_building_fees(page,"xior",u)
+   self.assertEqual(tuple(facts[k]["value"] for k in fields),(310,330))
+   self.assertTrue(all(facts[k]["fee_conflict"] is True for k in fields))
+  # If the fee section itself omits laundry, a facility with a nearby
+  # euro amount must not be allowed to supply the missing component.
+  missing=h.replace("<div>Laundry</div><div>€ 12.50</div>","").replace("<h4>Laundry</h4>","<h4>Laundry</h4><p>€ 12.50</p>",1)
+  self.assertIsNone(read_building_fees(missing,"xior",u)["service_cost_min"]["fee_conflict"])
+  # Preserve ambiguity checks *within* the actual fee section.
+  duplicate=h.replace("<div>TOTAL Per month</div>","<div>TOTAL Per month</div><div>€ 210</div><div>TOTAL Per month</div>",1)
+  self.assertEqual(read_building_fees(duplicate,"xior",u),{})
+  state={};policy={"sources":{u:{**self.policy["sources"][self.url],"publish_fields":list(fields),"minimum_interval_minutes":360}}}
+  refresh({"buildings":[b]},policy,state,self.now,lambda _:h)
+  _,snapshot=refresh({"buildings":[b]},policy,state,self.now+dt.timedelta(hours=6),lambda _:h)
+  self.assertEqual(len(snapshot["facts"]),2)
+  self.assertTrue(all(f["scope"]=="building" and f["fee_conflict"] is True for f in snapshot["facts"]))
  def test_six_hour_fee_pair_and_building_range_retires_old_room_fees(self):
   b=next(b for b in self.catalog["buildings"] if b["id"]=="xior-brinktoren")
   u=b["housing_source_url"];h=(Path(__file__).parent/"fixtures/xior-monthly-charges-brinktoren.html").read_text()
