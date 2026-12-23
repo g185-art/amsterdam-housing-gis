@@ -116,6 +116,16 @@ test('catalog distinguishes dated tariffs, inclusive rates and conflicting charg
   assert.ok(rooms.length>=81);
   const show=id=>propertyDetails(rows.find(p=>p.id===id));
   assert.match(show('se-amstel').textContent,/Old price list/);
+  assert.match(show('se-amstel').textContent,/€834/);
+  assert.match(show('se-zuidas').textContent,/€793/);
+  assert.match(show('se-zuidas').textContent,/2027-06-30/);
+  assert.match(show('se-amstel').textContent,/€741–840/);
+  assert.match(show('campus-diemen').textContent,/Internet included/);
+  assert.match(show('social-west').textContent,/including utilities/);
+  assert.match(show('h2s-java').textContent,/specific unit/);
+  const dated=rooms.filter(r=>r.reference_rent);
+  assert.equal(dated.length,10);
+  for(const r of dated)assert.equal(r.rent_min,null);
   assert.match(show('se-ndsm').textContent,/Excludes service charges/);
   assert.match(show('se-minervahaven').textContent,/including listed charges/);
   assert.match(show('xior-karspeldreef').textContent,/Conflicting amounts/);

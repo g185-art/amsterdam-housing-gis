@@ -22,3 +22,11 @@ CHROMIUM_PATH=/usr/bin/chromium node --test tools/room-audit/*.test.mjs
 浏览器路径按本机调整。五楼盘工具仅供独立复查。主采集器默认没有获准来源。运行 python3 -m catalog_refresh.refresh 会在 work/catalog-refresh 生成本地报告，不会默认发布。来源规则示例见 catalog_refresh/policy.example.json。逐网址核实访问及再发布范围后，先关闭发布试跑七天，记录失败、冲突和覆盖变化。按来源设置间隔，同一字段至少两次一致后再审阅。未配置定时器、独立 KV 和消费接口时，网页不会自动更新。
 
 [原始资料审计](catalog-facts-audit-2026-12-22.md)记录开发分支的范围和证据。
+
+## 2026-12-23 月租与费用核查
+
+- [Amstel 楼栋](https://studentexperience.com/locations/5/amsterdam-amstel) €674 起，预付服务费 €160。[Zuidas 楼栋](https://studentexperience.com/locations/3/amsterdam-zuidas) €628 起，预付服务费 €165。均不含市政税和洗烘费。押金 €1,120 和管理费 €25 在首付时另计，未计入月支出。服务费可能年度结算。Zuidas 公告于 2027-06-30 永久关闭，2026-02-18 前签订的校园合同另有规定。
+- [Amstel 价目表](https://studentexperience.com/studios-amstel) 和 [Zuidas 价目表](https://studentexperience.com/studios-zuidas) 仅标明自 2025-03-01 生效，且提示可年度调整。10 种房型用 reference_rent 记录历史裸租，不参加现价筛选。楼栋起租价来自楼栋详情页，不能代替具体房型报价。
+- [Canvas Diemen](https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen) 的 3 种房型需询价。页面说明每套均含高速网络，其他费用待核实。[Social Hub West](https://www.thesocialhub.co/amsterdam-west/student-stay/) 的 3 种按入住日期和房型报价，已含水电、Wi-Fi 和定期清洁。
+- [Codomo](https://codomo.eu/homes/nl/en/amsterdam) 的 7even、Europahuis、Twin 1、WFC Lofts、Java 和 Sloten 逐楼介绍页未列出 14 种房型的可比月租和服务费。具体链接保存在各房型 source_url。
+- price_checked_at 只记录此次价格资料巡查日期。price_status 区分 dated_tariff、enquiry、stay_quote 和 unit_quote。未知费用保留 null。
