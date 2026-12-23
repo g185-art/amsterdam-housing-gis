@@ -2,7 +2,7 @@ import datetime as dt, json, unittest, urllib.error, io, tempfile
 from email.message import Message
 from pathlib import Path
 from catalog_refresh.refresh import refresh, sources, CATALOG, refresh_lock
-from catalog_refresh.adapters import read_rooms, scoped_facts
+from catalog_refresh.adapters import read_rooms, scoped_facts, read_building_fees
 from catalog_refresh.transport import request_allowed, BrowserBrochureError
 class Tests(unittest.TestCase):
  def setUp(self):
@@ -161,7 +161,7 @@ class Tests(unittest.TestCase):
   self.assertEqual(r["sources"][self.url],"retry_wait")
   new=lambda _:self.html.replace("520.20","530.20")
   r,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=18),new)
-  self.assertEqual(r["sources"][self.url],"parsed")
+  self.assertIn(r["sources"][self.url],("parsed","parsed_partial"))
   self.assertEqual(next(x["value"] for x in p["facts"] if x["field"]=="rent_min"),520.2)
   _,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=24),new)
   self.assertEqual(next(x["value"] for x in p["facts"] if x["field"]=="rent_min"),530.2)
@@ -263,4 +263,71 @@ class Tests(unittest.TestCase):
    actual=next((f["value"] for f in snapshot["facts"] if f["field"]=="rent_min"),None)
    self.assertEqual(actual,want,hour)
    if hour>48:self.assertEqual(report["sources"][self.url],"paused")
+ def test_south_east_all_ten_published_fee_rows(self):
+  b=next(b for b in self.catalog["buildings"] if b["id"]=="domain-south-east")
+  u="https://www.thisisourdomain.nl/amsterdam-south-east/service-charges"
+  h=(Path(__file__).parent/"fixtures/ourdomain-south-east-monthly-charges.html").read_text()
+  f,_=read_rooms(h,"domain",b["room_types"],u)
+  self.assertEqual(len(f),10)
+  for room in b["room_types"]:
+   self.assertEqual([f[room["id"]][k]["value"] for k in ("service_cost_min","service_cost_max")],[room[k] for k in ("service_cost_min","service_cost_max")])
+  # Conflicting duplicated total is not a usable observation.
+  bad=h.replace("€ 173.62 – € 173.83","€ 173.62 – € 173.83</p><p>Total service costs (finishing & furniture + recoverable service costs)</p><p>€ 999")
+  bad_f,_=read_rooms(bad,"domain",b["room_types"],u)
+  self.assertNotIn(self.rid,bad_f)
+ def test_xior_fee_source_scope_and_component_conflict(self):
+  fixtures=Path(__file__).parent/"fixtures"
+  for slug,expected,conflict,n_rooms in [("brinktoren",(283,283),False,5),("karspeldreef",(310,330),True,0),("naritaweg",(235.5,257),False,0)]:
+   b=next(b for b in self.catalog["buildings"] if b["id"]=="xior-"+slug)
+   h=(fixtures/f"xior-monthly-charges-{slug}.html").read_text();u=b["housing_source_url"]
+   facts=read_building_fees(h,"xior",u)
+   self.assertEqual(tuple(facts[k]["value"] for k in ("service_cost_min","service_cost_max")),expected)
+   self.assertTrue(all(x["fee_conflict"] is conflict for x in facts.values()))
+   rooms,_=read_rooms(h,"xior",b["room_types"],u)
+   self.assertEqual(sum("service_cost_min" in r for r in rooms.values()),n_rooms)
+   self.assertEqual(read_building_fees(h,"xior","https://www.xiorstudenthousing.eu/booking/"),{})
+  h="<h1>Monthly advance charges</h1><p>Deposit</p><p>TOTAL</p><p>€ 500</p>"
+  self.assertEqual(read_building_fees(h,"xior",u),{})
+  h="<h2>Booking</h2><h1>Monthly advance charges</h1><p>TOTAL</p><p>€ 500</p>"
+  self.assertEqual(read_building_fees(h,"xior",u),{})
+  h="<h1>Monthly advance charges</h1><p>TOTAL</p><p>€ 500</p><p>TOTAL</p><p>€ 600</p>"
+  self.assertEqual(read_building_fees(h,"xior",u),{})
+ def test_six_hour_fee_pair_and_building_range_retires_old_room_fees(self):
+  b=next(b for b in self.catalog["buildings"] if b["id"]=="xior-brinktoren")
+  u=b["housing_source_url"];h=(Path(__file__).parent/"fixtures/xior-monthly-charges-brinktoren.html").read_text()
+  c={"buildings":[b]};rule={**self.policy["sources"][self.url],"publish_fields":["service_cost_min","service_cost_max"],"minimum_interval_minutes":360}
+  policy={"sources":{u:rule}};state={}
+  def observe(hour,html=h):return refresh(c,policy,state,self.now+dt.timedelta(hours=hour),lambda _:html)
+  r,p=observe(0);self.assertFalse(p["facts"])
+  r,p=observe(1);self.assertEqual(r["sources"][u],"not_due")
+  r,p=observe(6);self.assertEqual(len(p["facts"]),12)
+  self.assertEqual({f["value"] for f in p["facts"]},{283})
+  self.assertEqual(len([f for f in p["facts"] if f.get("scope")=="building" and f["room_id"] is None]),2)
+  # Same range minimum / different maximum cannot confirm one half independently.
+  change=h.replace("€ 283","€ 283 – 303").replace("€ 83","€ 83 – 103")
+  r,p=observe(12,change);self.assertEqual({f["value"] for f in p["facts"]},{283});self.assertEqual(len(p["facts"]),12)
+  different=change.replace("303","313").replace("103","113")
+  r,p=observe(18,different);self.assertEqual(len(p["facts"]),12);self.assertEqual({f["value"] for f in p["facts"]},{283})
+  r,p=observe(24,different);self.assertEqual({f["value"] for f in p["facts"]},{283,313})
+  self.assertEqual(len(p["facts"]),2);self.assertTrue(all(f.get("scope")=="building" for f in p["facts"]))
+  # Source permission for only one bound cannot publish a half range.
+  rule["publish_fields"]=["service_cost_min"]
+  r,p=observe(30,different);self.assertFalse(p["facts"])
+ def test_fee_diagnostics_count_consecutive_misses_and_recovery(self):
+  b=next(b for b in self.catalog["buildings"] if b["id"]=="domain-south-east")
+  u="https://www.thisisourdomain.nl/amsterdam-south-east/service-charges"
+  full=(Path(__file__).parent/"fixtures/ourdomain-south-east-monthly-charges.html").read_text()
+  one=full.replace("€ 173.62 – € 173.83","Call for details")
+  c={"buildings":[b]};rule={**self.policy["sources"][self.url],"publish_fields":["service_cost_min","service_cost_max"]}
+  state={};policy={"sources":{u:rule}}
+  r,p=refresh(c,policy,state,self.now,lambda _:full)
+  self.assertEqual(r["sources"][u],"parsed")
+  self.assertEqual(r["field_diagnostics"][u]["_summary"]["by_field"]["service_cost_min"]["recognized"],10)
+  for hour in (1,2):r,p=refresh(c,policy,state,self.now+dt.timedelta(hours=hour),lambda _:one)
+  d=r["field_diagnostics"][u]
+  self.assertEqual(r["sources"][u],"parsed_partial")
+  self.assertEqual(d[self.rid]["consecutive_misses"]["service_cost_max"],2)
+  self.assertEqual(d["_summary"]["by_field"]["service_cost_min"]["missing"],1)
+  r,p=refresh(c,policy,state,self.now+dt.timedelta(hours=3),lambda _:full)
+  self.assertEqual(r["field_diagnostics"][u][self.rid]["consecutive_misses"]["service_cost_max"],0)
 if __name__=="__main__":unittest.main()

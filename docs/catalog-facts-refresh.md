@@ -75,3 +75,6 @@ python3 scripts/export_student_housing.py --check
 ## 采集器复查与修正 2026-12-22
 
 见 [详细审计](catalog-facts-audit-2026-12-22.md)。33 个 Student Experience 房型补充独立 FAQ 入住人数来源、Minervahaven 广告价为含费月租并有房东明确房补排除说明、Xior 七种房型有房东房补提示。最新 catalog 81 房型，37 个来源。
+
+## 2026-12-23 独立复验后的费用更新
+见 [费用更新修复与正式运行验收清单](codex-service-fee-review-2026-12-23.md)。OurDomain 两种总费用标签、Xior 楼盘预付费、费用双边原子确认、连续字段漏抓诊断和楼盘费用汇总已加入本地回放验收。Xior 不明确对应房型的范围以楼盘级事实的形式显示，不视为房型租金报价。源级策略同时允许 service_cost_min 和 service_cost_max 才发布费用。

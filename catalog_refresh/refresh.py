@@ -4,13 +4,14 @@ import argparse, datetime as dt, email.utils, hashlib, json, os, re, tempfile, u
 from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlparse
-from .adapters import read_rooms, normalized
+from .adapters import read_rooms, read_building_fees, normalized, XIOR_FEES
 from .transport import render_public_brochure, BrowserBrochureError
 ROOT=Path(__file__).resolve().parents[1]
 CATALOG=ROOT/"data/processed/student_housing_buildings.json"
 STATE=ROOT/"work/catalog-refresh"
 FIELDS={"rent_min","rent_max","size_m2","size_min_m2","size_max_m2","capacity","private_kitchen","private_bathroom","furnished","allowance_claim","allowance_condition","service_cost_min","service_cost_max"}
 RENT_FIELDS={"rent_min","rent_max"}
+FEE_FIELDS={"service_cost_min","service_cost_max"}
 RENT_BASES={"advertised_starting_price","advertised_rent_excl_service_costs","advertised_inclusive_starting_price"}
 HOSTS={"domain":{"www.thisisourdomain.nl"},"xior":{"www.xiorstudenthousing.eu"},"student-experience":{"studentexperience.com"},"social-hub":{"www.thesocialhub.co"},"holland2stay":{"codomo.eu"},"campus":{"www.canvas-world.com"}}
 def iso(t):return t.astimezone(dt.timezone.utc).isoformat().replace("+00:00","Z")
@@ -43,6 +44,10 @@ def sources(catalog):
             if u:
                 p=urlparse(u)
                 if p.hostname in HOSTS[b["provider"]] and p.scheme=="https" and not (p.username or p.password or p.query or p.fragment):groups.setdefault(u,{"provider":b["provider"],"building_id":b["id"],"rooms":[]})
+        housing=b.get("housing_source_url")
+        if b.get("provider")=="xior" and XIOR_FEES.get(housing)==b["id"]:
+            group=groups.setdefault(housing,{"provider":"xior","building_id":b["id"],"rooms":[]})
+            if group["building_id"]==b["id"]:group["building_fees"]=True
     return groups
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
@@ -155,13 +160,76 @@ def refresh_lock(path):
         yield
     finally:os.close(fd)
 
+def expected_room_fields(room,url):
+    # Known facts are expected to be reconfirmed at their canonical source; explicit
+    # fee/allowance sources also declare scope even when the current value is absent.
+    expected=set()
+    for field in FIELDS:
+        if expected_source(room,field)!=url:continue
+        if room.get(field) is not None or field in FEE_FIELDS and room.get("service_cost_source_url")==url:
+            expected.add(field)
+        elif field in RENT_FIELDS and room.get("historical_"+field) is not None:expected.add(field)
+        elif field=="capacity" and room.get("capacity_source_url")==url and not room.get("capacity_conflict"):expected.add(field)
+    return expected
+
+def field_diagnostics(group,found,building_facts,url,misses,now):
+    diagnostic={};summary={};all_expected=0;all_recognized=0
+    scoped=[(r["id"],expected_room_fields(r,url),{k for k,v in found.get(r["id"],{}).items() if k in FIELDS and valid(k,v.get("value")) and expected_source(r,k)==url},r["id"] in found) for r in group["rooms"]]
+    if group.get("building_fees"):
+        scoped.append(("building:"+group["building_id"],FEE_FIELDS,set(building_facts),bool(building_facts)))
+    for ident,expected,actual,matched in scoped:
+        missing=expected-actual;streaks={}
+        for field in sorted(expected):
+            key=url+"|"+ident+"|"+field
+            count=misses.get(key,0)+1 if field in missing else 0
+            misses[key]=count;streaks[field]=count
+            tally=summary.setdefault(field,{"expected":0,"recognized":0,"missing":0,"max_consecutive_misses":0})
+            tally["expected"]+=1;tally["recognized"]+=int(field in actual);tally["missing"]+=int(field in missing)
+            tally["max_consecutive_misses"]=max(tally["max_consecutive_misses"],count)
+        all_expected+=len(expected);all_recognized+=len(expected&actual)
+        diagnostic[ident]={"expected_fields":sorted(expected),"recognized_fields":sorted(actual),"not_reconfirmed":sorted(missing),"consecutive_misses":streaks,
+                           "reason":"room_not_matched" if not matched else "partial_or_conflicting_fields" if missing else "recognized"}
+    diagnostic["_summary"]={"expected":all_expected,"recognized":all_recognized,"missing":all_expected-all_recognized,
+                             "by_field":summary,"checked_at":iso(now)}
+    return diagnostic
+
+def fee_history_key(scope,ident,field):
+    return ("building:"+ident if scope=="building" else ident)+"|"+field
+
+def record_fee_pair(history,confirmed,scope,ident,building_id,url,fields,now):
+    """Both numeric bounds and component disagreement are one observation."""
+    lo=fields.get("service_cost_min",{});hi=fields.get("service_cost_max",{})
+    lo_key=fee_history_key(scope,ident,"service_cost_min");hi_key=fee_history_key(scope,ident,"service_cost_max")
+    metadata=lo.get("fee_conflict")
+    if (not valid("service_cost_min",lo.get("value")) or not valid("service_cost_max",hi.get("value"))
+        or lo["value"]>hi["value"] or metadata!=hi.get("fee_conflict") or (metadata is not None and type(metadata) is not bool)):
+        for key in (lo_key,hi_key):
+            if key in history and history[key].get("source")==url:history[key]["count"]=0
+        return
+    count=1
+    previous_low=history.get(lo_key,{});previous_high=history.get(hi_key,{})
+    if (previous_low.get("source")==previous_high.get("source")==url
+        and previous_low.get("value")==lo["value"] and previous_high.get("value")==hi["value"]
+        and previous_low.get("fee_conflict")==previous_high.get("fee_conflict")==metadata
+        and previous_low.get("checked_at")==previous_high.get("checked_at")
+        and previous_low.get("fee_pair_version")==previous_high.get("fee_pair_version")==1
+        and previous_low.get("count",0)==previous_high.get("count",0)):
+        count=previous_low["count"]+1
+    for key,field,c in ((lo_key,"service_cost_min",lo),(hi_key,"service_cost_max",hi)):
+        row={"building_id":building_id,"room_id":ident if scope=="room" else None,"field":field,"value":c["value"],
+             "source":url,"checked_at":iso(now),"count":count,"evidence":c["evidence"],"fee_pair_version":1}
+        if scope=="building":row.update({"scope":"building","fee_conflict":metadata})
+        history[key]=row
+    if count>=2:
+        confirmed[lo_key]=dict(history[lo_key]);confirmed[hi_key]=dict(history[hi_key])
+
 def refresh(catalog,policy,state,now,reader=fetch):
-    groups=sources(catalog);history=state.setdefault("observations",{});attempts=state.setdefault("attempts",{});confirmed=state.setdefault("confirmed",{});discovery_state=state.setdefault("discoveries",{})
+    groups=sources(catalog);history=state.setdefault("observations",{});attempts=state.setdefault("attempts",{});confirmed=state.setdefault("confirmed",{});discovery_state=state.setdefault("discoveries",{});misses=state.setdefault("field_misses",{})
     report={"checked_at":iso(now),"sources":{},"discoveries":[],"review_queue":[],"coverage":{},"field_diagnostics":{}}
     for b in catalog["buildings"]:
         urls=[u for u,g in groups.items() if g["building_id"]==b["id"]]
         rows=b.get("room_types") or []
-        report["coverage"][b["id"]]={"provider":b["provider"],"official_page":b.get("official_url") or b.get("provider_url"),"known_room_types":len(rows),"registered_sources":urls,"status":"source_review" if urls else "adapter_or_room_identity_required","missing_catalog_fields":{k:sum(r.get(k) is None for r in rows) for k in ("rent_min","size_min_m2","capacity","furnished","private_bathroom","private_kitchen","allowance_claim")}}
+        report["coverage"][b["id"]]={"provider":b["provider"],"official_page":b.get("official_url") or b.get("provider_url"),"known_room_types":len(rows),"registered_sources":urls,"status":"source_review" if urls else "adapter_or_room_identity_required","missing_catalog_fields":{k:sum(r.get(k) is None for r in rows) for k in ("rent_min","size_min_m2","capacity","furnished","private_bathroom","private_kitchen","allowance_claim","service_cost_min","service_cost_max")}}
     for url,group in groups.items():
         rule=policy.get("sources",{}).get(url,{})
         if not rule_valid(rule):
@@ -179,6 +247,7 @@ def refresh(catalog,policy,state,now,reader=fetch):
         try:
             html=render_public_brochure(url,rule) if rule.get("transport")=="browser" and reader is fetch else reader(url)
             found,new=read_rooms(html,group["provider"],group["rooms"],url,now)
+            building_facts=read_building_fees(html,group["provider"],url) if group.get("building_fees") else {}
         except Exception as e:
             reason,transient,retry_after=classify_failure(e,now)
             attempt=attempts[url]
@@ -200,27 +269,27 @@ def refresh(catalog,policy,state,now,reader=fetch):
                 if prior.get("source")==url:prior["count"]=0;prior["status"]="source_failed"
             # A failed observation never means zero availability, never resets old facts.
             continue
-        report["sources"][url]="parsed" if any(found.values()) or new else "unrecognized"
-        required={"rent_min","size_min_m2","size_max_m2","capacity","furnished","private_kitchen","private_bathroom","allowance_claim"}
-        diagnostic={}
-        for room in group["rooms"]:
-            expected={k for k in required if expected_source(room,k)==url}
-            actual=set(found.get(room["id"],{}))
-            diagnostic[room["id"]]={"recognized_fields":sorted(actual),"not_reconfirmed":sorted(expected-actual),"reason":"room_not_matched" if room["id"] not in found else "partial_or_conflicting_fields" if expected-actual else "recognized"}
+        diagnostic=field_diagnostics(group,found,building_facts,url,misses,now)
+        has_observation=any(found.values()) or bool(new) or bool(building_facts)
+        report["sources"][url]=("parsed_partial" if diagnostic["_summary"]["missing"] else "parsed") if has_observation else "unrecognized"
         report["field_diagnostics"][url]=diagnostic
         for x in new:report["discoveries"].append({"building_id":group["building_id"],"source":url,**x})
         track_discoveries(discovery_state,url,group,new,now)
-        if not any(found.values()) and not new:attempts[url].update({"paused":True,"reason":"unrecognized"})
+        if not has_observation:attempts[url].update({"paused":True,"reason":"unrecognized"})
         rooms={r["id"]:r for r in group["rooms"]}
         # Missing/ambiguous field does not erase the canonical fact. It breaks a
         # consecutive-observation streak; require two new matches before publishing.
         for prior in history.values():
-            if prior.get("source")==url and prior.get("field") not in found.get(prior.get("room_id"),{}):
+            if prior.get("source")==url and prior.get("field") not in (building_facts if prior.get("scope")=="building" else found.get(prior.get("room_id"),{})):
                 prior["count"]=0
+        if group.get("building_fees"):
+            record_fee_pair(history,confirmed,"building",group["building_id"],group["building_id"],url,building_facts,now)
         for rid,fields in found.items():
             old=rooms[rid]
+            if all(expected_source(old,k)==url for k in FEE_FIELDS):
+                record_fee_pair(history,confirmed,"room",rid,group["building_id"],url,fields,now)
             for field,c in fields.items():
-                if field not in FIELDS or not valid(field,c["value"]):continue
+                if field in FEE_FIELDS or field not in FIELDS or not valid(field,c["value"]):continue
                 if expected_source(old,field)!=url:continue
                 if field=="capacity" and old.get("capacity_conflict"):continue
                 k=rid+"|"+field;prior=history.get(k,{})
@@ -266,6 +335,10 @@ def refresh(catalog,policy,state,now,reader=fetch):
         age=(now-parse(x["checked_at"])).total_seconds()
         if not 0<=age<=30*86400:continue
         if x["source"] not in groups:continue
+        if x.get("scope")=="building":
+            group=groups[x["source"]]
+            if not group.get("building_fees") or group["building_id"]!=x.get("building_id") or x.get("room_id") is not None or x["field"] not in FEE_FIELDS or not valid(x["field"],x.get("value")):continue
+            eligible[k]=x;continue
         room=next((r for r in groups[x["source"]]["rooms"] if r["id"]==x["room_id"]),None)
         if not room or expected_source(room,x["field"])!=x["source"] or x["field"]=="capacity" and room.get("capacity_conflict"):continue
         if x["field"] in RENT_FIELDS:
@@ -276,12 +349,27 @@ def refresh(catalog,policy,state,now,reader=fetch):
         eligible[k]=x
     patches=[]
     for k,x in eligible.items():
+        if x["field"] in FEE_FIELDS:
+            if x.get("fee_pair_version")!=1 or not valid(x["field"],x.get("value")):continue
+            scope="building" if x.get("scope")=="building" else "room"
+            ident=x["building_id"] if scope=="building" else x["room_id"]
+            counterpart="service_cost_max" if x["field"]=="service_cost_min" else "service_cost_min"
+            other=eligible.get(fee_history_key(scope,ident,counterpart))
+            if not other or other.get("fee_pair_version")!=1 or not valid(other["field"],other.get("value")) or any(other.get(a)!=x.get(a) for a in ("source","checked_at","fee_conflict","scope")):continue
+            if (x["value"]>other["value"] if x["field"]=="service_cost_min" else x["value"]<other["value"]):continue
+            if scope=="room" and x["building_id"]=="xior-brinktoren" and XIOR_FEES.get(x["source"])==x["building_id"]:
+                # Once a newer building-wide range/conflict is confirmed, never
+                # resurrect a previously fixed room fee from collector history.
+                bl=eligible.get(fee_history_key("building",x["building_id"],"service_cost_min"))
+                bh=eligible.get(fee_history_key("building",x["building_id"],"service_cost_max"))
+                if bl and bh and bl["checked_at"]>=x["checked_at"] and (bl["value"]!=bh["value"] or bl.get("fee_conflict") is True):continue
         if x["field"] in RENT_FIELDS and x.get("rent_basis")=="advertised_rent_excl_service_costs":
             other=eligible.get(x["room_id"]+"|"+("rent_max" if x["field"]=="rent_min" else "rent_min"))
             if not other or any(other.get(a)!=x.get(a) for a in ("source","checked_at","rent_basis","effective_from")):continue
             if (x["value"]>other["value"] if x["field"]=="rent_min" else x["value"]<other["value"]):continue
         # Share structured value/provenance only; raw page evidence stays private.
         patch={f:x[f] for f in ("building_id","room_id","field","value","source","checked_at")}
+        if x.get("scope")=="building":patch.update({"scope":"building","fee_conflict":x.get("fee_conflict")})
         if x["field"] in RENT_FIELDS:
             for attr in ("rent_basis","effective_from"):
                 if attr in x:patch[attr]=x[attr]

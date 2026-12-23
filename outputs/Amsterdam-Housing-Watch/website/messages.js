@@ -1,6 +1,10 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
 catalogRentSummary:['Updated room-price summary: {known}/{total} priced rooms, {date}.','房型价格汇总：{known}/{total} 种已记录价格，最近核查 {date}。','Bijgewerkt prijsoverzicht: {known}/{total} kamertypes met prijs, {date}.'],
+catalogServiceCostRoomSummary:['Published monthly fee range from {known}/{total} room types; latest check {date}.','已记录 {known}/{total} 种房型的每月额外费用范围，最近核查 {date}。','Gepubliceerde maandkosten van {known}/{total} kamertypes; laatst gecontroleerd {date}.'],
+catalogServiceCostBuildingSummary:['Residence-wide advertised monthly advance; exact room charges may differ. Checked {date}.','官网公布的楼盘级每月预付费用，具体房型费用可能不同。核查日期 {date}。','Gepubliceerd maandelijks voorschot voor de locatie; kosten per kamertype kunnen afwijken. Gecontroleerd {date}.'],
+catalogServiceCostConflict:['Provider total conflicts with its itemized charges. Do not use this amount to calculate room totals.','官网费用总额与分项不一致，暂不用于计算房型总费用。','Het totaal van de aanbieder wijkt af van de afzonderlijke posten; niet gebruiken voor kamertotalen.'],
+catalogServiceCostRoomUnknown:['The residence-wide amount no longer confirms this room’s individual fee.','楼盘费用已更新，具体房型的额外费用尚未确认。','Het locatiebedrag bevestigt de individuele kosten voor deze kamer niet meer.'],
 mapProviderPin:['Approximate provider map pin','房东地图公布的参考位置','Indicatieve kaartpin van aanbieder'],
 mapAddressReference:['Official address reference (not an entrance)','官方地址参考点（非入口）','Officieel adresreferentiepunt (geen ingang)'],
 roomFilterTitle:['Filter & compare room types','筛选和比较房型','Kamertypes filteren en vergelijken'],

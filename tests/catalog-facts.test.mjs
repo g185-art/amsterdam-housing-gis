@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {monthlyTotal} from '../outputs/Amsterdam-Housing-Watch/website/room-search.js';
 import {mergeCatalogFacts} from '../outputs/Amsterdam-Housing-Watch/model/catalog-facts.js';
 import {createWebsiteClient} from '../outputs/Amsterdam-Housing-Watch/model/website-client.js';
 import worker from '../edge/worker.mjs';
@@ -49,6 +52,7 @@ test('service cost and conditional allowance use exact sources; conflicting occu
  const d=mergeCatalogFacts(base,{version:1,facts:[
   {building_id:'domain-diemen',room_id:r.id,field:'capacity',value:2,source:r.source_url,checked_at:'2026-12-23T00:00:00Z'},
   {building_id:'domain-diemen',room_id:r.id,field:'service_cost_min',value:250,source:r.service_cost_source_url,checked_at:'2026-12-23T00:00:00Z'},
+  {building_id:'domain-diemen',room_id:r.id,field:'service_cost_max',value:361,source:r.service_cost_source_url,checked_at:'2026-12-23T00:00:00Z'},
   {building_id:'domain-diemen',room_id:r.id,field:'allowance_condition',value:'personal_conditions',source:r.allowance_source_url,checked_at:'2026-12-23T00:00:00Z'}
  ]},now).profiles['domain-diemen'].catalogRooms.find(x=>x.id===r.id);
  assert.equal(d.capacity,null);assert.equal(d.service_cost_min,250);assert.equal(d.allowance_condition,'personal_conditions');
@@ -84,4 +88,79 @@ test('previously unknown prices require explicit basis; do not mix inclusive and
  const d=mergeCatalogFacts(b,{version:1,facts:[{...f,rent_basis:'advertised_inclusive_starting_price'}]},now);
  assert.equal(d.profiles[id].catalogRooms[0].rent_min,750);
  assert.equal(d.buildings.find(x=>x.building_id===id).rent_min,null); // cannot compare mixed price bases
+});
+
+test('room fee pairs update the building range and total cost, no mixed old/new bounds',()=>{
+ const id='domain-south-east',p=base.profiles[id],room=p.catalogRooms.find(r=>r.id.endsWith('1101569'));
+ const facts=p.catalogRooms.flatMap(r=>['service_cost_min','service_cost_max'].map(field=>({building_id:id,room_id:r.id,field,value:r[field]+10,source:r.service_cost_source_url,checked_at:'2026-12-23T00:00:00Z'})));
+ const d=mergeCatalogFacts(base,{version:1,facts},now).profiles[id];
+ assert.equal(d.service_cost_min,183.62);assert.equal(d.service_cost_max,234.96);
+ assert.equal(d.catalogServiceCostSummary.knownRooms,10);
+ assert.equal(d.catalogRooms.find(r=>r.id===room.id).service_cost_min,183.62);
+ const pair=facts.filter(f=>f.room_id===room.id);
+ for(const bad of [[pair[0]],[pair[0],{...pair[1],checked_at:'2026-12-23T01:00:00Z'}],[pair[0],{...pair[1],value:1}]]){
+  assert.deepEqual(mergeCatalogFacts(base,{version:1,facts:bad},now),base);
+ }
+});
+test('Xior residence-wide fee range is not a room quote, and stale fixed room fees are retired',()=>{
+ const id='xior-brinktoren',p=base.profiles[id],r=p.catalogRooms[0];
+ const f={scope:'building',room_id:null,building_id:id,source:p.housing_source_url,checked_at:'2026-12-23T00:00:00Z',fee_conflict:false};
+ const lo={...f,field:'service_cost_min',value:300},hi={...f,field:'service_cost_max',value:320};
+ for(const bad of [[lo],[lo,{...hi,fee_conflict:true}],[lo,{...hi,source:'https://example.com'}],[lo,{...hi,value:299}]]){
+  assert.deepEqual(mergeCatalogFacts(base,{version:1,facts:bad},now),base);
+ }
+ const d=mergeCatalogFacts(base,{version:1,facts:[lo,hi]},now).profiles[id];
+ assert.equal(d.service_cost_min,300);assert.equal(d.service_cost_max,320);assert.equal(d.catalogServiceCostSummary.scope,'building');
+ assert.ok(d.catalogRooms.every(r=>r.service_cost_min===null&&r.service_cost_max===null&&r.service_cost_scope_unknown));
+ const exact=[{...lo,value:320},{...hi,value:320},...p.catalogRooms.flatMap(r=>['service_cost_min','service_cost_max'].map(field=>({building_id:id,room_id:r.id,field,value:320,source:r.service_cost_source_url,checked_at:f.checked_at})))];
+ const e=mergeCatalogFacts(base,{version:1,facts:exact},now).profiles[id];
+ assert.ok(e.catalogRooms.every(r=>r.service_cost_min===320&&r.service_cost_max===320));
+ assert.equal(e.service_cost_min,320);
+ const conflicted=exact.map(x=>x.scope==='building'?{...x,fee_conflict:true}:x);
+ assert.ok(mergeCatalogFacts(base,{version:1,facts:conflicted},now).profiles[id].catalogRooms.every(r=>r.service_cost_min===null));
+});
+test('Xior variable fees may refresh at residence level without assigning them to known rooms',()=>{
+ for(const id of ['xior-karspeldreef','xior-naritaweg']){
+  const p=base.profiles[id],facts=['service_cost_min','service_cost_max'].map((field,i)=>({scope:'building',room_id:null,building_id:id,field,value:p[field]+10,source:p.housing_source_url,checked_at:'2026-12-23T00:00:00Z',fee_conflict:id==='xior-karspeldreef'}));
+  const d=mergeCatalogFacts(base,{version:1,facts},now).profiles[id];
+  assert.equal(d.service_cost_min,p.service_cost_min+10);
+  assert.ok(d.catalogRooms.every(r=>r.service_cost_min==null));
+  assert.equal(d.catalogServiceCostSummary.feeConflict,id==='xior-karspeldreef');
+ }
+});
+
+test('offline six-hour collector-to-website replay: official structure, changed fees, scoped totals',()=>{
+ const scenario=String.raw`
+import datetime as dt,json
+from pathlib import Path
+from catalog_refresh.refresh import refresh,CATALOG
+catalog=json.loads(CATALOG.read_text())
+domain='https://www.thisisourdomain.nl/amsterdam-south-east/service-charges'
+xior='https://www.xiorstudenthousing.eu/netherlands/amsterdam/'
+urls={domain:'ourdomain-south-east-monthly-charges.html',**{xior+name+'-student-accommodation/':'xior-monthly-charges-'+name+'.html' for name in ['brinktoren','karspeldreef','naritaweg']}}
+policy={'sources':{url:{'automatic_access':True,'access_evidence':'offline fixture','minimum_interval_minutes':360,'public_republication':True,'publication_evidence':'offline fixture','publish_fields':['service_cost_min','service_cost_max']} for url in urls}}
+state={};now=dt.datetime(2026,12,23,0,tzinfo=dt.timezone.utc)
+def read(url):
+    content=(Path('tests/fixtures')/urls[url]).read_text()
+    if url==domain:content=content.replace('173.62','163.62').replace('173.83','163.83')
+    return content
+_,first=refresh(catalog,policy,state,now,read)
+report,snapshot=refresh(catalog,policy,state,now+dt.timedelta(hours=6),read)
+print(json.dumps({'first':first,'snapshot':snapshot,'report':report}))
+`;
+ const r=spawnSync(process.env.GIS_PYTHON||'python3',['-c',scenario],{cwd:fileURLToPath(new URL('../',import.meta.url)),encoding:'utf8'});
+ assert.equal(r.status,0,r.stderr);const {first,snapshot,report}=JSON.parse(r.stdout);
+ assert.equal(first.facts.length,0);
+ const d=mergeCatalogFacts(base,snapshot,now);
+ const od=d.profiles['domain-south-east'],std=od.catalogRooms.find(x=>x.id.endsWith('1101569'));
+ assert.equal(std.service_cost_min,163.62);assert.equal(std.service_cost_max,163.83);
+ assert.equal(od.service_cost_min,163.62);assert.equal(monthlyTotal(std).min,661.82);
+ assert.equal(od.catalogServiceCostSummary.knownRooms,10);
+ const brink=d.profiles['xior-brinktoren'];
+ assert.equal(brink.service_cost_min,283);assert.equal(brink.catalogServiceCostSummary.feeConflict,false);
+ assert.ok(brink.catalogRooms.every(x=>x.service_cost_min===283));
+ const kar=d.profiles['xior-karspeldreef'];assert.equal(kar.service_cost_min,310);assert.equal(kar.service_cost_max,330);assert.equal(kar.catalogServiceCostSummary.feeConflict,true);
+ assert.ok(kar.catalogRooms.every(x=>x.service_cost_min==null));
+ const nar=d.profiles['xior-naritaweg'];assert.equal(nar.service_cost_min,235.5);assert.equal(nar.service_cost_max,257);
+ assert.ok(nar.catalogRooms.every(x=>x.service_cost_min==null));assert.ok(report.field_diagnostics);
 });

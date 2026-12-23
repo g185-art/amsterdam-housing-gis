@@ -194,14 +194,15 @@ def heading_parts(text,levels="[123]"):
     return re.split(r"(?m)^§h"+levels+r"\s+(.+)$",text)
 
 def amount_range(raw,allow_bare=False):
-    raw=raw.replace("\u200d","").replace("\u00a0"," ").replace("\u202f"," ").strip()
+    raw=re.sub(r"[\u200b-\u200f\ufeff]","",raw).replace("\u00a0"," ").replace("\u202f"," ").strip()
     symbol=r"€? *" if allow_bare else r"€ *"
-    m=re.fullmatch(symbol+r"([0-9][0-9., ]*)(?: *[-–—] *"+symbol+r"([0-9][0-9., ]*))? *",raw)
+    m=re.fullmatch(symbol+r"([0-9][0-9., ]*)(?: *[-–—] *€? *([0-9][0-9., ]*))? *",raw)
     if not m:return None
     a=money(m[1]);b=money(m[2]) if m[2] else a
     return (a,b) if a is not None and b is not None and 0<a<=b else None
 
 def service_table(text,rooms,url):
+    text=re.sub(r"[\u200b-\u200f\ufeff]","",text).replace("\u00a0"," ").replace("\u202f"," ")
     out={};counts={}
     # The reviewed table distinguishes furnished vs unfurnished South East Executive Plus.
     if "/amsterdam-south-east/" in url:
@@ -218,8 +219,12 @@ def service_table(text,rooms,url):
                 name=normalized(re.split(r"\(monthly income required\)|\|",r["name"])[0].replace(" - Furnished",""))
                 if normalized(heading)==name and r.get("furnished")==section:candidates.append(r)
             if len(candidates)!=1:continue
-            m=re.search(r"(?im)^ *total services? charges?[^\n]*\n([^\n]+)",block)
-            val=amount_range(m[1]) if m else None
+            # Exact published total labels, including furnished tables that say
+            # "Total service costs", not the unfurnished "services charges".
+            hits=list(re.finditer(r"(?im)^ *(?:§h[34] *)?total services? (?:charges?|costs?)(?: *\([^\n]*\))? *\n(?:§h[34] *)?([^\n]+)",block))
+            values=[amount_range(m[1]) for m in hits]
+            m=hits[0] if hits else None
+            val=values[0] if values and None not in values and len(set(values))==1 else None
             if val:
                 consistent_merge(out,candidates[0]["id"],{k:{"value":v,"evidence":m[0].strip()[:170]} for k,v in zip(("service_cost_min","service_cost_max"),val)},counts)
     else:
@@ -234,6 +239,50 @@ def service_table(text,rooms,url):
             val=amount_range(m[1],True) if m else None
             if val:consistent_merge(out,row["id"],{k:{"value":v,"evidence":m[0].strip()[:170]} for k,v in zip(("service_cost_min","service_cost_max"),val)},counts)
     return out,[]
+
+XIOR_FEES={f"https://www.xiorstudenthousing.eu/netherlands/amsterdam/{slug}-student-accommodation/":f"xior-{slug}" for slug in ("brinktoren","karspeldreef","naritaweg")}
+
+def xior_fee_section(text,url):
+    """Provider-declared *building-level* monthly advance, never booking/deposit.
+    Report component reconciliation only when all five explicit categories parse.
+    """
+    if url not in XIOR_FEES:return {}
+    clean=lambda line:re.sub(r"[\u200b-\u200f\ufeff]","",line).replace("\u00a0"," ").replace("\u202f"," ").strip()
+    original=[clean(line) for line in text.splitlines()]
+    lines=[re.sub(r"^§h[1-4] *","",line).strip() for line in original]
+    starts=[i for i,line in enumerate(original) if re.fullmatch(r"(?i)§h1 +monthly advance[d]? charges",line)]
+    if len(starts)!=1:return {}
+    start=starts[0]
+    if any(re.search(r"(?i)^(?:let.s book|select your room|book your room|booking|frequently asked questions)",line) for line in lines[:start]):return {}
+    end=next((i for i in range(start+1,min(len(lines),start+70)) if re.search(r"(?i)^(?:let.s book|select your room|book your room|booking|frequently asked questions|deposit|security deposit)",lines[i])),min(len(lines),start+70))
+    block=lines[start+1:end]
+    totals=[]
+    component_labels={"utilities":r"utilities|energy|utilities\s*/\s*energy","service":r"service charges?","internet":r"internet(?:\s*(?:&|and)\s*tv)?","laundry":r"laundry","furnishing":r"furnishings?|furniture"}
+    components={}
+    for i,line in enumerate(block):
+        total=re.fullmatch(r"(?i)total(?:\s+per month)?",line)
+        label=next((k for k,pattern in component_labels.items() if re.fullmatch(pattern,line,re.I)),None)
+        if not total and not label:continue
+        j=i+1
+        if j<len(block) and re.fullmatch(r"(?i)per month",block[j]):j+=1
+        val=amount_range(block[j],not total) if j<len(block) else None
+        if not total and j<len(block) and re.fullmatch(r"€?\s*[-–—]",block[j]):val=(0.0,0.0)
+        if total:totals.append((val,line+" "+(block[j] if j<len(block) else "")))
+        else:components.setdefault(label,[]).append(val)
+    if len(totals)!=1 or totals[0][0] is None:return {}
+    value,evidence=totals[0]
+    complete=set(components)==set(component_labels) and all(len(v)==1 and v[0] is not None for v in components.values())
+    conflict=None
+    if complete:
+        sums=tuple(sum(v[0][i] for v in components.values()) for i in (0,1))
+        conflict=any(abs(a-b)>0.01 for a,b in zip(sums,value))
+    return {k:{"value":v,"evidence":("Monthly advance charges · "+evidence)[:200],"fee_conflict":conflict}
+            for k,v in zip(("service_cost_min","service_cost_max"),value)}
+
+def read_building_fees(html,provider,source_url):
+    if provider!="xior" or source_url not in XIOR_FEES:return {}
+    parser=Text();parser.feed(html)
+    return xior_fee_section(parser.text(),source_url)
 
 def domain_criteria(text,rooms,url):
     out={}
@@ -341,4 +390,13 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
             continue
         rid=r["id"]
         consistent_merge(out,rid,facts,counts)
+    # Brinktoren explicitly links each canonical room to the common fixed fee.
+    # A varying or internally conflicting building total cannot establish room fees.
+    if provider=="xior" and XIOR_FEES.get(source_url)=="xior-brinktoren":
+        fees=xior_fee_section(txt,source_url)
+        low=fees.get("service_cost_min",{});high=fees.get("service_cost_max",{})
+        if low and low["value"]==high.get("value") and low.get("fee_conflict") is not True:
+            for room in rooms:
+                if room.get("service_cost_source_url")==source_url and room["id"].startswith("xior-brinktoren:type:"):
+                    out.setdefault(room["id"],{}).update({k:{a:v for a,v in c.items() if a!="fee_conflict"} for k,c in fees.items()})
     return out,discovered

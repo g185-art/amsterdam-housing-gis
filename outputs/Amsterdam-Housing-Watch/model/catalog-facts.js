@@ -4,6 +4,20 @@ const booleans=new Set(['private_kitchen','private_bathroom','furnished','allowa
 const day=86400000;
 const rentBases=new Set(['advertised_starting_price','advertised_rent_excl_service_costs','advertised_inclusive_starting_price']);
 const isRent=f=>f==='rent_min'||f==='rent_max';
+const isFee=f=>f==='service_cost_min'||f==='service_cost_max';
+function feePair(updates){
+ const lo=updates.find(x=>x.field==='service_cost_min'),hi=updates.find(x=>x.field==='service_cost_max');
+ return lo&&hi&&lo.source===hi.source&&lo.checked_at===hi.checked_at&&lo.fee_conflict===hi.fee_conflict&&lo.value<=hi.value?[lo,hi]:null;
+}
+function syncBuildingFees(result,id){
+ const p=result.profiles[id],rows=p.catalogRooms||[];
+ const priced=rows.filter(r=>Number.isFinite(r.service_cost_min)&&Number.isFinite(r.service_cost_max));
+ if(!priced.length)return;
+ p.service_cost_min=Math.min(...priced.map(r=>r.service_cost_min));
+ p.service_cost_max=Math.max(...priced.map(r=>r.service_cost_max));
+ const dates=priced.map(r=>r.service_cost_verified_at||r.source_checked_at).filter(x=>Number.isFinite(Date.parse(x))).sort();
+ p.catalogServiceCostSummary={scope:'room-range',knownRooms:priced.length,totalRooms:rows.length,lastCheckedAt:dates.at(-1)||null};
+}
 function effectiveDate(value,stamp,now){
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
  const d=Date.parse(value+'T00:00:00Z');
@@ -39,9 +53,18 @@ export function mergeCatalogFacts(base,snapshot,now=Date.now()){
  if(snapshot?.version!==1||!Array.isArray(snapshot.facts)||snapshot.facts.length>2000)throw Error('Invalid catalog facts snapshot');
  const result=structuredClone(base),rooms=new Map();
  for(const [id,p] of Object.entries(result.profiles))for(const room of p.catalogRooms||[])rooms.set(room.id,{id,room});
- const seen=new Set(),groups=new Map();
+ const seen=new Set(),groups=new Map(),buildingFees=new Map();
  for(const fact of snapshot.facts){
   const {field,value,source,checked_at,room_id,building_id}=fact||{},match=rooms.get(room_id);
+  if(fact?.scope==='building'){
+   const p=result.profiles[building_id],b=result.buildings.find(x=>x.building_id===building_id),stamp=Date.parse(checked_at);
+   if(room_id!==null||b?.provider!=='xior'||!p||!isFee(field)||!validValue(field,value)||source!==p.housing_source_url||typeof source!=='string'||!source.startsWith('https://www.xiorstudenthousing.eu/')||![null,true,false,undefined].includes(fact.fee_conflict)||!Number.isFinite(stamp)||stamp>now||now-stamp>30*day||stamp<Date.parse(p.source_checked_at))continue;
+   const key='building|'+building_id+'|'+field;
+   if(seen.has(key))throw Error('Duplicate catalog fact');seen.add(key);
+   if(!buildingFees.has(building_id))buildingFees.set(building_id,[]);
+   buildingFees.get(building_id).push(fact);continue;
+  }
+  if(fact?.scope!=null&&fact.scope!=='room')continue;
   if(!match||match.id!==building_id||!fields.has(field)||!validValue(field,value))continue;
   const key=room_id+'|'+field,stamp=Date.parse(checked_at);
   if(seen.has(key))throw Error('Duplicate catalog fact');seen.add(key);
@@ -56,7 +79,7 @@ export function mergeCatalogFacts(base,snapshot,now=Date.now()){
   if(!groups.has(room_id))groups.set(room_id,[]);
   groups.get(room_id).push(fact);
  }
- const priceBuildings=new Set();
+ const priceBuildings=new Set(),feeBuildings=new Set();
  for(const [id,rawUpdates] of groups){
   const {room,id:buildingId}=rooms.get(id);const candidate={...room};
   // Dated price tables and new range prices must be upgraded together; reject half a price.
@@ -66,7 +89,9 @@ export function mergeCatalogFacts(base,snapshot,now=Date.now()){
   if(rentUpdates.some(x=>x.effective_from!=null)||rentUpdates.some(x=>(x.rent_basis||room.rent_basis)==='advertised_rent_excl_service_costs')){
    useRent=!!(min&&max&&min.source===max.source&&min.checked_at===max.checked_at&&min.rent_basis===max.rent_basis&&min.effective_from===max.effective_from&&min.value<=max.value);
   }
-  const updates=useRent?rawUpdates:rawUpdates.filter(x=>!isRent(x.field));
+  let updates=useRent?rawUpdates:rawUpdates.filter(x=>!isRent(x.field));
+  const pairedFees=feePair(updates.filter(x=>isFee(x.field)));
+  if(!pairedFees||(pairedFees[0].source.startsWith('https://www.xiorstudenthousing.eu/')&&pairedFees[0].value!==pairedFees[1].value))updates=updates.filter(x=>!isFee(x.field));
   if(!updates.length)continue;
   for(const {field,value} of updates)candidate[field]=value;
   const latestRent=updates.find(x=>x.field==='rent_min')||updates.find(x=>x.field==='rent_max');
@@ -90,7 +115,25 @@ export function mergeCatalogFacts(base,snapshot,now=Date.now()){
   if(candidate.size_m2!=null&&((candidate.size_min_m2!=null&&candidate.size_m2<candidate.size_min_m2)||(candidate.size_max_m2!=null&&candidate.size_m2>candidate.size_max_m2)))continue;
   Object.assign(room,candidate,{refreshedFacts:Object.fromEntries(updates.map(x=>[x.field,{checked_at:x.checked_at,source:x.source,...(x.effective_from?{effective_from:x.effective_from}:{})}]))});
   if(latestRent)priceBuildings.add(buildingId);
+  if(updates.some(x=>isFee(x.field)))feeBuildings.add(buildingId);
  }
  for(const id of priceBuildings)syncBuildingRent(result,id);
+ for(const id of feeBuildings)syncBuildingFees(result,id);
+ for(const [id,raw] of buildingFees){
+  const pair=feePair(raw);if(!pair)continue;
+  const [lo,hi]=pair,p=result.profiles[id];
+  p.service_cost_min=lo.value;p.service_cost_max=hi.value;
+  p.catalogServiceCostSummary={scope:'building',lastCheckedAt:lo.checked_at,source:lo.source,feeConflict:lo.fee_conflict??null};
+  // A residence-wide schedule cannot prove individual fees when amounts vary
+  // or the provider's component breakdown conflicts. Retire stale exact per-room
+  // charges sourced from that same schedule; never assign general ranges to rooms.
+  for(const r of p.catalogRooms||[]){
+   if(r.service_cost_source_url!==lo.source)continue;
+   if(lo.value===hi.value&&lo.fee_conflict!==true&&r.service_cost_min===lo.value&&r.service_cost_max===hi.value)continue;
+   r.service_cost_min=null;r.service_cost_max=null;r.service_cost_verified_at=null;
+   r.service_cost_scope_unknown=true;
+   if(r.refreshedFacts)for(const k of ['service_cost_min','service_cost_max'])delete r.refreshedFacts[k];
+  }
+ }
  return result;
 }
