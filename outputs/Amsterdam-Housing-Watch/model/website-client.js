@@ -37,11 +37,31 @@ export function createWebsiteClient({fetcher=globalThis.fetch,readLive=async()=>
    data.buildings.forEach(b=>validateV0('Building',b));return data;
   },
   async readCatalogFacts(base){
-   // Optional same-origin, owner-configured read-only endpoint. No credentials or writes.
    const config=await json(new URL('../website/config.json',import.meta.url));
    if(config.catalogFactsEndpoint!=='/api/catalog-facts'||location?.protocol==='chrome-extension:')return base;
    const url=new URL(config.catalogFactsEndpoint,location?.href);
    return mergeCatalogFacts(base,await json(url));
+  },
+  async readCatalogFactsWithStatus(base,{cached=null,now=Date.now()}={}){
+   // A cache contains only previously received public fact snapshots. Re-run the
+   // complete canonical-source, field, and date validation before displaying it.
+   // Successful endpoint responses are authoritative (including withdrawals).
+   const useCached=()=>{
+    try{
+     if(!cached||!Number.isFinite(cached.receivedAt)||cached.receivedAt>now||now-cached.receivedAt>30*86400000)return null;
+     const catalog=mergeCatalogFacts(base,cached.snapshot,now);
+     if(JSON.stringify(catalog)===JSON.stringify(base))return null;
+     return {catalog,cache:cached,status:'stale',receivedAt:cached.receivedAt};
+    }catch{return null;}
+   };
+   try{
+    const config=await json(new URL('../website/config.json',import.meta.url));
+    if(config.catalogFactsEndpoint!=='/api/catalog-facts'||location?.protocol==='chrome-extension:')return {catalog:base,cache:null,status:'disabled',receivedAt:null};
+    const url=new URL(config.catalogFactsEndpoint,location?.href);
+    const snapshot=await json(url),catalog=mergeCatalogFacts(base,snapshot,now);
+    if(JSON.stringify(catalog)===JSON.stringify(base))return {catalog:base,cache:null,status:'empty',receivedAt:now};
+    return {catalog,cache:{snapshot,receivedAt:now},status:'fresh',receivedAt:now};
+   }catch{return useCached()||{catalog:base,cache:null,status:'unavailable',receivedAt:null};}
   },
   async readSubscriptionPortal(){
    const config=await json(new URL('../website/config.json',import.meta.url));

@@ -64,7 +64,7 @@ try{
  await page.locator('#include-archived').check();assert.equal(await page.locator('.building-card').count(),18);
  await page.waitForSelector('#connection.disconnected');
  assert.match(await page.locator('#connection').innerText(),/Live monitoring unavailable/);
- assert.equal(await page.locator('.leaflet-marker-icon').count(),15);
+ assert.equal(await page.locator('.leaflet-marker-icon').count(),18); // 3 reference locations added with official-source provenance
  await page.locator('#search').fill('Diemen');assert.equal(await page.locator('.building-card').count(),2);
  await page.locator('#include-archived').uncheck();assert.equal(await page.locator('.building-card').count(),1);
  await page.locator('#search').fill('zz-no-building');assert.equal(await page.locator('.building-card').count(),0);await page.locator('#clear-filters').click();

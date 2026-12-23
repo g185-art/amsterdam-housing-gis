@@ -1,8 +1,9 @@
-import datetime as dt, json, unittest
+import datetime as dt, json, unittest, urllib.error, io, tempfile
+from email.message import Message
 from pathlib import Path
-from catalog_refresh.refresh import refresh, sources, CATALOG
+from catalog_refresh.refresh import refresh, sources, CATALOG, refresh_lock
 from catalog_refresh.adapters import read_rooms, scoped_facts
-from catalog_refresh.transport import request_allowed
+from catalog_refresh.transport import request_allowed, BrowserBrochureError
 class Tests(unittest.TestCase):
  def setUp(self):
   self.catalog=json.loads(CATALOG.read_text())
@@ -146,4 +147,120 @@ class Tests(unittest.TestCase):
   found,_=read_rooms(html,"domain",rs,"https://www.thisisourdomain.nl/amsterdam-south-east/criteria")
   self.assertEqual(found["r"]["allowance_condition"]["value"],"personal_conditions")
   self.assertNotIn("allowance_claim",found["r"])
+ def test_transient_timeout_retry_and_last_fact_preserved(self):
+  state={};self.policy["sources"][self.url]["minimum_interval_minutes"]=360
+  calls=[]
+  def read(url):calls.append(url);return self.html
+  for hour in (0,6):refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=hour),read)
+  def timeout(url):raise TimeoutError("fixture")
+  r,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=12),timeout)
+  self.assertEqual(r["sources"][self.url],"retry_scheduled: timeout")
+  self.assertEqual(next(x["value"] for x in p["facts"] if x["field"]=="rent_min"),520.2)
+  self.assertFalse(state["attempts"][self.url].get("paused",False))
+  r,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=13),lambda _:self.fail("too early"))
+  self.assertEqual(r["sources"][self.url],"retry_wait")
+  new=lambda _:self.html.replace("520.20","530.20")
+  r,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=18),new)
+  self.assertEqual(r["sources"][self.url],"parsed")
+  self.assertEqual(next(x["value"] for x in p["facts"] if x["field"]=="rent_min"),520.2)
+  _,p=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=24),new)
+  self.assertEqual(next(x["value"] for x in p["facts"] if x["field"]=="rent_min"),530.2)
+ def test_http_backoff_and_explicit_blocks_pause(self):
+  def error(status,body=b"",retry_after=None):
+   headers=Message()
+   if retry_after:headers["Retry-After"]=str(retry_after)
+   def read(_):raise urllib.error.HTTPError(self.url,status,"fixture",headers,io.BytesIO(body))
+   return read
+  s={}
+  r,_=refresh(self.catalog,self.policy,s,self.now,error(503,retry_after=36000))
+  self.assertEqual(r["sources"][self.url],"retry_scheduled: http_503")
+  r,_=refresh(self.catalog,self.policy,s,self.now+dt.timedelta(hours=6),lambda _:self.fail("Retry-After"))
+  self.assertEqual(r["sources"][self.url],"retry_wait")
+  r,_=refresh(self.catalog,self.policy,s,self.now+dt.timedelta(hours=10),error(502))
+  self.assertEqual(r["sources"][self.url],"retry_scheduled: http_502")
+  self.assertEqual(s["attempts"][self.url]["retry_at"],"2026-12-22T22:00:00Z")
+  for status,body in [(403,b""),(429,b""),(503,b"verify you are human")]:
+   s={};r,_=refresh(self.catalog,self.policy,s,self.now,error(status,body))
+   self.assertTrue(s["attempts"][self.url]["paused"])
+   self.assertTrue(r["sources"][self.url].startswith("paused:"))
+ def test_browser_network_error_retries_but_verification_does_not(self):
+  for transient,reason in [(True,"browser_timeout_or_network"),(False,"visible_verification")]:
+   def broken(_):raise BrowserBrochureError(reason,transient)
+   s={};r,_=refresh(self.catalog,self.policy,s,self.now,broken)
+   self.assertEqual(r["sources"][self.url],("retry_scheduled: " if transient else "paused: ")+reason)
+ def test_historical_range_promotion_matches_date_and_values(self):
+  u="https://studentexperience.com/studios-ndsm"
+  r=dict(next(r for b in self.catalog["buildings"] if b["id"]=="se-ndsm" for r in b["room_types"] if r["name"]=="Studio type 1"))
+  c={"buildings":[{"id":"se-ndsm","provider":"student-experience","room_types":[r]}]}
+  policy={"sources":{u:{**self.policy["sources"][self.url],"publish_fields":["rent_min","rent_max"]}}}
+  def html(date,maximum=940):
+   return f"<table><tr><th>Studio type</th><th>m²</th><th>Rental price excl service costs</th></tr><tr><td>1</td><td>23,9</td><td>€ 900 - € {maximum}</td></tr></table><p>Prices from {date}</p>"
+  s={}
+  for h,date in ((0,"01-07-2026"),(1,"01-08-2026")):
+   _,p=refresh(c,policy,s,self.now+dt.timedelta(hours=h),lambda _:html(date))
+   self.assertFalse(p["facts"])
+  _,p=refresh(c,policy,s,self.now+dt.timedelta(hours=2),lambda _:html("01-08-2026"))
+  self.assertEqual({x["field"]:x["value"] for x in p["facts"]},{"rent_min":900,"rent_max":940})
+  self.assertTrue(all(x["rent_basis"]=="advertised_rent_excl_service_costs" and x["effective_from"]=="2026-08-01" for x in p["facts"]))
+  _,p=refresh(c,policy,s,self.now+dt.timedelta(hours=3),lambda _:html("01-08-2026",960))
+  self.assertEqual({x["field"]:x["value"] for x in p["facts"]},{"rent_min":900,"rent_max":940})
+  _,p=refresh(c,policy,s,self.now+dt.timedelta(hours=4),lambda _:html("01-08-2026",960))
+  self.assertEqual({x["field"]:x["value"] for x in p["facts"]},{"rent_min":900,"rent_max":960})
+  # Historical date is non-authoritative even in a valid 365-day window.
+  r["historical_rent_effective_from"]="2026-08-01"
+  s={}
+  for h in (0,1):_,p=refresh(c,policy,s,self.now+dt.timedelta(hours=h),lambda _:html("01-08-2026"))
+  self.assertFalse(p["facts"])
+ def test_unknown_monthly_rent_requires_explicit_basis(self):
+  u="https://www.canvas-world.com/en/locations/netherlands/amsterdam/diemen"
+  room={"id":"r","name":"1-Person Studio","source_url":u}
+  html="<h4>1-PERSON STUDIO</h4><p>26-39 sqm</p><p>{}</p>"
+  found,_=read_rooms(html.format("From € 990 per month"),"campus",[room],u)
+  self.assertNotIn("rent_min",found["r"])
+  c={"buildings":[{"id":"campus-diemen","provider":"campus","room_types":[room]}]}
+  policy={"sources":{u:{**self.policy["sources"][self.url],"publish_fields":["rent_min"]}}}
+  s={}
+  for h in (0,1):_,p=refresh(c,policy,s,self.now+dt.timedelta(hours=h),lambda _:html.format("All-inclusive rent from € 990 per month"))
+  self.assertEqual(p["facts"][0]["rent_basis"],"advertised_inclusive_starting_price")
+  self.assertEqual(p["facts"][0]["value"],990)
+ def test_discovery_queue_requires_repeat_and_no_public_unknown_id(self):
+  u="https://www.xiorstudenthousing.eu/test"
+  room={"id":"r","name":"Comfy","source_url":u}
+  c={"buildings":[{"id":"xior-test","provider":"xior","room_types":[room]}]}
+  policy={"sources":{u:{**self.policy["sources"][self.url],"publish_fields":["size_min_m2","rent_min"]}}}
+  known="<h3>Comfy</h3><p>30m²</p><p>From € 900 per month</p>"
+  new="<h3>New Studio</h3><p>40m²</p><p>From € 1200 per month</p>"
+  s={}
+  r,p=refresh(c,policy,s,self.now,lambda _:known+new)
+  self.assertEqual(r["review_queue"][0]["status"],"needs_second_observation")
+  candidate=r["review_queue"][0]["candidate_id"]
+  r,p=refresh(c,policy,s,self.now+dt.timedelta(hours=1),lambda _:known+new)
+  self.assertEqual(r["review_queue"][0]["status"],"ready_for_review")
+  self.assertEqual(r["review_queue"][0]["candidate_id"],candidate)
+  self.assertTrue(all(f["room_id"]=="r" for f in p["facts"]))
+  r,p=refresh(c,policy,s,self.now+dt.timedelta(hours=2),lambda _:known+new+new)
+  self.assertEqual(r["review_queue"][0]["status"],"missing_or_ambiguous")
+  r,p=refresh(c,policy,s,self.now+dt.timedelta(hours=3),lambda _:known+new)
+  self.assertEqual(r["review_queue"][0]["status"],"needs_second_observation")
+ def test_stale_lock_file_is_safe_but_live_lock_prevents_concurrent_run(self):
+  with tempfile.TemporaryDirectory() as d:
+   lock=Path(d)/"stale.lock";lock.touch()
+   with refresh_lock(lock):
+    with self.assertRaises(SystemExit):
+     with refresh_lock(lock):self.fail("concurrent run")
+   with refresh_lock(lock):pass
+ def test_simulated_72_hour_six_hour_cycle_keeps_verified_price(self):
+  state={};self.policy["sources"][self.url]["minimum_interval_minutes"]=360
+  expected={0:None,6:520.2,12:520.2,18:520.2,24:530.2,30:530.2,36:530.2,42:540.2,48:540.2,54:540.2,60:540.2,66:540.2,72:540.2}
+  for hour,want in expected.items():
+   def read(_):
+    if hour==12:raise TimeoutError("fixture only")
+    if hour==48:raise urllib.error.HTTPError(self.url,403,"fixture, explicit denial",Message(),io.BytesIO(b""))
+    if hour>48:self.fail("access denial must remain paused")
+    amount="520.20" if hour<18 else "530.20" if hour<36 else "540.20"
+    return self.html.replace("520.20",amount)
+   report,snapshot=refresh(self.catalog,self.policy,state,self.now+dt.timedelta(hours=hour),read)
+   actual=next((f["value"] for f in snapshot["facts"] if f["field"]=="rent_min"),None)
+   self.assertEqual(actual,want,hour)
+   if hour>48:self.assertEqual(report["sources"][self.url],"paused")
 if __name__=="__main__":unittest.main()

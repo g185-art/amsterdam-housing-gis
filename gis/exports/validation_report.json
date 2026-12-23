@@ -7,14 +7,14 @@
     "latitude"
   ],
   "feature_count": 18,
-  "located_count": 15,
-  "unlocated_count": 3,
+  "located_count": 18,
+  "unlocated_count": 0,
   "sample_count": 0,
   "missing_rent_count": 13,
-  "source_sha256": "bc31f69d27fafea6d2c8ff30aeb10a147463d5d30558715f6f8418dff8ba1fed",
+  "source_sha256": "cf6437616a30b2f46dc02770998a297deafdb8189f23cc0cbdb2fbdc4a30b3f0",
   "output_sha256": {
-    "student_housing.geojson": "0bec1678aff5b1e79afde6ab700f32434d08174d257b93a5239fea9d714edd0d",
-    "student_housing.csv": "aeec7fbcc549ec916635de8c78f8cdf97904547fb5b19a51ff12f697545ae0fb",
+    "student_housing.geojson": "f704b8b70c854a28eb3ba82cced713770b38fb25ba0fd04b030d61f0dfebeca1",
+    "student_housing.csv": "d3a3f230382a91c22394ce33a06c1c81d511a797c817e68be113a85d96d50315",
     "student_housing.csvt": "6943cd21f8b147313508a1a36de30de49ea366d7b0ed97057a2acef4a4f1e2e3"
   },
   "notes": [

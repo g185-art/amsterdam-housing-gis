@@ -116,7 +116,7 @@ def validate(dataset):
             raise ValueError('Invalid provider id')
         if record['country'] != 'NL':
             raise ValueError('Phase 1 dataset covers Netherlands only')
-        if record['location_precision'] not in {'property_contact_address', 'building', 'official_address_reference', 'unknown'}:
+        if record['location_precision'] not in {'property_contact_address', 'building', 'official_address_reference', 'provider_map_pin', 'unknown'}:
             raise ValueError('Unknown location_precision')
         for field in ['provider_url', 'address_source', 'rent_source', 'official_url', 'source_url', 'eligibility_source', 'status_source']:
             value = record[field]
@@ -140,6 +140,12 @@ def validate(dataset):
             if not record['is_sample'] and not all(record[k] for k in
                     ['coordinate_source', 'coordinate_record_id', 'coordinate_evidence_file', 'verified_at']):
                 raise ValueError('Real coordinates require recorded provenance')
+            if record['location_precision'] == 'provider_map_pin':
+                parsed = urlparse(record['coordinate_source'] or '')
+                if parsed.scheme != 'https' or not parsed.netloc or parsed.username or parsed.password:
+                    raise ValueError('Provider map pin requires an HTTPS source URL')
+                if record['coordinate_matched_address'] is not None:
+                    raise ValueError('Provider map pin is not an address match')
         low, high = record['rent_min'], record['rent_max']
         if any(v is not None and v < 0 for v in (low, high)):
             raise ValueError('Rent must not be negative')

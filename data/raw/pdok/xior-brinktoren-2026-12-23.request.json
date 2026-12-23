@@ -1,0 +1,6 @@
+{
+  "source_url": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Bercylaan+1225+Amsterdam&fq=type%3Aadres&fq=huisnummer%3A1225&fq=postcode%3A1031KP&rows=5",
+  "checked_at": "2026-12-23",
+  "address_evidence_url": "https://assets.amsterdam.nl/publish/pages/1080196/buurtkamer_overhoeks_web.pdf#page=4",
+  "address_reference": "Municipal ground-floor community room inside Brinktoren, not Xior entrance."
+}

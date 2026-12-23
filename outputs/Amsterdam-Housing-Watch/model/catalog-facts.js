@@ -2,6 +2,35 @@
 const fields=new Set(['rent_min','rent_max','size_m2','size_min_m2','size_max_m2','capacity','private_kitchen','private_bathroom','furnished','allowance_claim','allowance_condition','service_cost_min','service_cost_max']);
 const booleans=new Set(['private_kitchen','private_bathroom','furnished','allowance_claim']);
 const day=86400000;
+const rentBases=new Set(['advertised_starting_price','advertised_rent_excl_service_costs','advertised_inclusive_starting_price']);
+const isRent=f=>f==='rent_min'||f==='rent_max';
+function effectiveDate(value,stamp,now){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const d=Date.parse(value+'T00:00:00Z');
+ return Number.isFinite(d)&&new Date(d).toISOString().slice(0,10)===value&&d<=stamp&&Math.floor((stamp-d)/day)<=365&&Math.floor((now-d)/day)<=365;
+}
+function rentPatchAllowed(room,fact,stamp,now){
+ const existing=room.rent_basis, hasPrice=Number.isFinite(room.rent_min),historical=room.historical_rent_effective_from;
+ const basis=fact.rent_basis??(hasPrice?existing:null);
+ if(!rentBases.has(basis)||existing!=null&&existing!==basis)return false;
+ if(fact.field==='rent_max'&&basis!=='advertised_rent_excl_service_costs')return false;
+ if(fact.effective_from!=null&&!effectiveDate(fact.effective_from,stamp,now))return false;
+ if(!hasPrice&&(!fact.rent_basis||room.historical_rent_min!=null&&(!historical||!fact.effective_from||fact.effective_from<=historical)))return false;
+ if(historical&&fact.effective_from&&fact.effective_from<=historical)return false;
+ return true;
+}
+function syncBuildingRent(result,buildingId){
+ // Preserve the frozen V0 building shape and never combine all-inclusive and base prices.
+ const p=result.profiles[buildingId],b=result.buildings.find(x=>x.building_id===buildingId);
+ const priced=(p?.catalogRooms||[]).filter(r=>Number.isFinite(r.rent_min));
+ if(!b||!priced.length)return;
+ const basis=new Set(priced.map(r=>r.rent_basis));
+ if(basis.size!==1||!rentBases.has(priced[0].rent_basis)){b.rent_min=null;b.rent_max=null;return;}
+ b.rent_min=Math.min(...priced.map(r=>r.rent_min));
+ b.rent_max=priced.every(r=>Number.isFinite(r.rent_max))?Math.max(...priced.map(r=>r.rent_max)):null;
+ const dates=priced.map(r=>r.rent_verified_at||r.source_checked_at).filter(x=>Number.isFinite(Date.parse(x))).sort();
+ p.catalogRentSummary={basis:priced[0].rent_basis,knownRooms:priced.length,totalRooms:p.catalogRooms.length,lastCheckedAt:dates.at(-1)||null};
+}
 function validValue(field,value){
  if(field==='allowance_condition')return ['personal_conditions','standard_long_contract'].includes(value);
  return booleans.has(field)?typeof value==='boolean':Number.isFinite(value)&&value>0&&value<(field==='capacity'?100:100000)&&(field!=='capacity'||Number.isInteger(value));
@@ -18,19 +47,39 @@ export function mergeCatalogFacts(base,snapshot,now=Date.now()){
   if(seen.has(key))throw Error('Duplicate catalog fact');seen.add(key);
   if(!Number.isFinite(stamp)||stamp>now||now-stamp>30*day)continue;
   // Per-room canonical URL must match; do not allow a runtime source to silently relocate identity.
-  const rentField=field==='rent_min'||field==='rent_max';
+  const rentField=isRent(field);
   const sourceField=rentField?'rent_source_url':field==='capacity'?'capacity_source_url':['allowance_claim','allowance_condition'].includes(field)?'allowance_source_url':['service_cost_min','service_cost_max'].includes(field)?'service_cost_source_url':null;
   const expected=match.room[sourceField]||match.room.source_url;
   if(source!==expected||typeof source!=='string'||!source.startsWith('https://')||field==='capacity'&&match.room.capacity_conflict)continue;
-  if(rentField&&!['advertised_starting_price','advertised_rent_excl_service_costs','advertised_inclusive_starting_price'].includes(match.room.rent_basis))continue;
-  if(field==='rent_max'&&match.room.rent_basis!=='advertised_rent_excl_service_costs')continue;
+  if(rentField&&!rentPatchAllowed(match.room,fact,stamp,now))continue;
   if(stamp<Date.parse(match.room[rentField?'rent_verified_at':field==='capacity'?'capacity_verified_at':['allowance_claim','allowance_condition'].includes(field)?'allowance_verified_at':['service_cost_min','service_cost_max'].includes(field)?'service_cost_verified_at':field==='furnished'?'furnished_verified_at':null]||match.room.source_checked_at))continue;
   if(!groups.has(room_id))groups.set(room_id,[]);
   groups.get(room_id).push(fact);
  }
- for(const [id,updates] of groups){
-  const {room}=rooms.get(id);const candidate={...room};
+ const priceBuildings=new Set();
+ for(const [id,rawUpdates] of groups){
+  const {room,id:buildingId}=rooms.get(id);const candidate={...room};
+  // Dated price tables and new range prices must be upgraded together; reject half a price.
+  const rentUpdates=rawUpdates.filter(x=>isRent(x.field));
+  const min=rentUpdates.find(x=>x.field==='rent_min'),max=rentUpdates.find(x=>x.field==='rent_max');
+  let useRent=true;
+  if(rentUpdates.some(x=>x.effective_from!=null)||rentUpdates.some(x=>(x.rent_basis||room.rent_basis)==='advertised_rent_excl_service_costs')){
+   useRent=!!(min&&max&&min.source===max.source&&min.checked_at===max.checked_at&&min.rent_basis===max.rent_basis&&min.effective_from===max.effective_from&&min.value<=max.value);
+  }
+  const updates=useRent?rawUpdates:rawUpdates.filter(x=>!isRent(x.field));
+  if(!updates.length)continue;
   for(const {field,value} of updates)candidate[field]=value;
+  const latestRent=updates.find(x=>x.field==='rent_min')||updates.find(x=>x.field==='rent_max');
+  if(latestRent){
+   if(latestRent.rent_basis)candidate.rent_basis=latestRent.rent_basis;
+   candidate.rent_source_url=latestRent.source;candidate.rent_verified_at=latestRent.checked_at;
+  }
+  for(const u of updates){
+   if(u.field==='capacity')candidate.capacity_verified_at=u.checked_at;
+   if(u.field==='furnished')candidate.furnished_verified_at=u.checked_at;
+   if(u.field==='service_cost_min'||u.field==='service_cost_max')candidate.service_cost_verified_at=u.checked_at;
+   if(u.field==='allowance_claim'||u.field==='allowance_condition')candidate.allowance_verified_at=u.checked_at;
+  }
   if(candidate.rent_max!=null&&candidate.rent_min>candidate.rent_max)continue;
   if(candidate.service_cost_max!=null&&candidate.service_cost_min>candidate.service_cost_max)continue;
   if(candidate.size_min_m2!=null&&candidate.size_max_m2!=null&&candidate.size_min_m2>candidate.size_max_m2)continue;
@@ -39,7 +88,9 @@ export function mergeCatalogFacts(base,snapshot,now=Date.now()){
    candidate.size_m2=null;
   }
   if(candidate.size_m2!=null&&((candidate.size_min_m2!=null&&candidate.size_m2<candidate.size_min_m2)||(candidate.size_max_m2!=null&&candidate.size_m2>candidate.size_max_m2)))continue;
-  Object.assign(room,candidate,{refreshedFacts:Object.fromEntries(updates.map(x=>[x.field,{checked_at:x.checked_at,source:x.source}]))});
+  Object.assign(room,candidate,{refreshedFacts:Object.fromEntries(updates.map(x=>[x.field,{checked_at:x.checked_at,source:x.source,...(x.effective_from?{effective_from:x.effective_from}:{})}]))});
+  if(latestRent)priceBuildings.add(buildingId);
  }
+ for(const id of priceBuildings)syncBuildingRent(result,id);
  return result;
 }

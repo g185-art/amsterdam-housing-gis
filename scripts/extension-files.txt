@@ -99,6 +99,7 @@ website/catalog.json
 website/config.json
 website/map.js
 website/messages.js
+website/room-search.js
 website/photos/brinktoren.jpg
 website/photos/east.jpg
 website/photos/ourdomain-north.jpg

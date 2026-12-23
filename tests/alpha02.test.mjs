@@ -78,7 +78,13 @@ test('dedicated build narrows permissions and refuses an existing destination',a
  await assert.rejects(build(dir),/EEXIST/);
  const m=JSON.parse(await readFile(join(dir,'manifest.json')));
  assert.equal(m.host_permissions.length,3);
- assert.equal(m.content_scripts.flatMap(s=>s.matches).length,3);
+ const matches=m.content_scripts.flatMap(s=>s.matches);
+ assert.equal(new Set(matches).size,3);
+ // The local bridge and website-status scripts intentionally share the localhost match.
+ assert.equal(matches.filter(url=>url==='http://127.0.0.1/*').length,2);
+ assert.equal(matches.filter(url=>url!=='http://127.0.0.1/*').length,2);
+ assert.ok(m.content_scripts.some(s=>s.js.includes('local-bridge-content.js')&&s.matches.length===1&&s.matches[0]==='http://127.0.0.1/*'));
+ assert.ok(m.content_scripts.some(s=>s.js.includes('website-status.js')&&s.matches.length===1&&s.matches[0]==='http://127.0.0.1/*'));
  assert.doesNotMatch(JSON.stringify(m),/xiorstudenthousing|studentexperience.com|ourcampus-amsterdam/);
 });
 test('95 percent is inclusive at 821 slots and a stopped sampler goes unhealthy',()=>{

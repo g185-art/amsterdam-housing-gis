@@ -1091,26 +1091,32 @@
     {
       "type": "Feature",
       "id": "h2s-java",
-      "geometry": null,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.934935,
+          52.377789
+        ]
+      },
       "properties": {
         "id": "h2s-java",
         "name": "Java Eiland / Sumatrakade",
         "provider": "holland2stay",
         "address": "Sumatrakade / Lamonggracht, Amsterdam",
-        "latitude": null,
-        "longitude": null,
+        "latitude": 52.377789,
+        "longitude": 4.934935,
         "room_type": "Apartment / Maisonette",
         "rent_min": null,
         "rent_max": null,
         "provider_url": "https://www.holland2stay.com/building/java",
         "city": "Amsterdam",
         "country": "NL",
-        "location_precision": "unknown",
-        "address_source": "https://www.holland2stay.com/building/java",
-        "coordinate_source": null,
-        "coordinate_record_id": null,
-        "coordinate_evidence_file": null,
-        "verified_at": null,
+        "location_precision": "provider_map_pin",
+        "address_source": "https://codomo.eu/homes/nl/en/amsterdam/java",
+        "coordinate_source": "https://codomo.eu/homes/nl/en/amsterdam/java",
+        "coordinate_record_id": "codomo-java-map-pin",
+        "coordinate_evidence_file": "data/raw/provider-map/h2s-java-2026-12-23.json",
+        "verified_at": "2026-12-23",
         "rent_source": null,
         "rent_verified_at": null,
         "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
@@ -1130,7 +1136,7 @@
         "monitor_supported": false,
         "eligibility_source": null,
         "status_source": "https://www.holland2stay.com/city/amsterdam",
-        "location_note": "官方城市名录确认项目，但未核实具体门牌范围与代表楼栋；坐标留空，不采用街道中心点。",
+        "location_note": "官网明确发布的项目地图标记；用于参考大致项目位置，并非经过 BAG 核验的门牌、接待处或住房单元地址。",
         "monitor_building_name": null,
         "coordinate_matched_address": null,
         "allocation_mode": null,
@@ -1220,26 +1226,32 @@
     {
       "type": "Feature",
       "id": "h2s-sloten",
-      "geometry": null,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.811583,
+          52.349787
+        ]
+      },
       "properties": {
         "id": "h2s-sloten",
         "name": "Sloten / Leuvenstraat",
         "provider": "holland2stay",
         "address": "Leuvenstraat, Amsterdam",
-        "latitude": null,
-        "longitude": null,
+        "latitude": 52.349787,
+        "longitude": 4.811583,
         "room_type": "Apartment",
         "rent_min": null,
         "rent_max": null,
         "provider_url": "https://www.holland2stay.com/building/sloten",
         "city": "Amsterdam",
         "country": "NL",
-        "location_precision": "unknown",
-        "address_source": "https://www.holland2stay.com/city/amsterdam",
-        "coordinate_source": null,
-        "coordinate_record_id": null,
-        "coordinate_evidence_file": null,
-        "verified_at": null,
+        "location_precision": "provider_map_pin",
+        "address_source": "https://codomo.eu/homes/nl/en/amsterdam/sloten",
+        "coordinate_source": "https://codomo.eu/homes/nl/en/amsterdam/sloten",
+        "coordinate_record_id": "codomo-sloten-map-pin",
+        "coordinate_evidence_file": "data/raw/provider-map/h2s-sloten-2026-12-23.json",
+        "verified_at": "2026-12-23",
         "rent_source": null,
         "rent_verified_at": null,
         "rent_note": "未核实完整且可比较的楼宇租金区间；官网起价与历史房型价格不等于当前完整报价。",
@@ -1259,7 +1271,7 @@
         "monitor_supported": false,
         "eligibility_source": null,
         "status_source": "https://www.holland2stay.com/city/amsterdam",
-        "location_note": "官方城市名录确认项目，但未核实具体门牌范围与代表楼栋；坐标留空，不采用街道中心点。",
+        "location_note": "官网明确发布的项目地图标记；用于参考大致项目位置，并非经过 BAG 核验的门牌、接待处或住房单元地址。",
         "monitor_building_name": null,
         "coordinate_matched_address": null,
         "allocation_mode": null,
@@ -3168,7 +3180,7 @@
             "size_m2": 18,
             "size_min_m2": 18,
             "size_max_m2": 18,
-            "capacity": null,
+            "capacity": 1,
             "furnished": true,
             "private_bathroom": true,
             "private_kitchen": false,
@@ -3180,9 +3192,11 @@
             "verification_status": "VERIFIED",
             "missing_fields": [
               "rent_min",
-              "rent_max",
-              "capacity"
-            ]
+              "rent_max"
+            ],
+            "capacity_source_url": "https://www.thesocialhub.co/amsterdam-west/student-stay/",
+            "capacity_verified_at": "2026-12-23",
+            "capacity_restriction": "student_capacity_one"
           }
         ],
         "eligibility_summary": null
@@ -3191,26 +3205,32 @@
     {
       "type": "Feature",
       "id": "xior-brinktoren",
-      "geometry": null,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.90606196,
+          52.38603468
+        ]
+      },
       "properties": {
         "id": "xior-brinktoren",
         "name": "Xior Brinktoren",
         "provider": "xior",
-        "address": null,
-        "latitude": null,
-        "longitude": null,
+        "address": "Bercylaan / Docklandsweg, Amsterdam",
+        "latitude": 52.38603468,
+        "longitude": 4.90606196,
         "room_type": null,
         "rent_min": null,
         "rent_max": null,
         "provider_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
         "city": "Amsterdam",
         "country": "NL",
-        "location_precision": "unknown",
-        "address_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
-        "coordinate_source": null,
-        "coordinate_record_id": null,
-        "coordinate_evidence_file": null,
-        "verified_at": null,
+        "location_precision": "official_address_reference",
+        "address_source": "https://assets.amsterdam.nl/publish/pages/1080196/buurtkamer_overhoeks_web.pdf#page=4",
+        "coordinate_source": "PDOK Locatieserver / BAG",
+        "coordinate_record_id": "adr-9c412dc7d83d486c0214523b1a0b4017",
+        "coordinate_evidence_file": "data/raw/pdok/xior-brinktoren-2026-12-23.json",
+        "verified_at": "2026-12-23",
         "rent_source": null,
         "rent_verified_at": null,
         "rent_note": "Published monthly starting prices for five room types, excluding separate monthly advances; no unit-level quote.",
@@ -3230,9 +3250,9 @@
         "monitor_supported": false,
         "eligibility_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
         "status_source": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
-        "location_note": "Brinktoren 页面标为 Coming soon，未核实门牌及确切开放日期，暂不定位。",
+        "location_note": "市政府确认 Bercylaan 1225 为 Brinktoren 同楼底层社区空间，使用该 BAG 地址点标记楼宇参考位置；不是 Xior 接待处或房间地址，入住门牌和确切开放日期尚未核实。",
         "monitor_building_name": null,
-        "coordinate_matched_address": null,
+        "coordinate_matched_address": "Bercylaan 1225, 1031KP Amsterdam",
         "allocation_mode": null,
         "speed_sensitive": null,
         "release_pattern": null,
@@ -3269,7 +3289,11 @@
             "missing_fields": [
               "rent_max",
               "furnished"
-            ]
+            ],
+            "service_cost_min": 283,
+            "service_cost_max": 283,
+            "service_cost_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+            "service_cost_verified_at": "2026-12-23"
           },
           {
             "id": "xior-brinktoren:type:comfy-plus-corner",
@@ -3293,7 +3317,11 @@
             "missing_fields": [
               "rent_max",
               "furnished"
-            ]
+            ],
+            "service_cost_min": 283,
+            "service_cost_max": 283,
+            "service_cost_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+            "service_cost_verified_at": "2026-12-23"
           },
           {
             "id": "xior-brinktoren:type:deluxe",
@@ -3317,7 +3345,11 @@
             "missing_fields": [
               "rent_max",
               "furnished"
-            ]
+            ],
+            "service_cost_min": 283,
+            "service_cost_max": 283,
+            "service_cost_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+            "service_cost_verified_at": "2026-12-23"
           },
           {
             "id": "xior-brinktoren:type:deluxe-plus-corner",
@@ -3341,7 +3373,11 @@
             "missing_fields": [
               "rent_max",
               "furnished"
-            ]
+            ],
+            "service_cost_min": 283,
+            "service_cost_max": 283,
+            "service_cost_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+            "service_cost_verified_at": "2026-12-23"
           },
           {
             "id": "xior-brinktoren:type:deluxe-plus-corner-balcony",
@@ -3365,7 +3401,11 @@
             "missing_fields": [
               "rent_max",
               "furnished"
-            ]
+            ],
+            "service_cost_min": 283,
+            "service_cost_max": 283,
+            "service_cost_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+            "service_cost_verified_at": "2026-12-23"
           }
         ],
         "eligibility_summary": null

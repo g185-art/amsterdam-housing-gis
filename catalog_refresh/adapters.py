@@ -41,7 +41,7 @@ def consistent_merge(out,key,facts,counts):
     # Never let a third card restore evidence contradicted by a prior card.
     counts[key]=counts.get(key,0)+1
     if key not in out:out[key]=dict(facts);return
-    out[key]={k:v for k,v in out[key].items() if k in facts and v["value"]==facts[k]["value"]}
+    out[key]={k:v for k,v in out[key].items() if k in facts and all(v.get(attr)==facts[k].get(attr) for attr in ("value","rent_basis","effective_from"))}
 
 def scoped_facts(text,provider,allow_bare=False):
     text=text.replace("\u00a0"," ").replace("\u202f"," ")
@@ -52,6 +52,8 @@ def scoped_facts(text,provider,allow_bare=False):
         if len({v for v,_ in pairs})==1:
             v,e=pairs[0];out[field]={"value":v,"evidence":e.strip()[:200]}
     collect("rent_min",price_pairs(text,provider,allow_bare))
+    if "rent_min" in out and provider in ("domain","xior"):
+        out["rent_min"]["rent_basis"]="advertised_starting_price"
     # Explicit monthly service-charge labels only. Never add these to advertised rent.
     charges=[]
     if provider=="domain":
@@ -78,6 +80,21 @@ def scoped_facts(text,provider,allow_bare=False):
     # Advertised provider claim is not a determination of an individual's eligibility.
     collect("allowance_claim",[(True,m.group(0)) for m in re.finditer(r"(?im)^\s*(?:[-•*]\s*)?(?:rent allowance\s*\(NL\)|huurtoeslag mogelijk)\s*$",text)])
     return out
+
+def explicit_brochure_rent(text):
+    # For previously unpriced brochures, accept only unambiguous base or inclusive
+    # monthly starting rent labels scoped to this named room. Generic “From €”
+    # may be a short-stay or unrelated advertisement and is intentionally discarded.
+    result=[]
+    labels=(("advertised_starting_price",r"(?:base rent from|basic rent from|kale huur vanaf)"),
+            ("advertised_inclusive_starting_price",r"(?:all[- ]inclusive rent from|all[- ]inclusive monthly rent from)"))
+    for basis,label in labels:
+        for m in re.finditer(r"(?im)^ *"+label+r" *[:\-]?\s*€ *([0-9][0-9., ]*)\s*(?:per month|p/m|pm|/month)\*? *$",text):
+            result.append((basis,money(m[1]),m[0]))
+    if result and all(x[1] is not None for x in result) and len({(x[0],x[1]) for x in result})==1:
+        basis,value,evidence=result[0]
+        return {"value":value,"rent_basis":basis,"evidence":evidence.strip()[:200]}
+    return None
 
 def normalized(s):return re.sub(r"[^a-z0-9]+"," ",s.lower().replace("+"," plus ")).strip()
 
@@ -126,7 +143,7 @@ def parse_studio_table(html,text,rooms,now):
             if allow_price and price_match:
                 lo=money(price_match[1]);hi=money(price_match[2]) if price_match[2] else lo
                 if lo and hi and lo<=hi:
-                    for k,v in (("rent_min",lo),("rent_max",hi)):fact[k]={"value":v,"evidence":"Studio type "+code+" · "+line[2]+" (excl. service costs)"}
+                    for k,v in (("rent_min",lo),("rent_max",hi)):fact[k]={"value":v,"rent_basis":"advertised_rent_excl_service_costs","effective_from":effective_dates[0].isoformat(),"evidence":"Studio type "+code+" · "+line[2]+" (excl. service costs) · Prices from "+effective_dates[0].isoformat()}
             # Page-wide declaration of room amenities is safe only within this exact published studio table.
             if "your studio is unfurnished" in heading:fact["furnished"]={"value":False,"evidence":"Your studio is unfurnished"}
             if "a private kitchen and bathroom are provided" in heading:
@@ -154,6 +171,7 @@ def minervahaven_cards(text,rooms):
         if "rent_min" not in facts or "size_min_m2" not in facts:continue
         if not re.search(r"(?i)price includes VAT, electricity, water",scoped):continue
         # Explicit inclusive advertised rate. Keep source-basis identity in canonical catalog.
+        facts["rent_min"]["rent_basis"]="advertised_inclusive_starting_price"
         consistent_merge(out,known[key]["id"],facts,counts)
     return out,[]
 
@@ -231,7 +249,7 @@ def domain_criteria(text,rooms,url):
             for i in range(1,len(bits),2):
                 if normalized(bits[i])!=name:continue
                 for m in re.finditer(r"(?i)starting at\s*€\s*([\d.,]+)\s*per month excluding service charges",bits[i+1]):pairs.append(money(m[1]))
-            if pairs and None not in pairs and len(set(pairs))==1:f["rent_min"]={"value":pairs[0],"evidence":"Published starting rent excluding service charges"}
+            if pairs and None not in pairs and len(set(pairs))==1:f["rent_min"]={"value":pairs[0],"rent_basis":"advertised_starting_price","evidence":"Published starting rent excluding service charges"}
         if f:out[r["id"]]=f
     return out,[]
 
@@ -292,6 +310,8 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
             if provider=="social-hub" and re.search(r"(?i)shared kitchen",txt):facts["private_kitchen"]={"value":False,"evidence":"Shared kitchen"}
             # This provider only advertises all-inclusive prices; never treat as basic monthly rent.
             facts.pop("rent_min",None)
+            explicit_price=explicit_brochure_rent(block)
+            if explicit_price:facts["rent_min"]=explicit_price
         if provider=="holland2stay":
             m=re.search(r"(?im)^\s*(?:[-•*]\s*)?(\d+)\s*(?:[-–]\s*(\d+))?\s*m²\s*$",block)
             if m:
@@ -299,7 +319,9 @@ def read_rooms(html,provider,rooms,source_url="",now=None):
                 if 0<a<=b:
                     facts.update({k:{"value":v,"evidence":m[0].strip()} for k,v in (("size_min_m2",a),("size_max_m2",b))})
                     if a==b:facts["size_m2"]={"value":a,"evidence":m[0].strip()}
-            facts.pop("rent_min",None)  # brochure ranges only, no unit inventory endpoints
+            facts.pop("rent_min",None)  # no generic prices from brochure or unit inventory endpoints
+            explicit_price=explicit_brochure_rent(block)
+            if explicit_price:facts["rent_min"]=explicit_price
             if source_url.endswith("/twin") and normalized(heading)=="apartment":
                 nums=set(re.findall(r"(?im)^\s*(?:[-•*]\s*)?([234]) bedrooms?\s*$",block))
                 if len(nums)==1:facts["_bedrooms"]={"value":int(next(iter(nums))),"evidence":"Exact bedroom label"}

@@ -14,7 +14,7 @@ const properties=parseRegistry(JSON.parse(await fs.readFile(path.join(source,'gi
 const pick=(row,keys)=>Object.fromEntries(keys.map(key=>[key,row[key]??null]));
 // Canonical projection runs at build time only. Website code never imports collectors.
 const buildings=projectV0({properties,targets:{},now:0}).buildings;
-const profileKeys=['source_checked_at','rent_source','rent_verified_at','rent_note','allocation_mode','allocation_source_url','housing_source_url','service_cost_min','service_cost_max','service_cost_note','eligibility_summary','room_type','status','opening_date','closing_date','location_note'];
+const profileKeys=['source_checked_at','rent_source','rent_verified_at','rent_note','allocation_mode','allocation_source_url','housing_source_url','service_cost_min','service_cost_max','service_cost_note','eligibility_summary','room_type','status','opening_date','closing_date','location_note','location_precision'];
 const roomKeys=['id','name','size_m2','size_min_m2','size_max_m2','capacity','furnished','private_bathroom','private_kitchen','rent_min','rent_max','rent_basis','source_url','source_checked_at','rent_source_url','rent_verified_at','capacity_source_url','capacity_verified_at','allowance_claim','allowance_source_url','allowance_verified_at','furnished_verified_at','historical_rent_min','historical_rent_max','historical_rent_effective_from','historical_rent_source_url','service_cost_min','service_cost_max','service_cost_source_url','service_cost_verified_at','allowance_condition','capacity_adults','capacity_children','capacity_restriction','capacity_conflict','reported_capacity','capacity_conflict_source_url'];
 const catalog={catalogVersion:'1',contractVersion:'0',buildings,providers:PROVIDER_REGISTRY.map(p=>pick(p,['id','name','color','showInPrimaryUI'])),profiles:Object.fromEntries(properties.map(p=>{
  const target=Object.values(TARGETS).find(t=>t.building_id===p.id&&t.active&&t.monitoringSupported);
@@ -55,7 +55,7 @@ if(process.argv.includes('--check')){
  if(stat?.isSymbolicLink())throw Error('Refusing to build into a symlink');
  await fs.rm(destination,{recursive:true,force:true});
  await fs.mkdir(destination,{recursive:true});
- for(const file of ['index.html','navigation.css',...['ahi-social-v1.png','app.js','application-info.js','assistant-state.js','assistant-view.js','catalog.json','config.json','map.js','messages.js','site.css','property-photos.js'].map(f=>'website/'+f),'vendor/leaflet',...Object.values(propertyPhotos).flat().map(photo=>'website/photos/'+photo.file),'model/website-client.js','model/data-contract-v0.js','model/catalog-facts.js']){
+ for(const file of ['index.html','navigation.css',...['ahi-social-v1.png','app.js','application-info.js','assistant-state.js','assistant-view.js','catalog.json','config.json','map.js','messages.js','room-search.js','site.css','property-photos.js'].map(f=>'website/'+f),'vendor/leaflet',...Object.values(propertyPhotos).flat().map(photo=>'website/photos/'+photo.file),'model/website-client.js','model/data-contract-v0.js','model/catalog-facts.js']){
   const to=path.join(destination,file);await fs.mkdir(path.dirname(to),{recursive:true});await fs.cp(path.join(source,file),to,{recursive:true});
  }
  await packageExtension(source,path.join(destination,'website/ahi-extension.zip'));

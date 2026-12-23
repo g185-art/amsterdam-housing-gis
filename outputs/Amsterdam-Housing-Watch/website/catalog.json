@@ -104,10 +104,10 @@
       "provider": "holland2stay",
       "city": "Amsterdam",
       "address": "Sumatrakade / Lamonggracht, Amsterdam",
-      "latitude": null,
-      "longitude": null,
-      "location_precision": "unknown",
-      "coordinate_source": null,
+      "latitude": 52.377789,
+      "longitude": 4.934935,
+      "location_precision": "provider_map_pin",
+      "coordinate_source": "https://codomo.eu/homes/nl/en/amsterdam/java",
       "source_url": "https://codomo.eu/homes/nl/en/amsterdam/java",
       "application_url": "https://codomo.eu/homes/nl/en/amsterdam/java",
       "student_only": null,
@@ -123,10 +123,10 @@
       "provider": "holland2stay",
       "city": "Amsterdam",
       "address": "Leuvenstraat, Amsterdam",
-      "latitude": null,
-      "longitude": null,
-      "location_precision": "unknown",
-      "coordinate_source": null,
+      "latitude": 52.349787,
+      "longitude": 4.811583,
+      "location_precision": "provider_map_pin",
+      "coordinate_source": "https://codomo.eu/homes/nl/en/amsterdam/sloten",
       "source_url": "https://codomo.eu/homes/nl/en/amsterdam/sloten",
       "application_url": "https://codomo.eu/homes/nl/en/amsterdam/sloten",
       "student_only": null,
@@ -293,11 +293,11 @@
       "name": "Xior Brinktoren",
       "provider": "xior",
       "city": "Amsterdam",
-      "address": null,
-      "latitude": null,
-      "longitude": null,
-      "location_precision": "unknown",
-      "coordinate_source": null,
+      "address": "Bercylaan / Docklandsweg, Amsterdam",
+      "latitude": 52.38603468,
+      "longitude": 4.90606196,
+      "location_precision": "official_address_reference",
+      "coordinate_source": "PDOK Locatieserver / BAG",
       "source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
       "application_url": null,
       "student_only": null,
@@ -401,6 +401,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "原名 OurCampus Amsterdam Diemen（更早为 Campus Diemen Zuid）。与 OurDomain Amsterdam Diemen 共用接待地址，楼宇和历史记录各自独立。",
+      "location_precision": "property_contact_address",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -539,6 +540,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "物业接待地址；OD Diemen 与 OC 共用接待地址，保留两个独立项目标识。",
+      "location_precision": "property_contact_address",
       "monitorSupported": true,
       "catalogRooms": [
         {
@@ -794,6 +796,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "物业接待地址；OD Diemen 与 OC 共用接待地址，保留两个独立项目标识。",
+      "location_precision": "property_contact_address",
       "monitorSupported": true,
       "catalogRooms": [
         {
@@ -1205,6 +1208,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "以官网公开的一套房源地址经 BAG 定位，作为项目参考点，不表示该套房当前可租；多栋项目不代表全部楼栋。",
+      "location_precision": "official_address_reference",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -1305,6 +1309,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "以官网公开的一套房源地址经 BAG 定位，作为项目参考点，不表示该套房当前可租；多栋项目不代表全部楼栋。",
+      "location_precision": "official_address_reference",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -1443,7 +1448,8 @@
       "status": "active",
       "opening_date": null,
       "closing_date": null,
-      "location_note": "官方城市名录确认项目，但未核实具体门牌范围与代表楼栋；坐标留空，不采用街道中心点。",
+      "location_note": "官网明确发布的项目地图标记；用于参考大致项目位置，并非经过 BAG 核验的门牌、接待处或住房单元地址。",
+      "location_precision": "provider_map_pin",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -1543,7 +1549,8 @@
       "status": "active",
       "opening_date": null,
       "closing_date": null,
-      "location_note": "官方城市名录确认项目，但未核实具体门牌范围与代表楼栋；坐标留空，不采用街道中心点。",
+      "location_note": "官网明确发布的项目地图标记；用于参考大致项目位置，并非经过 BAG 核验的门牌、接待处或住房单元地址。",
+      "location_precision": "provider_map_pin",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -1605,6 +1612,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "以官网公开的一套房源地址经 BAG 定位，作为项目参考点，不表示该套房当前可租；多栋项目不代表全部楼栋。",
+      "location_precision": "official_address_reference",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -1744,6 +1752,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "以官网公开的一套房源地址经 BAG 定位，作为项目参考点，不表示该套房当前可租；多栋项目不代表全部楼栋。",
+      "location_precision": "official_address_reference",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -1883,6 +1892,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "官方地址为复合楼宇；使用该地址范围内的 BAG 地址点作参考，不是大堂或楼宇中心。",
+      "location_precision": "official_address_reference",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -2139,6 +2149,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "官方接待地址参考点。",
+      "location_precision": "official_address_reference",
       "monitorSupported": true,
       "catalogRooms": [
         {
@@ -2394,6 +2405,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "官方地址为复合楼宇；使用该地址范围内的 BAG 地址点作参考，不是大堂或楼宇中心。",
+      "location_precision": "official_address_reference",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -3079,6 +3091,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "官方地址为复合楼宇；使用该地址范围内的 BAG 地址点作参考，不是大堂或楼宇中心。",
+      "location_precision": "official_address_reference",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -3257,6 +3270,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "混合酒店、学生住宿及共享办公物业；无已核实关闭日期。",
+      "location_precision": "official_address_reference",
       "monitorSupported": false,
       "catalogRooms": [],
       "pageWatchUrl": "https://www.thesocialhub.co/amsterdam-city/student-stay/"
@@ -3278,6 +3292,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "混合酒店、学生住宿及共享办公物业；无已核实关闭日期。",
+      "location_precision": "official_address_reference",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -3364,7 +3379,7 @@
           "size_m2": 18,
           "size_min_m2": 18,
           "size_max_m2": 18,
-          "capacity": null,
+          "capacity": 1,
           "furnished": true,
           "private_bathroom": true,
           "private_kitchen": false,
@@ -3375,8 +3390,8 @@
           "source_checked_at": "2026-12-22",
           "rent_source_url": null,
           "rent_verified_at": null,
-          "capacity_source_url": null,
-          "capacity_verified_at": null,
+          "capacity_source_url": "https://www.thesocialhub.co/amsterdam-west/student-stay/",
+          "capacity_verified_at": "2026-12-23",
           "allowance_claim": null,
           "allowance_source_url": null,
           "allowance_verified_at": null,
@@ -3392,7 +3407,7 @@
           "allowance_condition": null,
           "capacity_adults": null,
           "capacity_children": null,
-          "capacity_restriction": null,
+          "capacity_restriction": "student_capacity_one",
           "capacity_conflict": null,
           "reported_capacity": null,
           "capacity_conflict_source_url": null
@@ -3416,7 +3431,8 @@
       "status": "coming_soon",
       "opening_date": null,
       "closing_date": null,
-      "location_note": "Brinktoren 页面标为 Coming soon，未核实门牌及确切开放日期，暂不定位。",
+      "location_note": "市政府确认 Bercylaan 1225 为 Brinktoren 同楼底层社区空间，使用该 BAG 地址点标记楼宇参考位置；不是 Xior 接待处或房间地址，入住门牌和确切开放日期尚未核实。",
+      "location_precision": "official_address_reference",
       "monitorSupported": false,
       "catalogRooms": [
         {
@@ -3446,10 +3462,10 @@
           "historical_rent_max": null,
           "historical_rent_effective_from": null,
           "historical_rent_source_url": null,
-          "service_cost_min": null,
-          "service_cost_max": null,
-          "service_cost_source_url": null,
-          "service_cost_verified_at": null,
+          "service_cost_min": 283,
+          "service_cost_max": 283,
+          "service_cost_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+          "service_cost_verified_at": "2026-12-23",
           "allowance_condition": null,
           "capacity_adults": null,
           "capacity_children": null,
@@ -3485,10 +3501,10 @@
           "historical_rent_max": null,
           "historical_rent_effective_from": null,
           "historical_rent_source_url": null,
-          "service_cost_min": null,
-          "service_cost_max": null,
-          "service_cost_source_url": null,
-          "service_cost_verified_at": null,
+          "service_cost_min": 283,
+          "service_cost_max": 283,
+          "service_cost_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+          "service_cost_verified_at": "2026-12-23",
           "allowance_condition": null,
           "capacity_adults": null,
           "capacity_children": null,
@@ -3524,10 +3540,10 @@
           "historical_rent_max": null,
           "historical_rent_effective_from": null,
           "historical_rent_source_url": null,
-          "service_cost_min": null,
-          "service_cost_max": null,
-          "service_cost_source_url": null,
-          "service_cost_verified_at": null,
+          "service_cost_min": 283,
+          "service_cost_max": 283,
+          "service_cost_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+          "service_cost_verified_at": "2026-12-23",
           "allowance_condition": null,
           "capacity_adults": null,
           "capacity_children": null,
@@ -3563,10 +3579,10 @@
           "historical_rent_max": null,
           "historical_rent_effective_from": null,
           "historical_rent_source_url": null,
-          "service_cost_min": null,
-          "service_cost_max": null,
-          "service_cost_source_url": null,
-          "service_cost_verified_at": null,
+          "service_cost_min": 283,
+          "service_cost_max": 283,
+          "service_cost_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+          "service_cost_verified_at": "2026-12-23",
           "allowance_condition": null,
           "capacity_adults": null,
           "capacity_children": null,
@@ -3602,10 +3618,10 @@
           "historical_rent_max": null,
           "historical_rent_effective_from": null,
           "historical_rent_source_url": null,
-          "service_cost_min": null,
-          "service_cost_max": null,
-          "service_cost_source_url": null,
-          "service_cost_verified_at": null,
+          "service_cost_min": 283,
+          "service_cost_max": 283,
+          "service_cost_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/",
+          "service_cost_verified_at": "2026-12-23",
           "allowance_condition": null,
           "capacity_adults": null,
           "capacity_children": null,
@@ -3633,6 +3649,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "使用官方地址中的一个 BAG 地址点；官网不提供完整可比较租金区间。",
+      "location_precision": "official_address_reference",
       "monitorSupported": true,
       "catalogRooms": [
         {
@@ -3771,6 +3788,7 @@
       "opening_date": null,
       "closing_date": null,
       "location_note": "使用官方地址中的一个 BAG 地址点；官网不提供完整可比较租金区间。",
+      "location_precision": "official_address_reference",
       "monitorSupported": true,
       "catalogRooms": [
         {

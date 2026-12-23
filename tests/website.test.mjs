@@ -11,7 +11,7 @@ const catalog=JSON.parse(await fs.readFile(new URL('../outputs/Amsterdam-Housing
 const now=Date.parse('2026-10-15T12:00:00.000Z');
 test('static website catalog is reproducible from canonical GIS and V0 without dynamic inventory',()=>{
  const result=spawnSync(process.execPath,['scripts/build-website.mjs','--check'],{cwd:root,encoding:'utf8'});assert.equal(result.status,0,result.stderr);
- assert.equal(catalog.buildings.length,18);assert.equal(catalog.buildings.filter(b=>b.latitude!==null).length,15);
+ assert.equal(catalog.buildings.length,18);assert.equal(catalog.buildings.filter(b=>b.latitude!==null).length,18);
  assert.equal(Object.values(catalog.profiles).filter(p=>p.monitorSupported).length,5);
  assert.equal(catalog.monitorStatus,undefined);assert.equal(catalog.listings,undefined);
  assert.ok(catalog.profiles['domain-diemen'].catalogRooms.length>0);

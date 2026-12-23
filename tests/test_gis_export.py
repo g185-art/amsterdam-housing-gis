@@ -119,11 +119,23 @@ class GISExportTests(unittest.TestCase):
         self.assertNotEqual(self.run_export(data).returncode, 0)
         self.assertEqual(before, self.output('student_housing.geojson').read_bytes())
 
-    def test_coordinates_match_retained_pdok_evidence(self):
+    def test_coordinates_match_retained_source_evidence(self):
         for record in self.source()['buildings']:
             if record['latitude'] is None:
                 continue
             evidence = json.loads((ROOT / record['coordinate_evidence_file']).read_text())
+            if record['location_precision'] == 'provider_map_pin':
+                from urllib.parse import parse_qs, urlparse
+                self.assertEqual(evidence['precision'], 'provider_map_pin')
+                self.assertEqual(evidence['id'], record['coordinate_record_id'])
+                self.assertEqual(evidence['property_id'], record['id'])
+                self.assertEqual(evidence['source_url'], record['coordinate_source'])
+                self.assertEqual(evidence['checked_at'], record['verified_at'])
+                self.assertEqual([evidence['latitude'], evidence['longitude']], [record['latitude'], record['longitude']])
+                map_point = parse_qs(urlparse(evidence['map_url']).query)['query'][0]
+                self.assertEqual(list(map(float, map_point.split(','))), [record['latitude'], record['longitude']])
+                self.assertIsNone(record['coordinate_matched_address'])  # never label provider pins as BAG address matches
+                continue
             matches = [r for r in evidence['response']['docs'] if r['id'] == record['coordinate_record_id']]
             self.assertEqual(len(matches), 1)
             match = matches[0]

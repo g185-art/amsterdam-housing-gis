@@ -164,3 +164,13 @@
 .room-allowance.conditional{background:#f0f6ee;border-color:#cdddc8}
 .room-allowance.excluded{background:#fcf0ee;border-color:#ebc9c5}
 .room-data-label{font-weight:650;color:inherit}
+/* Independent catalog filters; unknown values are explicitly excluded only when filtered. */
+.room-filter-panel{margin-top:12px;margin-bottom:12px;padding:14px 16px;background:white;border:1px solid var(--line);border-radius:12px;min-width:0}
+.room-filter-panel summary,.pc-install>summary{cursor:pointer;font-weight:700;color:var(--ink);padding:4px 0;overflow-wrap:anywhere}
+.room-filter-panel[open] summary,.pc-install[open]>summary{margin-bottom:12px}
+.room-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:12px;margin-bottom:12px;align-items:start}
+.room-filter-grid label{min-width:0}.room-filter-grid input,.room-filter-grid select{min-width:0;font-size:.85rem}
+.match-summary{margin:.6rem 0;padding:.5rem .75rem;border-radius:8px;background:var(--soft);color:var(--ink);font-size:.86rem}.match-summary p{margin:0}
+.catalog-sync{margin:12px 4% 0;padding:10px 14px;background:#e8f1e7;border:1px solid #c9ddcc;border-radius:8px;font-size:.85rem;color:var(--ink)}
+.catalog-sync.stale,.catalog-sync.unavailable{background:#fff4dc;border-color:#e5c783;color:#624509}
+@media(max-width:899px){.discovery-entry .local-access.setup{padding:12px 16px}.pc-install:not([open]){margin:0}.pc-install:not([open])>summary{padding:0}.room-filter-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}}

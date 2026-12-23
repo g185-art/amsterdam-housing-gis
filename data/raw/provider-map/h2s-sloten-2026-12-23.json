@@ -1,0 +1,12 @@
+{
+  "id": "codomo-sloten-map-pin",
+  "provider": "Codomo",
+  "property_id": "h2s-sloten",
+  "source_url": "https://codomo.eu/homes/nl/en/amsterdam/sloten",
+  "map_url": "https://www.google.com/maps/search/?api=1&query=52.349787,4.811583",
+  "checked_at": "2026-12-23",
+  "latitude": 52.349787,
+  "longitude": 4.811583,
+  "precision": "provider_map_pin",
+  "note": "Coordinates are explicitly published in the provider property page’s View on map hyperlink, not a BAG house number or unit location."
+}

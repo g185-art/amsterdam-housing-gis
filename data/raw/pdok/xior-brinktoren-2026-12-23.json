@@ -1,0 +1,50 @@
+{
+  "response": {
+    "numFound": 1,
+    "start": 0,
+    "maxScore": 17.290295,
+    "numFoundExact": true,
+    "docs": [
+      {
+        "bron": "BAG",
+        "woonplaatscode": "3594",
+        "type": "adres",
+        "woonplaatsnaam": "Amsterdam",
+        "wijkcode": "WK0363NB",
+        "huis_nlt": "1225",
+        "openbareruimtetype": "Weg",
+        "buurtnaam": "Overhoeks",
+        "gemeentecode": "0363",
+        "rdf_seealso": "http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/0363200013027309",
+        "weergavenaam": "Bercylaan 1225, 1031KP Amsterdam",
+        "straatnaam_verkort": "Bercyln",
+        "id": "adr-9c412dc7d83d486c0214523b1a0b4017",
+        "gekoppeld_perceel": [
+          "ASD07-K-11721"
+        ],
+        "gemeentenaam": "Amsterdam",
+        "buurtcode": "BU0363NB07",
+        "wijknaam": "Noordelijke IJ-oevers-West",
+        "identificatie": "0363010012567295-0363200013027309",
+        "openbareruimte_id": "0363300003695537",
+        "waterschapsnaam": "Waterschap Amstel, Gooi en Vecht",
+        "provinciecode": "PV27",
+        "postcode": "1031KP",
+        "provincienaam": "Noord-Holland",
+        "centroide_ll": "POINT(4.90606196 52.38603468)",
+        "nummeraanduiding_id": "0363200013027309",
+        "waterschapscode": "11",
+        "adresseerbaarobject_id": "0363010012567295",
+        "huisnummer": 1225,
+        "provincieafkorting": "NH",
+        "centroide_rd": "POINT(122244.05 488795.074)",
+        "straatnaam": "Bercylaan",
+        "gekoppeld_appartement": [
+          "ASD07-K-11740-A-2",
+          "ASD07-K-11740-A-385"
+        ],
+        "score": 17.290295
+      }
+    ]
+  }
+}

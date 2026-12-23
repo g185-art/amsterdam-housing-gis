@@ -23,6 +23,8 @@ export function createAtlasMap(element,onSelect){
     const label=document.createElement('span');label.textContent=b.name;
     const status=b.signal==='confirmed'?t('confirmedListing'):b.signal==='hint'?t('leadCheck'):'';
     if(status)label.textContent+=' · '+status;
+    const precision={provider_map_pin:'mapProviderPin',official_address_reference:'mapAddressReference'}[b.locationPrecision];
+    if(precision)label.textContent+=' · '+t(precision);
     // Spread overlapping icons in pixels without changing source coordinates.
     const group=grouped.get(point.join(','));
     const offset=(group.indexOf(b)-(group.length-1)/2)*26;

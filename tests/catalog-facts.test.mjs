@@ -32,12 +32,12 @@ test('website client only fetches opt-in same-origin endpoint',async()=>{
  const d=await c.readCatalogFacts(base);assert.equal(calls[1],'https://test.invalid/api/catalog-facts');assert.equal(d.buildings.length,18);
 });
 
-test('review catalog separates historical rent from current and maps 16 fees and 43 conditional statements',()=>{
+test('review catalog separates historical rent from current and maps verified fees and 43 conditional statements',()=>{
  const rooms=Object.values(base.profiles).flatMap(p=>p.catalogRooms||[]);
  assert.equal(rooms.length,81);
  assert.equal(rooms.filter(r=>Number.isFinite(r.rent_min)).length,34);
  assert.equal(rooms.filter(r=>Number.isFinite(r.historical_rent_min)).length,27);
- assert.equal(rooms.filter(r=>Number.isFinite(r.service_cost_min)).length,16);
+ assert.equal(rooms.filter(r=>Number.isFinite(r.service_cost_min)).length,21);
  assert.equal(rooms.filter(r=>r.allowance_condition).length,43);
  const ndsm=base.profiles['se-ndsm'].catalogRooms;
  assert.equal(ndsm.length,17);
@@ -52,4 +52,36 @@ test('service cost and conditional allowance use exact sources; conflicting occu
   {building_id:'domain-diemen',room_id:r.id,field:'allowance_condition',value:'personal_conditions',source:r.allowance_source_url,checked_at:'2026-12-23T00:00:00Z'}
  ]},now).profiles['domain-diemen'].catalogRooms.find(x=>x.id===r.id);
  assert.equal(d.capacity,null);assert.equal(d.service_cost_min,250);assert.equal(d.allowance_condition,'personal_conditions');
+});
+
+test('lowest room price change updates directory/overview summary atomically',()=>{
+ const r=base.profiles['domain-south-east'].catalogRooms.find(x=>x.id.endsWith('1101569'));
+ const f={building_id:'domain-south-east',room_id:r.id,field:'rent_min',value:r.rent_min+10,source:r.rent_source_url||r.source_url,checked_at:'2026-12-23T00:00:00Z',rent_basis:r.rent_basis};
+ const d=mergeCatalogFacts(base,{version:1,facts:[f]},now),updated=d.profiles[f.building_id].catalogRooms.find(x=>x.id===r.id);
+ assert.equal(updated.rent_min,f.value);
+ assert.equal(d.buildings.find(b=>b.building_id===f.building_id).rent_min,Math.min(...d.profiles[f.building_id].catalogRooms.map(x=>x.rent_min)));
+ assert.equal(updated.rent_verified_at,f.checked_at);
+ assert.equal(d.profiles[f.building_id].catalogRentSummary.knownRooms,10);
+ assert.deepEqual(d.buildings.filter(b=>b.building_id!==f.building_id),base.buildings.filter(b=>b.building_id!==f.building_id));
+});
+test('historical prices require newer explicit dated range on canonical source; original historical evidence remains',()=>{
+ const r=base.profiles['se-ndsm'].catalogRooms.find(x=>x.historical_rent_min!=null&&x.rent_min==null);
+ assert.ok(r);
+ const f={building_id:'se-ndsm',room_id:r.id,source:r.rent_source_url||r.source_url,checked_at:'2026-12-23T00:00:00Z',rent_basis:'advertised_rent_excl_service_costs',effective_from:'2026-07-01'};
+ const lo={...f,field:'rent_min',value:910},hi={...f,field:'rent_max',value:980};
+ for(const facts of [[lo],[{...lo,effective_from:'2025-02-01'},{...hi,effective_from:'2025-02-01'}],[lo,{...hi,effective_from:'2026-08-01'}],[lo,{...hi,value:900}],[{...lo,rent_basis:undefined,effective_from:undefined},{...hi,rent_basis:undefined,effective_from:undefined}]]){
+   assert.equal(mergeCatalogFacts(base,{version:1,facts},now).profiles[f.building_id].catalogRooms.find(x=>x.id===r.id).rent_min,null);
+ }
+ const d=mergeCatalogFacts(base,{version:1,facts:[lo,hi]},now),rr=d.profiles[f.building_id].catalogRooms.find(x=>x.id===r.id);
+ assert.equal(rr.rent_min,910);assert.equal(rr.rent_max,980);assert.equal(rr.historical_rent_min,r.historical_rent_min);
+ assert.equal(rr.refreshedFacts.rent_min.effective_from,'2026-07-01');
+ assert.equal(d.buildings.find(b=>b.building_id===f.building_id).rent_min,910);
+});
+test('previously unknown prices require explicit basis; do not mix inclusive and base summaries',()=>{
+ const id='domain-south-east',b=structuredClone(base),r=b.profiles[id].catalogRooms[0];r.rent_min=null;r.rent_max=null;r.rent_basis=null;
+ const f={building_id:id,room_id:r.id,source:r.rent_source_url||r.source_url,field:'rent_min',value:750,checked_at:'2026-12-23T00:00:00Z'};
+ assert.equal(mergeCatalogFacts(b,{version:1,facts:[f]},now).profiles[id].catalogRooms[0].rent_min,null);
+ const d=mergeCatalogFacts(b,{version:1,facts:[{...f,rent_basis:'advertised_inclusive_starting_price'}]},now);
+ assert.equal(d.profiles[id].catalogRooms[0].rent_min,750);
+ assert.equal(d.buildings.find(x=>x.building_id===id).rent_min,null); // cannot compare mixed price bases
 });

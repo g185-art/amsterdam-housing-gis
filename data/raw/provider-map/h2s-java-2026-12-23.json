@@ -1,0 +1,12 @@
+{
+  "id": "codomo-java-map-pin",
+  "provider": "Codomo",
+  "property_id": "h2s-java",
+  "source_url": "https://codomo.eu/homes/nl/en/amsterdam/java",
+  "map_url": "https://www.google.com/maps/search/?api=1&query=52.377789,4.934935",
+  "checked_at": "2026-12-23",
+  "latitude": 52.377789,
+  "longitude": 4.934935,
+  "precision": "provider_map_pin",
+  "note": "Coordinates are explicitly published in the provider property page’s View on map hyperlink, not a BAG house number or unit location."
+}
