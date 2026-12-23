@@ -36,8 +36,10 @@ index.html
 local-bridge-content.js
 local-bridge.js
 manifest.json
+model/campuses.js
 model/data-contract-v0.js
 model/listing.js
+model/room-planner.js
 model/v0-client.js
 model/v0-projection.js
 model/v0-service.js

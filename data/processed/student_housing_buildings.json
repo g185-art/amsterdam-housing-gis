@@ -1432,7 +1432,13 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-2-bathroom-superior"
+          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-2-bathroom-superior",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 213.27,
+          "monthly_fee_max": 224.96,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-2-bathroom-superior"
         },
         {
           "id": "domain-south-east:type:1101758",
@@ -1456,7 +1462,13 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-apartment"
+          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-apartment",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 207.48,
+          "monthly_fee_max": 207.68,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/2-bedroom-apartment"
         },
         {
           "id": "domain-south-east:type:1101757",
@@ -1479,7 +1491,13 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_max"
-          ]
+          ],
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 212.38,
+          "monthly_fee_max": 212.38,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/1-bedroom-superior"
         },
         {
           "id": "domain-south-east:type:1101756",
@@ -1503,7 +1521,13 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/1-bedroom-apartment"
+          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/1-bedroom-apartment",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 195.68,
+          "monthly_fee_max": 207.48,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/1-bedroom-apartment"
         },
         {
           "id": "domain-south-east:type:1101762",
@@ -1529,7 +1553,7 @@
           ],
           "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/studio-suite",
           "rent_source_url": "https://www.thisisourdomain.nl/amsterdam-south-east/criteria",
-          "rent_verified_at": "2026-12-22"
+          "rent_verified_at": "2026-12-23"
         },
         {
           "id": "domain-south-east:type:1101761",
@@ -1552,7 +1576,13 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_max"
-          ]
+          ],
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 190.79,
+          "monthly_fee_max": 194.69,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-plus-studio-unfurnished"
         },
         {
           "id": "domain-south-east:type:1101569",
@@ -1576,7 +1606,13 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/standard-studio"
+          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/standard-studio",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 173.62,
+          "monthly_fee_max": 173.83,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/standard-studio"
         },
         {
           "id": "domain-south-east:type:1101571",
@@ -1600,7 +1636,13 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/superior-studio-amsterdam"
+          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/superior-studio-amsterdam",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 177.53,
+          "monthly_fee_max": 179.64,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/superior-studio-amsterdam"
         },
         {
           "id": "domain-south-east:type:1101572",
@@ -1624,7 +1666,13 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-studio-amsterdam"
+          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-studio-amsterdam",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 181.66,
+          "monthly_fee_max": 184.61,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-studio-amsterdam"
         },
         {
           "id": "domain-south-east:type:1101573",
@@ -1648,7 +1696,13 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-plus-studio-furnished"
+          "url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-plus-studio-furnished",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 181.66,
+          "monthly_fee_max": 184.36,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-south-east-apartments/executive-plus-studio-furnished"
         }
       ],
       "eligibility_summary": "不同房型适用不同入住条件；不是学生专属。"
@@ -1866,7 +1920,13 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-studio-diemen"
+          "url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-studio-diemen",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 192.0,
+          "monthly_fee_max": 192.0,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-studio-diemen"
         },
         {
           "id": "domain-diemen:type:1106316",
@@ -1890,7 +1950,14 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/executive-studio-diemen"
+          "url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/executive-studio-diemen",
+          "rent_source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/executive-studio-diemen",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 320.0,
+          "monthly_fee_max": 380.0,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/executive-studio-diemen"
         },
         {
           "id": "domain-diemen:type:1106317",
@@ -1914,7 +1981,13 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-plus-studio"
+          "url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-plus-studio",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 290.0,
+          "monthly_fee_max": 361.0,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/superior-plus-studio"
         },
         {
           "id": "domain-diemen:type:1106315",
@@ -1938,7 +2011,13 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-apartment-unfurnished"
+          "url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-apartment-unfurnished",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 248.0,
+          "monthly_fee_max": 361.0,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-apartment-unfurnished"
         },
         {
           "id": "domain-diemen:type:1106319",
@@ -1962,7 +2041,13 @@
           "missing_fields": [
             "rent_max"
           ],
-          "url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-furnished-apartment"
+          "url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-furnished-apartment",
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 280.0,
+          "monthly_fee_max": 380.0,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-furnished-apartment"
         },
         {
           "id": "domain-diemen:type:1106318",
@@ -1985,7 +2070,13 @@
           "verification_status": "VERIFIED",
           "missing_fields": [
             "rent_max"
-          ]
+          ],
+          "rent_verified_at": "2026-12-23",
+          "monthly_fee_min": 248.0,
+          "monthly_fee_max": 361.0,
+          "fee_scope": "room",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.thisisourdomain.nl/amsterdam-diemen-apartments/1-bedroom-loft"
         }
       ],
       "eligibility_summary": "当前官方订房页：Young Professional 合同最短 1 年、最长 5 年；所有公寓有收入要求。学生仅可申请 Superior Studio 1-person max.，并须有担保人；以官方资格审查为准。"
@@ -3079,7 +3170,10 @@
           ],
           "allowance_claim": true,
           "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
-          "allowance_verified_at": "2026-12-22"
+          "allowance_verified_at": "2026-12-22",
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/"
         },
         {
           "id": "xior-karspeldreef:type:33960",
@@ -3105,7 +3199,10 @@
           ],
           "allowance_claim": true,
           "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
-          "allowance_verified_at": "2026-12-22"
+          "allowance_verified_at": "2026-12-22",
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/"
         },
         {
           "id": "xior-karspeldreef:type:32251",
@@ -3131,7 +3228,10 @@
           ],
           "allowance_claim": true,
           "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/",
-          "allowance_verified_at": "2026-12-22"
+          "allowance_verified_at": "2026-12-22",
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/karspeldreef-student-accommodation/"
         }
       ],
       "eligibility_summary": "官方定位为学生住宿；每栋是否仅限学生尚未核实，请查看官网具体申请条件。"
@@ -3216,7 +3316,10 @@
           ],
           "allowance_claim": true,
           "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "allowance_verified_at": "2026-12-22"
+          "allowance_verified_at": "2026-12-22",
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/"
         },
         {
           "id": "xior-naritaweg:type:29893",
@@ -3243,7 +3346,10 @@
           ],
           "allowance_claim": true,
           "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "allowance_verified_at": "2026-12-22"
+          "allowance_verified_at": "2026-12-22",
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/"
         },
         {
           "id": "xior-naritaweg:type:33947",
@@ -3270,7 +3376,10 @@
           ],
           "allowance_claim": true,
           "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "allowance_verified_at": "2026-12-22"
+          "allowance_verified_at": "2026-12-22",
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/"
         },
         {
           "id": "xior-naritaweg:type:29891",
@@ -3297,7 +3406,10 @@
           ],
           "allowance_claim": true,
           "allowance_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/",
-          "allowance_verified_at": "2026-12-22"
+          "allowance_verified_at": "2026-12-22",
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/naritaweg-student-accommodation/"
         }
       ],
       "eligibility_summary": "官方定位为学生住宿；每栋是否仅限学生尚未核实，请查看官网具体申请条件。"
@@ -3379,7 +3491,10 @@
           "missing_fields": [
             "rent_max",
             "furnished"
-          ]
+          ],
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/"
         },
         {
           "id": "xior-brinktoren:type:comfy-plus-corner",
@@ -3403,7 +3518,10 @@
           "missing_fields": [
             "rent_max",
             "furnished"
-          ]
+          ],
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/"
         },
         {
           "id": "xior-brinktoren:type:deluxe",
@@ -3427,7 +3545,10 @@
           "missing_fields": [
             "rent_max",
             "furnished"
-          ]
+          ],
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/"
         },
         {
           "id": "xior-brinktoren:type:deluxe-plus-corner",
@@ -3451,7 +3572,10 @@
           "missing_fields": [
             "rent_max",
             "furnished"
-          ]
+          ],
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/"
         },
         {
           "id": "xior-brinktoren:type:deluxe-plus-corner-balcony",
@@ -3475,7 +3599,10 @@
           "missing_fields": [
             "rent_max",
             "furnished"
-          ]
+          ],
+          "fee_scope": "building",
+          "fee_checked_at": "2026-12-23",
+          "fee_source_url": "https://www.xiorstudenthousing.eu/netherlands/amsterdam/brinktoren-student-accommodation/"
         }
       ],
       "eligibility_summary": null

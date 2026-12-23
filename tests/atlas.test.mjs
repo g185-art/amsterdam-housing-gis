@@ -172,8 +172,8 @@ test('monthly estimates keep historical, variable, conflicting and inclusive cha
  assert.equal(filterBuildings(rows,{budgetCap:671.81}).length,0);
  assert.deepEqual(filterBuildings(rows,{budgetCap:834}).map(p=>p.id).sort(),['domain-south-east','se-amstel','se-zuidas']);
  const p=get('domain-diemen'),r=p.room_types[0];
- assert.equal(priceTrust(p,r,Date.parse(r.source_checked_at)),'published');
- assert.equal(priceTrust(p,r,Date.parse(r.source_checked_at)+91*86400000),'stale');
+ assert.equal(priceTrust(p,r,Date.parse(r.rent_verified_at || r.source_checked_at)),'published');
+ assert.equal(priceTrust(p,r,Date.parse(r.rent_verified_at || r.source_checked_at)+91*86400000),'stale');
  assert.equal(priceTrust(p,r,0),'unknown');
  for(const [id,status] of Object.entries({'se-amstel':'historical','social-west':'dynamic','xior-karspeldreef':'conflict','h2s-java':'unknown'}))
    assert.equal(priceTrust(get(id),get(id).room_types[0]),status);
