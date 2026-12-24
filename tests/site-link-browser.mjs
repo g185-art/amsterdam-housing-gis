@@ -41,8 +41,9 @@ try{
  await set('checked');
  await page.waitForFunction(()=>document.querySelectorAll('.room-card .device-check').length===1);
  assert.doesNotMatch(await page.locator('.room-card .device-check').innerText(),/Checking/);
- const success=page.locator('.building-heading time').first();
+ const success=page.locator('.building-heading .check-times time').first();
  await success.waitFor();
+ await page.locator('.building-heading .signal time').waitFor();
  const at=await popup.evaluate(async()=>(await chrome.storage.local.get('housingWatchV1')).housingWatchV1.sites.domain.lastGood);
  assert.equal(await success.getAttribute('datetime'),new Date(at).toISOString());
  assert.match(await success.innerText(),/\d+:\d+:\d+.*Amsterdam/);
@@ -51,7 +52,9 @@ try{
  assert.equal(await success.getAttribute('datetime'),new Date(at).toISOString());
  await set('paused');
  await page.locator('.building-heading .availability').filter({hasText:'Paused'}).waitFor();
- assert.equal(await page.locator('.building-heading time').count(),2);
+ assert.equal(await page.locator('.building-heading .check-times time').count(),2);
+ const times=await page.locator('.building-heading .check-times time').evaluateAll(nodes=>nodes.map(n=>Date.parse(n.dateTime)));
+ assert.equal(times[1]-times[0],90000);
  await popup.locator('#site-share').uncheck();
  await page.bringToFront();
  await page.waitForFunction(()=>!document.querySelector('.device-check'));
