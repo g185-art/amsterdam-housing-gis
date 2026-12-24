@@ -35,6 +35,31 @@ const profile=id=>catalog?.profiles[id]||{};
 const providerName=id=>catalog?.providers.find(p=>p.id===id)?.name||id;
 const buildingName=id=>buildings().find(b=>b.building_id===id)?.name||t('unresolved');
 const fact=(label,content)=>`<div class="fact"><dt>${esc(t(label))}</dt><dd>${esc(value(content))}</dd></div>`;
+// Once per homepage document. Navigation, filters and translations only repaint.
+let homeViews;
+function paintHomeViews(){
+ const badge=document.getElementById('home-views');
+ if(!badge||!homeViews)return;
+ badge.textContent=t('homeViews',{count:homeViews.toLocaleString(getLanguage())});
+ badge.hidden=false;
+}
+async function countHomepage(){
+ if(location.origin!=='https://amsterdam-housing-intelligence.housing-watch.workers.dev'||
+    !['/','/index.html'].includes(location.pathname)||route().page!=='explore'||
+    window.top!==window.self)return;
+ try{
+  const result=await fetch('/api/home-views',{method:'POST',credentials:'omit',referrerPolicy:'origin',
+   headers:{'X-AHI-View':'home'},signal:AbortSignal.timeout(5000)});
+  if(!result.ok)return;
+  const {total}=await result.json();
+  if(!Number.isSafeInteger(total)||total<1)return;
+  homeViews=total;
+  paintHomeViews();
+ }catch{/* Never retry a possibly committed view. The directory works independently. */}
+}
+if(document.prerendering)document.addEventListener('prerenderingchange',countHomepage,{once:true});
+else void countHomepage();
+
 function route(){const parts=location.hash.slice(1).split('/').filter(Boolean);let id=null;try{id=decodeURIComponent(parts[1]||'');}catch{}return {page:parts[0]||'explore',id};}
 function badge(status){return `<span class="badge ${esc(status?.toLowerCase()||'neutral')}">${esc(t(status||'noMonitor'))}</span>`;}
 const legacyPage=location.origin==='http://127.0.0.1:8765'&&location.pathname==='/'&&!document.body.dataset.publicSite;
@@ -328,6 +353,7 @@ function renderResults(reset=false){
  if(!filtered.some(b=>b.building_id===selectedId))selectedId=filtered[0]?.building_id||'';
  const list=document.getElementById('building-list');
  if(reset){listTop=0;atlasView=null;}
+ paintHomeViews();
  document.getElementById('result-count').textContent=t(filtered.length===1?'oneBuilding':'buildingCount',{count:filtered.length});
  list.innerHTML=filtered.length?filtered.map(b=>clue(b)).join('')+filtered.map(card).join(''):`<div class="empty-state"><h3>${esc(t('noResults'))}</h3><button type="button" id="clear-filters">${esc(t('clear'))}</button></div>`;
  if(document.body.dataset.publicSite)list.insertAdjacentHTML('beforeend',localAccess());
@@ -374,7 +400,7 @@ function renderAtlas(){
  </div>
  <div id="atlas-layout" class="atlas-layout" data-view="${view}">
  <section class="results-column">
- <div class="results-toolbar"><h1 id="result-count" aria-live="polite"></h1>
+ <div class="results-toolbar"><div><h1 id="result-count" aria-live="polite"></h1><span hidden id="home-views"></span></div>
  <details class="popover info" data-state="status"><summary>${esc(t('catalogPrice'))} <span aria-hidden="true">ⓘ</span></summary><div class="pop-card"><p>${esc(t('catalogOnly'))}</p><p>${esc(t('mapNote'))}</p><div id="status-slot"></div><a href="#/listings">${esc(t('feedLink'))}</a></div></details>
  <label class="sort">${icon('sort')}<select id="order" aria-label="${esc(t('sortLabel'))}">${options(['defaultOrder','rentOrder','nameOrder'],sortKey)}</select></label></div>
  <div id="building-list" class="building-list"></div></section>

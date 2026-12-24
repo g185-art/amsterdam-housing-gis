@@ -1,5 +1,6 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+ homeViews:['Homepage views · {count}','首页累计访问 {count} 次','Paginabezoeken · {count}'],
  noticeTitle:['Independent student project','独立学生项目声明','Onafhankelijk studentenproject'],
  noticeClose:['Close','关闭','Sluiten'],
  portfolioOnly:['Portfolio demo · monitoring off','作品集演示 · 监测已关闭','Portfolio · monitoring uit'],
@@ -16,9 +17,9 @@ export const messages={
   '可选监测在本机浏览器中运行。检查可能失败、过期或仅覆盖公告。没有结果不代表满租。请遵守供应商条款和访问限制。',
   'Optionele monitoring werkt in je browser. Controles kunnen mislukken, verouderen of alleen mededelingen tonen. Geen resultaat betekent niet dat alles verhuurd is. Respecteer de toegangsregels van de aanbieder.'],
  noticeData:[
-  'The extension stores history locally. When connected, the site can display a read-only summary. Visiting the site, loading street maps or opening provider pages sends network requests to the respective services.',
-  '扩展在本机保存历史。连接后网站可展示只读摘要。访问网站、加载街道地图或打开供应商网页时，会向相应服务发出网络请求。',
-  'De extensie bewaart de geschiedenis lokaal. Na koppeling kan de site een samenvatting tonen zonder schrijfrechten. Bij websitebezoek, straatkaarten en externe links ontvangt de betreffende dienst netwerkverzoeken.'],
+  'Opening or refreshing the homepage increments a shared counter. Only the total is stored by the counter. The extension stores history locally. When connected, the site can display a read-only summary. Visiting the site, loading street maps or opening provider pages sends network requests to the respective services.',
+  '每次打开或刷新首页，计数器仅累计总次数。扩展在本机保存历史。连接后网站可展示只读摘要。访问网站、加载街道地图或打开供应商网页时，会向相应服务发出网络请求。',
+  'De teller bewaart alleen het totale aantal keren dat de startpagina is geopend of vernieuwd. De extensie bewaart de geschiedenis lokaal. Na koppeling kan de site een samenvatting tonen zonder schrijfrechten. Bij websitebezoek, straatkaarten en externe links ontvangt de betreffende dienst netwerkverzoeken.'],
  noticeApplications:[
   'Apply only through official channels. AHI does not process applications, take payments or guarantee housing. Do not enter identity documents or bank details here.',
   '请仅通过官方渠道申请。AHI 不受理租房申请、不收款，也不保证获得住房。请勿在此填写证件或银行资料。',

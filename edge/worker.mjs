@@ -1,3 +1,5 @@
+import {recordHomeView} from "./home-views.mjs";
+export {HomepageViews} from "./home-views.mjs";
 import {publicView} from './shared-v0.mjs';
 import { serveFixtureTelemetry } from './fixture-telemetry.mjs';
 
@@ -6,6 +8,7 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-
 export default {
  async fetch(request, env) {
   const url = new URL(request.url);
+  if (url.pathname === '/api/home-views') return recordHomeView(request, env);
   const headers = {'Content-Security-Policy':policy, 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer'};
   if (url.pathname === '/api/monitoring') return serveFixtureTelemetry(request, env, headers);
   if (url.pathname === '/api/v0') {

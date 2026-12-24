@@ -56,3 +56,7 @@ storageState*.json
 # Never publish third-party page captures or unreviewed binary reports.
 /data/raw/live-audit-*/
 /outputs/Business-Report/*.docx
+
+# Local Cloudflare development and dry-run bundles
+/edge/.wrangler/
+/edge/work/
