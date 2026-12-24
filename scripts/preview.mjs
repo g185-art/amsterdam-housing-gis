@@ -26,6 +26,9 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
    res.writeHead(403).end();return;
   }
   if(req.url==='/api/lead'){
+   // A running preview can be rebuilt in another mode. Fail closed during builds.
+   const index=await readFile(join(dist,'index.html'),'utf8').catch(()=>'');
+   if(!index.includes('data-public-site="true"')||index.includes('data-portfolio="true"')){res.writeHead(404).end();return;}
    let result=null;
    try{result=signal(JSON.parse(await readFile(join(homedir(),'.ahi-minervahaven/status.json'),'utf8')));}catch{}
    res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(result));return;

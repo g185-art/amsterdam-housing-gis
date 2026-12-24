@@ -1,5 +1,32 @@
 // Website copy is centralized. Recorded source text remains verbatim, with provenance.
 export const messages={
+ noticeTitle:['Independent student project','独立学生项目声明','Onafhankelijk studentenproject'],
+ noticeClose:['Close','关闭','Sluiten'],
+ portfolioOnly:['Portfolio demo · monitoring off','作品集演示 · 监测已关闭','Portfolio · monitoring uit'],
+ noticeProject:[
+  'AHI is a free, non-commercial student project for education and portfolio use. No housing provider, university or the Municipality of Amsterdam operates, sponsors or endorses it.',
+  'AHI 是用于学习与作品展示的免费、非商业学生项目。我们与住房供应商、高校及阿姆斯特丹市政府没有隶属关系，项目未获这些机构赞助或背书。',
+  'AHI is een gratis, niet-commercieel studentenproject voor onderwijs en portfoliogebruik. Woningaanbieders, universiteiten en de gemeente Amsterdam beheren, sponsoren of onderschrijven AHI niet.'],
+ noticeFacts:[
+  'Check rent, fees, eligibility and availability with the provider before making a decision. Map pins may be approximate. AI illustrations may differ from the actual building.',
+  '租金、费用、申请资格和房源状态会变化，决定前请向供应商核实。地图位置可能为近似值，AI 示意图可能与实物有差异。',
+  'Controleer huur, kosten, voorwaarden en beschikbaarheid bij de aanbieder. Kaartlocaties zijn soms bij benadering. AI-impressies kunnen afwijken van de werkelijkheid.'],
+ noticeMonitoring:[
+  'Optional monitoring runs in your browser. Checks can fail, expire or cover only announcements. Missing results do not mean a building is full. Respect provider terms and access restrictions.',
+  '可选监测在本机浏览器中运行。检查可能失败、过期或仅覆盖公告。没有结果不代表满租。请遵守供应商条款和访问限制。',
+  'Optionele monitoring werkt in je browser. Controles kunnen mislukken, verouderen of alleen mededelingen tonen. Geen resultaat betekent niet dat alles verhuurd is. Respecteer de toegangsregels van de aanbieder.'],
+ noticeData:[
+  'The extension stores history locally. When connected, the site can display a read-only summary. Visiting the site, loading street maps or opening provider pages sends network requests to the respective services.',
+  '扩展在本机保存历史。连接后网站可展示只读摘要。访问网站、加载街道地图或打开供应商网页时，会向相应服务发出网络请求。',
+  'De extensie bewaart de geschiedenis lokaal. Na koppeling kan de site een samenvatting tonen zonder schrijfrechten. Bij websitebezoek, straatkaarten en externe links ontvangt de betreffende dienst netwerkverzoeken.'],
+ noticeApplications:[
+  'Apply only through official channels. AHI does not process applications, take payments or guarantee housing. Do not enter identity documents or bank details here.',
+  '请仅通过官方渠道申请。AHI 不受理租房申请、不收款，也不保证获得住房。请勿在此填写证件或银行资料。',
+  'Vraag woonruimte alleen aan via officiële kanalen. AHI verwerkt geen aanvragen of betalingen en garandeert geen woning. Deel hier geen identiteitsdocumenten of bankgegevens.'],
+ noticeRights:[
+  'Free access does not grant permission to reuse the code or data. Third-party images, maps and trademarks remain subject to their own terms.',
+  '免费访问不表示已获得复用代码或数据的授权。第三方图像、地图和商标适用各自的条款。',
+  'Gratis toegang geeft geen toestemming voor hergebruik van code of gegevens. Voor afbeeldingen, kaarten en merken van derden gelden eigen voorwaarden.'],
  shortMonitor:['Monitor','监测','Monitor'],
  mailPending:['Activation unconfirmed · check local settings','尚未确认启用，请查看本机设置','Activering onbevestigd · controleer lokale instellingen'],
  observedPrice:['Observed rent','观测租金','Gemelde huur'],

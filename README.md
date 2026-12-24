@@ -1,8 +1,38 @@
-# Amsterdam Student Housing Intelligence
+# Amsterdam Housing Intelligence (AHI)
 
-[打开 Amsterdam Housing Intelligence](https://amsterdam-housing-intelligence.housing-watch.workers.dev/) · [V1.0 安装、隐私与验收](docs/ahi-v1-release.md)
+[Explore the website](https://amsterdam-housing-intelligence.housing-watch.workers.dev/) · [Portfolio walkthrough](docs/academic-release.md) · [Team](docs/team-contributions.md) · [中文使用说明](#在自己的电脑上监测)
 
-当前由 Winston 独立维护。请先阅读 [单机 Alpha 运行与验收](docs/internal-alpha.md)。此前 [公共网站交付记录](docs/public-beta-foundation.md) 和 [协作记录](docs/team-next-sprint.md) 仅供追溯。
+Students looking for a room in Amsterdam often have to compare a monthly rent on one site with a location on another, then keep checking both for updates. AHI brings **18 residences** into one searchable map and directory in English, Simplified Chinese and Dutch. Students can compare indicative rents, inspect room types and follow official provider links to check eligibility and apply.
+
+![Directory and GIS map in the local academic build](screenshots/homepage.png)
+
+The site works without an account. The optional Chromium extension uses provider-specific parsers, a local history store and browser notifications. It distinguishes room listings from announcements and keeps failed or stale checks separate from confirmed availability. The directory contains 17 mapped locations and one entry without a verified point. The map does not guarantee a vacancy.
+
+**Independent student project.** Free to use. No affiliation with providers, universities or Amsterdam city government. The team is considering PolyForm Noncommercial 1.0.0 for original code. No project-wide licence has been granted yet. See [NOTICE](NOTICE), [privacy](docs/privacy-policy.md), [disclaimer](docs/disclaimer.md) and [limitations](docs/limitations.md).
+
+## Try the academic build
+
+Use Node.js 22.15+ or 24 and pnpm 10.17.1. Run from the repository root.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+node scripts/build-edge.mjs --portfolio
+node scripts/preview.mjs
+```
+
+Open [localhost](http://127.0.0.1:4187/) and compare buildings. Use **••• → Independent student project** to read the notice. This build omits the extension download and local status feed. No housing-provider account, database or API key is needed. Stop the preview with Ctrl+C.
+
+| Contributor | Work represented in the project |
+| --- | --- |
+| Winston Guo | V0 data contract, extension integration, website connection and history retention |
+| WAEt | Standalone website, desktop search, GIS interactions and pin tests |
+| RainyKyx | Housing validation and catalog research, including separate branch work |
+
+[Architecture](docs/architecture.md) · [Methodology](docs/data-methodology.md) · [Sources](docs/data-sources.md) · [Asset credits](docs/third-party-licenses.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## 使用与维护
+
+当前由 Winston 独立维护。作品集版用于浏览和演示，不含真实采集。以下为常规版本和历史开发说明，仅在来源条款允许时使用监测功能。[版本说明](docs/ahi-v1-release.md) · [历史运行记录](docs/internal-alpha.md)
 
 ## 在自己的电脑上监测
 

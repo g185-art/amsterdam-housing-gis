@@ -1,7 +1,8 @@
 // Reproducible extraction from captured official DOM. No network or invented facts.
 import fs from 'node:fs';import {parseHTML} from 'linkedom';
 import {providers} from '../outputs/Amsterdam-Housing-Watch/providers/index.js';
-const dir='data/raw/live-audit-2026-09-24/',path='data/processed/student_housing_buildings.json';
+const dir='work/private-captures/',path='data/processed/student_housing_buildings.json';
+if(!fs.existsSync(dir+'domain-dom.html'))throw Error('Private authorized captures required under work/private-captures/. Public builds use the committed catalog.');
 const dataset=JSON.parse(fs.readFileSync(path));const clean=globalThis.RentCafe.clean;
 const keys=['domain','domain-diemen','student-experience','xior-karspeldreef','xior-naritaweg'];
 const common=['allocation_mode','speed_sensitive','release_pattern','furnished_options','private_bathroom','private_kitchen','application_url','allocation_source_url','housing_source_url','rent_basis','service_cost_min','service_cost_max','service_cost_note','room_types','eligibility_summary'];

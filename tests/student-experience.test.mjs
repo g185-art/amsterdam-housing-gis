@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {DOMParser} from 'linkedom';
-import {readFileSync} from 'node:fs';
+import {studentPage} from './helpers/provider-markup.mjs';
 import '../outputs/Amsterdam-Housing-Watch/providers/index.js';
 import '../outputs/Amsterdam-Housing-Watch/providers/student-experience.js';
 const adapter=globalThis.HousingProviders['student-experience'];
@@ -44,8 +44,8 @@ test('Minervahaven marks conflicting or disabled booking signals as partial',()=
  }
 });
 
-test('archived Minervahaven page supplies a term catalog and one historical count observation',()=>{
- const html=readFileSync(new URL('../data/raw/live-audit-2026-09-24/student-experience-dom.html',import.meta.url),'utf8');
+test('synthetic Minervahaven page supplies a term catalog and one sample count observation',()=>{
+ const html=studentPage;
  const result=adapter.parse(new DOMParser().parseFromString(html,'text/html'));
  assert.equal(result.error,null);
  assert.deepEqual(result.academicTerms.map(term=>term.id),['1694','1665']);

@@ -18,3 +18,7 @@ Address evidence recorded in the repository on 2026-09-14:
 - `outputs/Amsterdam-Housing-Watch/gis/properties.js` (previous prototype's verified registry).
 
 The coordinates are BAG address reference points for property/contact locations. They do not locate individual units or imply that all rooms in the development are student-only or available. Repository verification date is preserved; no claim of a new 2026-09-23 provider/address recheck.
+
+## Publication boundary
+
+The September 2026 audit directory retains only dated summary counts and source links. Captured pages, provider scripts and FAQ text are excluded. The optional profile extractor reads separately authorised material from ignored `work/private-captures/` and writes private evidence there. Do not point it at test examples or use filesystem timestamps to claim a new source check. The public build uses the committed catalog.

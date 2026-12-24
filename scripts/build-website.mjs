@@ -42,11 +42,12 @@ if(process.argv.includes('--check')){
  for(const file of ['index.html','navigation.css','gis/budget.js','gis/spatial.js','model/campuses.js','model/room-planner.js','model/watch-mode.js',...['presentation.js','inter-license.txt','inter.woff2','amsterdam-base.png','ahi-social-v1.png','app.js','application-info.js','assistant-state.js','assistant-view.js','catalog.json','config.json','map.js','messages.js','site.css','property-photos.js'].map(f=>'website/'+f),'vendor/leaflet',...new Set(Object.values(propertyPhotos).flat().map(photo=>'website/photos/'+photo.file)),'model/website-client.js','model/data-contract-v0.js']){
   const to=path.join(destination,file);await fs.mkdir(path.dirname(to),{recursive:true});await fs.cp(path.join(source,file),to,{recursive:true});
  }
- await packageExtension(source,path.join(destination,'website/ahi-extension.zip'));
+ const portfolio=process.env.AHI_PORTFOLIO==='1';
+ if(!portfolio)await packageExtension(source,path.join(destination,'website/ahi-extension.zip'));
  const endpoint=process.env.WEBSITE_V0_ENDPOINT||null;
  if(endpoint){const relative=endpoint.startsWith('/')&&!endpoint.startsWith('//');const url=new URL(endpoint,'https://public.invalid');if((!relative&&url.protocol!=='https:')||url.username||url.password||url.search||url.hash)throw Error('Use a public HTTPS or same-origin V0 endpoint without credentials or query parameters');}
  await fs.writeFile(path.join(destination,'website/config.json'),JSON.stringify({v0Endpoint:endpoint,allowLocalExtension:false,subscriptionPortal})+'\n');
  const index=await fs.readFile(path.join(destination,'index.html'),'utf8');
- await fs.writeFile(path.join(destination,'index.html'),index.replace('<body>',process.env.AHI_DEVICE_SITE==='1'?'<body data-public-site="true" data-device-site="true">':'<body data-public-site="true">'));
+ await fs.writeFile(path.join(destination,'index.html'),index.replace('<body>',portfolio?'<body data-public-site="true" data-device-site="true" data-portfolio="true">':process.env.AHI_DEVICE_SITE==='1'?'<body data-public-site="true" data-device-site="true">':'<body data-public-site="true">'));
  console.log('Built standalone static website in work/website-dist (no server credentials or extension runtime).');
 }
