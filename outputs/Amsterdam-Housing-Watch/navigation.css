@@ -1,1 +1,29 @@
-.product-nav{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;min-width:0}.product-nav a{white-space:normal}.app-header{flex-wrap:wrap}
+@font-face{font-family:Inter;src:url("website/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+ --font:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;
+ --ink:#101010;--text:#161616;--muted:#606064;--paper:#f7f7f5;--surface:#fff;
+ --line:#e5e5e3;--edge:#b9b9b7;--accent:#ff5a00;--accent-text:#ac3900;
+ --focus:#b83d00;--success:#126136;--danger:#a12e1e;--warning:#794800;
+ --radius:8px;--small-radius:5px;--shadow:0 8px 32px #1515151a;--unit:4px;--gap:16px;--gutter:24px;
+ --header-height:64px;--control-height:44px
+}
+.product-nav,.site-header{
+ box-sizing:border-box;display:flex;align-items:center;gap:var(--gutter);background:var(--surface);color:var(--ink);
+ min-height:var(--header-height);padding:0 var(--gutter);border-bottom:1px solid var(--line);
+ font:600 15px/1.35 var(--font)
+}
+body>.product-nav{flex-wrap:wrap;margin:0;padding-block:8px;gap:8px 22px}
+body>.product-nav:before,.brand:before{
+ content:"";display:block;width:11px;height:34px;flex:none;
+ background:linear-gradient(45deg,transparent 36%,var(--accent) 36% 64%,transparent 64%),
+ linear-gradient(-45deg,transparent 36%,var(--accent) 36% 64%,transparent 64%);
+ background-size:11px 11px
+}
+body>.product-nav:before{content:"AHI";font:950 35px/.97 var(--font);letter-spacing:-2px;padding-left:17px;width:74px;box-sizing:border-box;background-repeat:repeat-y}
+body>.product-nav a,.site-header a{text-decoration:none;color:var(--ink);padding-block:10px}
+body>.product-nav a[aria-current],.site-header a[aria-current]{font-weight:750;box-shadow:inset 0 -3px var(--accent)}
+body>.product-nav a:hover,.site-header a:hover{color:var(--accent-text)}
+body>.product-nav :is(select,label){margin-left:auto;font:inherit;color:inherit;background:white}
+body :is(a,button,select,input,summary):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:899px){:root{--gutter:14px}body>.product-nav{font-size:13px;gap:4px 12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition-duration:0s!important}}

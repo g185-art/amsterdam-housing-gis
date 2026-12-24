@@ -19,20 +19,21 @@ try{
  // Deterministic test of external tile failure; markers/list must remain usable.
  await context.route('https://service.pdok.nl/**',r=>r.abort());
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.stack||e.message));
- await page.goto(address+'/');await page.waitForSelector('#listing-search');
+ await page.goto(address+'/');await page.waitForSelector('#search');
  await page.goto(address+'/#/atlas');await page.waitForSelector('.building-card');
  assert.equal(await page.locator('.building-card').count(),17);
- await page.locator('.hero-photo img').evaluate(image=>image.decode());
- assert.ok(await page.locator('.hero-photo img').evaluate(image=>image.naturalWidth>0));
+ await page.locator('.card-photo img').first().evaluate(image=>image.decode());
+ assert.ok(await page.locator('.card-photo img').first().evaluate(image=>image.naturalWidth>0));
  assert.equal(await page.locator('.building-card img').count(),3);
  assert.equal(await page.locator('.building-card figcaption a[href*="creativecommons"]').count(),3);
 
- for(const href of ['./','dashboard.html','gis.html','#/history','validation.html','dashboard.html#alerts'])assert.equal(await page.locator('#product-navigation a[href="'+href+'"]').count(),1);
+ for(const href of ['#/','dashboard.html','gis.html','#/history','validation.html','dashboard.html#alerts'])assert.equal(await page.locator('#navigation a[href="'+href+'"]').count(),1);
+ await page.click('#navigation summary');
  await page.locator('#navigation a[href="#/map"]').click();
- await page.waitForSelector(".atlas-map-route[data-view=map]");
+ await page.waitForSelector("#atlas-layout[data-view=map]");
 
  await page.waitForSelector('#atlas-map');
- assert.equal(await page.locator('#building-list').isVisible(),false);
+ assert.equal(await page.locator('#building-list').isVisible(),true);
  await page.locator('#navigation a[href="#/alerts"]').click();
  await page.waitForSelector('main a[href="dashboard.html#alerts"]');
  for(const id of ['domain-south-east','domain-diemen','se-minervahaven','xior-karspeldreef','xior-naritaweg']){
@@ -58,19 +59,25 @@ try{
  }
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.setViewportSize({width:1440,height:1000});
- await page.locator('#navigation a[href="#/atlas"]').click();
+ await page.locator('#navigation a[href="#/"]').click();
  await page.waitForSelector('.building-card');
  report.push('Unified Map and Alerts navigation and all five building details');
+ await page.click('[data-state=filters]>summary');
  await page.locator('#include-archived').check();assert.equal(await page.locator('.building-card').count(),18);
+ await page.click('.info summary');
  await page.waitForSelector('#connection.disconnected');
  assert.match(await page.locator('#connection').innerText(),/Live monitoring unavailable/);
  assert.equal(await page.locator('.leaflet-marker-icon').count(),17);
  await page.locator('#search').fill('Diemen');assert.equal(await page.locator('.building-card').count(),2);
+ await page.click('[data-state=filters]>summary');
  await page.locator('#include-archived').uncheck();assert.equal(await page.locator('.building-card').count(),1);
  await page.locator('#search').fill('zz-no-building');assert.equal(await page.locator('.building-card').count(),0);await page.locator('#clear-filters').click();
+ await page.click('[data-state=filters]>summary');
  await page.locator('#provider').selectOption('domain');assert.equal(await page.locator('.building-card').count(),2);
  await page.locator('#provider').selectOption('');
+ await page.keyboard.press('Escape');
  const marker=page.locator('.leaflet-marker-icon[title="OurDomain Amsterdam Diemen"]');await marker.click();
+ await page.locator('[data-building=domain-diemen][data-selected=true] h3 a').click();
  await page.waitForSelector('.room-card');assert.match(page.url(),/#\/buildings\/domain-diemen/);
  await page.locator('.skip-link').evaluate(n=>n.click());assert.match(page.url(),/#\/buildings\/domain-diemen/);
  assert.equal(await page.locator('.room-card').count(),6);assert.equal(await page.locator('.detail-section').count(),6);
@@ -78,9 +85,9 @@ try{
  const application=page.locator('.official-actions a').first();assert.match(await application.getAttribute('href'),/^https:/);
  await page.locator('[data-section="rooms"]').click();assert.match(page.url(),/#\/buildings\/domain-diemen/);
  await page.reload();await page.waitForSelector('.room-card');assert.match(await page.locator('h1').innerText(),/Diemen/);
- await page.locator('#language').selectOption('zh-CN');assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN');assert.equal(await page.locator('#navigation a').first().innerText(),'实时房源');
+ await page.locator('#language').selectOption('zh-CN');assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN');assert.equal(await page.locator('#navigation a').first().innerText(),'找房');
  await page.reload();await page.waitForSelector('.room-card');assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN');
- await page.locator('#language').selectOption('nl');assert.equal(await page.locator('#navigation a').first().innerText(),'Actuele woningen');await page.locator('#language').selectOption('en');
+ await page.locator('#language').selectOption('nl');assert.equal(await page.locator('#navigation a').first().innerText(),'Verkennen');await page.locator('#language').selectOption('en');
  await fs.mkdir(new URL('../work/website-verification/',import.meta.url),{recursive:true});
  await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:root+'work/website-verification/detail-desktop.png'});
  console.log('Acceptance stage complete');report.push('Offline catalog, archived filters, provider/search filters, markers, detail links, refresh, 3 languages and tile failure');
@@ -101,30 +108,34 @@ try{
  await page.goto(address+'/#/monitoring');await page.reload();await page.waitForSelector('#connection.connected');
  for(const status of ['verified','experimental','error','offline'])assert.ok(await page.locator('.badge.'+status).count()>0,status);
  assert.match(await page.locator('.monitor-building').filter({hasText:'South East'}).innerText(),/1 confirmed available/);
- await page.goto(address+'/#/history');await page.waitForSelector('.timeline li');assert.equal(await page.locator('.timeline li').count(),30);await page.locator('#load-more').click();assert.equal(await page.locator('.timeline li').count(),60);await page.locator('#load-more').click();assert.equal(await page.locator('.timeline li').count(),65);assert.equal(await page.locator('#load-more').count(),0);
- const building=response.history[0].building_id;await page.locator('#history-building').selectOption(building);assert.equal(await page.locator('.timeline li').count(),30);
+ await page.goto(address+'/#/history');await page.waitForSelector('.timeline tbody tr');assert.equal(await page.locator('.timeline tbody tr').count(),30);await page.locator('#load-more').click();assert.equal(await page.locator('.timeline tbody tr').count(),60);await page.locator('#load-more').click();assert.equal(await page.locator('.timeline tbody tr').count(),65);assert.equal(await page.locator('#load-more').count(),0);
+ const building=response.history[0].building_id;await page.locator('#history-building').selectOption(building);assert.equal(await page.locator('.timeline tbody tr').count(),30);
+ await page.click('#load-more');
+ assert.equal(await page.locator('.timeline tbody tr').count(),60);
  // A background read preserves expanded history and does not move the reader.
  await page.locator('.timeline details').first().evaluate(n=>{n.open=true;n.scrollIntoView();});
  const scroll=await page.evaluate(()=>window.scrollY);
  await page.evaluate(()=>document.getElementById('retry').click());await page.waitForSelector('#connection.connected');
+ assert.equal(await page.locator('.timeline tbody tr').count(),60);
  assert.equal(await page.locator('.timeline details').first().getAttribute('open'),'');
  assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-scroll)<2);
  // Partial live catalogs cannot erase the directory or its provenance.
  response={contractVersion:'0',buildings:[],monitorStatus:[],roomTypes:[],listings:[],history:[]};
  await page.goto(address+'/#/atlas');await page.locator('#search').fill('Diemen');
  await page.locator('#search').evaluate(n=>{n.focus();n.setSelectionRange(2,4);});
- await page.evaluate(()=>document.getElementById('retry').click());await page.waitForSelector('#connection.connected');
+ await page.evaluate(()=>document.getElementById('retry').click());await page.waitForSelector('#connection.connected',{state:'attached'});
  assert.equal(await page.locator('.building-card').count(),1);
  assert.deepEqual(await page.locator('#search').evaluate(n=>[n.value,n.selectionStart,n.selectionEnd,document.activeElement===n]),['Diemen',2,4,true]);
  await page.locator('#search').fill('');
  await page.locator('.leaflet-control-zoom-in').click();
  const scale=await page.locator('.leaflet-control-scale-line').innerText();
- await page.evaluate(()=>document.getElementById('retry').click());await page.waitForSelector('#connection.connected');
+ await page.evaluate(()=>document.getElementById('retry').click());await page.waitForSelector('#connection.connected',{state:'attached'});
  assert.equal(await page.locator('.building-card').count(),17);
  assert.equal(await page.locator('.leaflet-control-scale-line').innerText(),scale);
  report.push('Partial live catalog preserves static buildings; refresh preserves expanded history, scroll, search selection and map zoom');
  // A syntactically valid V0 snapshot may already be expired at the browser clock.
- response=websiteFixture(Date.now()-600000);await page.locator('#retry').click();await page.waitForSelector('#connection.connected');
+ await page.click('.info summary');
+ response=websiteFixture(Date.now()-600000);await page.locator('#retry').click();await page.waitForSelector('#connection.connected',{state:'attached'});
  await page.goto(address+'/#/monitoring');await page.waitForSelector('.monitor-building');
  assert.match(await page.locator('.monitor-building').filter({hasText:'South East'}).innerText(),/Current availability unknown/);
  assert.ok(await page.locator('.warning').count()>0);
@@ -137,6 +148,16 @@ try{
  await recovery.route('**/website/catalog.json',async r=>failed?r.fulfill({status:503,body:'Unavailable'}):r.continue());
  await recovery.goto(address+'/#/atlas');await recovery.waitForSelector('#catalog-retry');failed=false;await recovery.locator('#catalog-retry').click();await recovery.waitForSelector('.building-card');assert.equal(await recovery.locator('.building-card').count(),17);
  console.log('Acceptance stage complete');report.push('Static catalog load failure and retry recovery');
+ const noMap=await context.newPage();
+ await noMap.route('**/vendor/leaflet/leaflet.js',r=>r.abort());
+ await noMap.goto(address+'/#/');
+ await noMap.waitForSelector('#map-warning');
+ await noMap.fill('#search','Diemen');
+ assert.equal(await noMap.locator('.building-card').count(),1);
+ await noMap.goto(address+'/#/listings');
+ await noMap.waitForSelector('#listing-search');
+ await noMap.waitForSelector('#map-warning');
+ await noMap.close();
  const build=spawnSync(process.execPath,['scripts/build-website.mjs'],{cwd:root,encoding:'utf8'});assert.equal(build.status,0,build.stderr);
  const dist=path.join(root,'work/website-dist');
  staticServer=http.createServer(async(req,res)=>{
@@ -152,7 +173,7 @@ try{
  await deployed.reload();await deployed.waitForSelector('#connection.disconnected');assert.equal(await deployed.locator('.room-card').count(),6);
  assert.equal((await deployed.request.get(deployment+'manifest.json')).status(),404);
  assert.equal((await deployed.request.get(deployment+'providers/registry.js')).status(),404);
- assert.equal(await deployed.locator('#navigation a[href="#/application"]').count(),0);
+ assert.equal(await deployed.locator('#navigation a[href="#/application"]').count(),1);
  assert.equal(await deployed.locator('#navigation a[href="#/alerts"]').count(),1);
  await deployed.locator('#navigation a[href="#/alerts"]').click();
  await deployed.waitForSelector('main h1:text-is("Alerts")');
@@ -263,8 +284,8 @@ try{
  publicV0.on('pageerror',e=>errors.push(e.stack||e.message));
  await publicV0.goto(origin+'/#/history');
  await publicV0.waitForSelector('#connection.connected');
- await publicV0.waitForSelector('.timeline li');
- await publicV0.goto(origin+"/#/");
+ await publicV0.waitForSelector('.timeline tbody tr');
+ await publicV0.goto(origin+"/#/listings");
  await publicV0.waitForSelector(".discovery-row");
  await publicV0.waitForSelector("#discovery-map .leaflet-marker-icon");
  await publicV0.locator("#discovery-map-toggle").click();
@@ -286,11 +307,12 @@ try{
  assert.equal(await publicV0.locator('#assistant-maxRentEur').inputValue(),'999.50');
  await publicV0.locator('#assistant-form button[type=submit]').click();
  await publicV0.locator('#navigation a[href="#/history"]').click();
- await publicV0.waitForSelector('.timeline li');
+ await publicV0.waitForSelector('.timeline tbody tr');
+ await publicV0.click('#navigation summary');
  await publicV0.locator('#navigation a[href="#/map"]').click();
  await publicV0.waitForSelector('.leaflet-marker-icon');
  for(const route of ['/dashboard.html','/validation.html','/local-bridge.js','/model/v0-client.js','/api/health'])assert.equal((await publicV0.request.get(origin+route)).status(),404);
- await publicV0.goto(origin+"/#/");
+ await publicV0.goto(origin+"/#/listings");
  await publicV0.waitForSelector(".discovery-row");
  await publicV0.waitForSelector("#discovery-map .leaflet-marker-icon");
  await publicV0.locator("#discovery-map-toggle").click();
@@ -298,7 +320,7 @@ try{
  await publicV0.locator("#discovery-map-toggle").click();
  await publicV0.waitForSelector("#discovery-map .leaflet-marker-icon");
  apiDown=true;
- await publicV0.goto(origin+'/#/');
+ await publicV0.goto(origin+'/#/listings');
  await publicV0.locator('#retry').click();
  await publicV0.waitForSelector('#connection.disconnected');
  await publicV0.waitForSelector('#discovery-results .empty-state');

@@ -29,7 +29,7 @@ export function createAssistant({main,esc,link,guidance,storage=()=>globalThis.l
    return `<label for="assistant-${key}">${esc(t('assistant_'+key))}<input id="assistant-${key}" name="${key}" type="text" inputmode="decimal" maxlength="16" aria-describedby="assistant-budget-note" value="${esc(draft[key])}"></label>`;
   };
   main.innerHTML=`<section class="page-heading"><h1>${esc(t('assistantTitle'))}</h1><p>${esc(t('assistantLocal'))}</p></section>
-  <form id="assistant-form" class="assistant-form">
+  <p class="steps">${esc(t('prepareSteps'))}</p><form id="assistant-form" class="assistant-form">
    <fieldset><legend>${esc(t('assistantTargets'))}</legend>
    <div class="assistant-targets">${targetIds.map(id=>`<label><input type="checkbox" name="building" value="${id}"${selectedTarget(draft,id)?' checked':''}> <span>${esc(name(id))}${draft.targets[id]?.paused?` <small>(${esc(t('assistantPaused'))})</small>`:''}</span></label>`).join('')}</div></fieldset>
    <div class="assistant-preferences">${moneyField('maxRentEur')}${moneyField('maxFeeEur')}
@@ -55,6 +55,7 @@ export function createAssistant({main,esc,link,guidance,storage=()=>globalThis.l
     return `<section class="detail-section assistant-card" data-target="${id}"><h2>${esc(name(id))}</h2>
      <p class="availability">${esc(availability(id))}</p>
      ${rooms.length?`<label for="assistant-room-${id}">${esc(t('assistantRoom'))}<select id="assistant-room-${id}" data-room>${select([['',t('assistantNoRoom')],...rooms.map(r=>[r.id,r.name])],target.roomTypeId??'')}</select></label><p class="small">${esc(t('assistantRoomNote'))}</p>`:''}
+     <div class="task-progress"><progress aria-label="${esc(t('assistantChecklist'))}" max="${Object.keys(checklist).length}" value="${target.completed.length}"></progress><span>${esc(t('progressCount',{count:target.completed.length,total:Object.keys(checklist).length}))}</span></div>
      <fieldset><legend>${esc(t('assistantChecklist'))}</legend><p class="small">${esc(t('assistantChecklistNote'))}</p>
      ${Object.entries(checklist).map(([key,field])=>`<div class="assistant-item"><label><input type="checkbox" data-item="${key}"${target.completed.includes(key)?' checked':''}> ${esc(t('assistantItem_'+key))}</label>${fieldEvidence(id,field)}</div>`).join('')}</fieldset>
      <label for="assistant-progress-${id}">${esc(t('assistantProgress'))}<select id="assistant-progress-${id}" data-progress>${select(progressStates.map(s=>[s,t('assistantProgress_'+s)]),target.progress)}</select></label>
@@ -76,7 +77,11 @@ export function createAssistant({main,esc,link,guidance,storage=()=>globalThis.l
     renderCards();
    }else if(card){
     const target=draft.targets[card.dataset.target];
-    if(el.hasAttribute('data-item'))target.completed=[...card.querySelectorAll('[data-item]:checked')].map(n=>n.dataset.item);
+    if(el.hasAttribute('data-item')){
+     target.completed=[...card.querySelectorAll('[data-item]:checked')].map(n=>n.dataset.item);
+     card.querySelector('progress').value=target.completed.length;
+     card.querySelector('.task-progress span').textContent=t('progressCount',{count:target.completed.length,total:Object.keys(checklist).length});
+    }
     if(el.hasAttribute('data-room'))target.roomTypeId=el.value||null;
     if(el.hasAttribute('data-progress'))target.progress=el.value;
    }else if(el.name==='mode'){draft.mode=el.value;modeNote();}

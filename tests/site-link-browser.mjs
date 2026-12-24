@@ -36,7 +36,7 @@ try{
   await chrome.storage.local.set({housingWatchV1:{enabled:true,settings:{targetIds:['domain'],interval:60},sites:{domain:site},events:[]}});
  },phase);
  await set('pending');
- await page.locator('.directory a[href="#/buildings/domain-south-east"]').filter({hasText:'Checking…'}).click();
+ await page.locator('.building-card[data-building=domain-south-east]').filter({hasText:'Checking…'}).locator("h3 a").click();
  await page.locator('.room-card .device-check').first().waitFor();
  await set('checked');
  await page.waitForFunction(()=>document.querySelectorAll('.room-card .device-check').length===1);

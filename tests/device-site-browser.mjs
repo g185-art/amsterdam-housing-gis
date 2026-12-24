@@ -12,7 +12,7 @@ try{
  page.on('request',req=>{if(req.url().startsWith(origin+'/api/'))api.push(req.url());});
  await page.goto(origin+'/');
  await page.waitForSelector('body[data-device-site] #get-extension');
- assert.equal(await page.locator('.directory a').count(),18);
+ assert.equal(await page.locator('.building-card').count(),18);
  const href=await page.locator('#get-extension').getAttribute('href');
  const download=await page.request.get(new URL(href,page.url()).href);
  assert.equal(download.status(),200);
