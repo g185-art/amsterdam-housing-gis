@@ -1,13 +1,13 @@
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {parseHTML} from 'linkedom';
+import test from 'node:test';import assert from 'node:assert/strict';import {examples,unitPage} from './helpers/provider-markup.mjs';import {parseHTML} from 'linkedom';
 import {providers} from '../outputs/Amsterdam-Housing-Watch/providers/index.js';
-const dir='data/raw/live-audit-2026-09-24/';const doc=name=>parseHTML(fs.readFileSync(dir+name,'utf8')).document;
-test('current official snapshots expose all published types and never template units',()=>{
+const doc=name=>parseHTML(examples[name]).document;
+test('synthetic pages expose all fixture types and never template units',()=>{
  for(const [id,n] of [['domain',10],['domain-diemen',6],['student-experience',1],['xior-karspeldreef',3],['xior-naritaweg',4]]){
  const r=providers[id].parse(doc(id+'-dom.html'));assert.equal(r.error,null,id);assert.equal(r.plans.filter(p=>!p.entityType||p.entityType==='floorplan').length,n,id);
  if(id.startsWith('xior'))assert.ok(r.plans.every(p=>p.status==='unavailable'&&!p.providerListingId));
  }
 });
-test('real Diemen unit has native identity, observed price/area and no fabricated date',()=>{
+test('synthetic Diemen unit has native identity, observed price/area and no fabricated date',()=>{
  const a=providers['domain-diemen'];const plans=a.parseUnits(doc('domain-diemen-units-dom.html'),{sourceId:'1106316',name:'Executive Studio | Furnished'},a.url.replace('floorplans','availableunits'));
  assert.equal(plans.length,1);const l=a.normalize(plans[0],Date.now());assert.equal(l.entity_type,'unit');assert.equal(l.provider_listing_id,'211038');assert.equal(l.room_number,'6802');assert.equal(l.rent,1399);assert.equal(l.size_m2,33.78);assert.equal(l.available_from,null);
 });
@@ -56,7 +56,7 @@ test('OD unit enrichment preserves good types on network/malformed responses and
  });
  assert.equal(denied.error,'verification');assert.equal(denied.requests.length,1);
  assert.equal(denied.requests[0].http_status,403);assert.deepEqual(denied.plans,[]);
- const good=await a.enrich(null,r,async()=>({ok:true,status:200,text:async()=>fs.readFileSync(dir+'domain-diemen-units-dom.html','utf8')}));
+ const good=await a.enrich(null,r,async()=>({ok:true,status:200,text:async()=>unitPage}));
  assert.equal(good.partial,false);assert.equal(good.plans.filter(p=>p.entityType==='unit').length,1);assert.equal(good.requests[0].http_status,200);
  const bad=await a.enrich(null,r,async()=>({ok:false,status:503}));assert.equal(bad.partial,true);assert.equal(bad.requests.length,1);assert.equal(bad.requests[0].http_status,503);assert.ok(!bad.complete_unit_types.includes('1106316'));
  const broken=await a.enrich(null,r,async()=>({ok:true,status:200,text:async()=>'<html>layout changed</html>'}));assert.equal(broken.partial,true);assert.equal(diagnostics(broken).available_units,null);

@@ -52,3 +52,7 @@ storageState*.json
 /tmp-exports/
 /temporary-exports/
 *.zip
+
+# Never publish third-party page captures or unreviewed binary reports.
+/data/raw/live-audit-*/
+/outputs/Business-Report/*.docx

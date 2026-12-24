@@ -7,6 +7,7 @@ import {applicationFields,applicationInformation,applicationStatus} from './appl
 import {createWebsiteClient,buildingAvailability,freshMonitor,websiteBuildings} from '../model/website-client.js';
 import {t,getLanguage,setLanguage,date,price,money} from './messages.js';
 import {createAtlasMap} from './map.js';
+const portfolio=document.body.dataset.portfolio==='true';
 const deviceSite=document.body.dataset.deviceSite==='true';
 const extensionPage=location.protocol==='chrome-extension:';
 const client=createWebsiteClient(),main=document.getElementById('main');
@@ -85,6 +86,7 @@ function checkTimes(id){
    (row.lastCheck&&row.lastCheck!==row.lastSuccess?'<br>'+renderTime('lastCheck',row.lastCheck):'')+'</small>';
 }
 function deviceHint(id){
+ if(portfolio)return t('portfolioOnly');
  if(!supported(id))return t('staticOnly');
  return t(!pairing?'installMissing':!pairing.linked?'watchReady':!pairing.enabled?'watchIdle':'notSelected');
 }
@@ -107,7 +109,7 @@ function updatePairing(next){
  if(expiry?.length)phaseTimer=setTimeout(()=>{if(catalog)renderPreservingView();},Math.min(...expiry)-now+1);
  if(changed&&catalog)renderPreservingView();
 }
-if(document.body.dataset.publicSite){
+if(!portfolio&&document.body.dataset.publicSite){
  window.addEventListener('message',e=>{
   const data=e.data;
   if(e.source!==window||e.origin!==location.origin||data?.channel!=='ahi-site-status-1'||typeof data.linked!=='boolean')return;
@@ -138,12 +140,21 @@ function navigation(){
  `<a class="monitor-link" href="#/monitoring" ${page==='monitoring'?'aria-current="page"':''}>${icon('pulse')}${esc(t('shortMonitor'))}</a>
  ${publicSite?'':`<a href="validation.html">${icon('shield')}${esc(t('navValidation'))}</a>`}
  <details class="popover menu" data-state="tools"><summary aria-label="${esc(t('tools'))}">•••</summary>
- <div class="pop-card"><a href="#/listings">${esc(t('feedLink'))}</a><a href="#/map">${esc(t('map'))}</a>
+ <div class="pop-card"><button type="button" data-notice>${esc(t('noticeTitle'))}</button><a href="#/listings">${esc(t('feedLink'))}</a><a href="#/map">${esc(t('map'))}</a>
  ${publicSite?'':`<a href="dashboard.html">${esc(t('navMonitor'))}</a><a href="gis.html">${esc(t('navGis'))}</a>
  <a href="history.html">${esc(t('localExport'))}</a><a href="dashboard.html#alerts">${esc(t('localSettings'))}</a>`}</div></details>`;
  document.querySelector('.language-icon').innerHTML=icon('globe');
 
- document.getElementById('footer').textContent=t('footer');
+ const notice=document.getElementById('project-notice');
+ notice.innerHTML=`<h2 id="notice-title">${esc(t('noticeTitle'))}</h2>
+  ${['noticeProject','noticeFacts','noticeMonitoring','noticeData','noticeApplications','noticeRights'].map(key=>'<p>'+esc(t(key))+'</p>').join('')}
+  <form method="dialog"><button class="button primary">${esc(t('noticeClose'))}</button></form>`;
+ document.getElementById('footer').innerHTML=esc(t('footer'))+' · <button type="button" data-notice>'+esc(t('noticeTitle'))+'</button>';
+ for(const button of document.querySelectorAll('[data-notice]'))button.onclick=()=>{
+  const panel=button.closest('details');
+  if(panel){panel.open=false;panel.querySelector('summary').focus();}
+  notice.showModal();
+ };
  const status=document.getElementById('connection');
  let label=connection;
  if(connection==='disconnected'&&document.body.dataset.publicSite)label=document.body.dataset.preview?(activeLead()?'previewSignal':'previewLeadOnly'):'sharedError';
@@ -514,6 +525,7 @@ function localNotices(){
  }).join('');
 }
 function localAccess(){
+ if(portfolio)return '<p class="local-access">'+esc(t('portfolioOnly'))+'</p>';
  if(legacyPage)return samplePanel();
  if(extensionPage)return `<p class="local-access"><a class="button" href="dashboard.html#monitor">${esc(t('localManage'))}</a></p>${localNotices()}`;
  if(!document.body.dataset.publicSite)return '';

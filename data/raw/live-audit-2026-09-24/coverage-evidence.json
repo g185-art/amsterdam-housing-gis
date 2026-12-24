@@ -5,7 +5,6 @@
     "captured_at": "2026-09-24T15:07:30.800Z",
     "room_types_published": 10,
     "available_room_types": 0,
-    "evidence_file": "data/raw/live-audit-2026-09-24/domain-dom.html",
     "http_status": null,
     "transport": "browser DOM after official page flow",
     "unit_available_state": "NOT_EXPOSED_IN_CAPTURE"
@@ -16,7 +15,6 @@
     "captured_at": "2026-09-24T15:07:17.435Z",
     "room_types_published": 6,
     "available_room_types": 1,
-    "evidence_file": "data/raw/live-audit-2026-09-24/domain-diemen-dom.html",
     "http_status": null,
     "transport": "browser DOM after official page flow",
     "unit_available_state": "VERIFIED"
@@ -27,7 +25,6 @@
     "captured_at": "2026-09-24T15:08:26.469Z",
     "room_types_published": 1,
     "available_room_types": 1,
-    "evidence_file": "data/raw/live-audit-2026-09-24/student-experience-dom.html",
     "http_status": null,
     "transport": "browser DOM after official page flow",
     "unit_available_state": "NOT_EXPOSED_IN_CAPTURE"
@@ -38,7 +35,6 @@
     "captured_at": "2026-09-24T15:05:39.522Z",
     "room_types_published": 3,
     "available_room_types": 0,
-    "evidence_file": "data/raw/live-audit-2026-09-24/xior-karspeldreef-dom.html",
     "http_status": null,
     "transport": "browser DOM after official page flow",
     "unit_available_state": "UNVERIFIED"
@@ -49,7 +45,6 @@
     "captured_at": "2026-09-24T15:06:46.897Z",
     "room_types_published": 4,
     "available_room_types": 0,
-    "evidence_file": "data/raw/live-audit-2026-09-24/xior-naritaweg-dom.html",
     "http_status": null,
     "transport": "browser DOM after official page flow",
     "unit_available_state": "UNVERIFIED"

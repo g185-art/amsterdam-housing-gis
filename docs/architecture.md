@@ -1,4 +1,30 @@
-# 架构、数据契约与 GIS 迁移边界
+# AHI architecture
+
+The academic build follows the top path. Website assets are copied from an explicit allowlist. Its preview rejects the private lead endpoint and its browser ignores extension messages. The device path requires a separate build, installation, permitted source access and explicit local start.
+
+```mermaid
+flowchart TD
+  Facts[Curated facts and geocoded addresses] --> Build[Validated catalog projection]
+  Media[Maps and credited media] --> Build
+  Build --> Site[Trilingual directory and GIS]
+  Site -->|User follows link| Official[Provider website]
+  subgraph Device [Optional Chromium profile]
+    Select[User selects targets] --> Schedule[Alarms and dedicated tabs]
+    Schedule -->|Read only| Adapter[Content scripts and provider adapters]
+    Adapter --> Validate{Source and completeness}
+    Validate -->|Blocked| Pause[Pause affected target]
+    Validate -->|Valid| Normalize[Canonical IDs and observation time]
+    Normalize --> History[Local storage and history reducer]
+    History --> Alerts[Local browser alerts]
+    History --> Summary[Read-only summary with freshness]
+  end
+  Summary -. User enables pairing in device build .-> Site
+```
+
+Shared cloud collectors, mail delivery and optional development bridges are outside the academic build. A browser profile is not a server archive.
+
+## Earlier implementation notes
+
 
 ## 实际运行流
 
