@@ -23,3 +23,7 @@ Build the portfolio **after** test suites that regenerate the website. With the 
 ## Publication status
 
 Original code is available under [PolyForm Noncommercial 1.0.0](../LICENSE). See the [scope of consent](licensing/consent.md) and [asset credits](third-party-licenses.md).
+
+## Hosted site after the release
+
+For the hosted site build with `node scripts/build-edge.mjs --portfolio --local-status`. This adds opt-in read-only display from an existing extension in the same profile. It keeps the download and local lead endpoint disabled. To test without contacting providers, start `node scripts/preview.mjs` and run `node tests/site-link-browser.mjs --linked-portfolio` in a second terminal. The original release tag and offline build remain unchanged.
