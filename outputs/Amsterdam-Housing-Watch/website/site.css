@@ -262,3 +262,4 @@ progress{max-width:100%;accent-color:var(--accent)}
 #project-notice h2{margin-top:0}
 #footer [data-notice]{text-decoration:underline;color:inherit}
 .menu [data-notice]{text-align:left;padding:10px;font:inherit;white-space:normal}
+#home-views{font-size:12px;line-height:1.5;font-weight:500;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}

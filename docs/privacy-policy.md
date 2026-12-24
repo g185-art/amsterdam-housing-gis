@@ -7,3 +7,5 @@
 **Network.** The hosted site uses Cloudflare. Loading the street layer contacts PDOK. Provider links and optional local monitoring contact the selected providers, who may receive IP addresses, browser metadata and session cookies under their own policies. AHI does not set retention periods for external services. The academic build omits the extension ZIP and ignores browser pairing messages.
 
 **Safety.** Do not enter identification documents, bank details or passwords into AHI. Apply and pay only through verified official channels. Report privacy concerns through [SECURITY.md](../SECURITY.md). No contact details should be posted in public issues.
+
+**Homepage views.** The hosted homepage requests a single increment on opening or refreshing. The counter stores one running total and does not store IPs, cookies, visit times, identifiers or browsing histories. Network processing by the host still applies. Changing filters, language or in-page routes does not count. This is a page view counter, not a measure of unique people. Blocked requests, automation and network failures can affect accuracy. Counts begin at deployment.

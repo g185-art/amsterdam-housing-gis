@@ -6,7 +6,7 @@ preview_urls = false
 
 [assets]
 directory = "../work/website-dist"
-run_worker_first = ["/api/v0", "/api/monitoring"]
+run_worker_first = ["/api/home-views", "/api/v0", "/api/monitoring"]
 not_found_handling = "none"
 
 [[kv_namespaces]]
@@ -16,3 +16,11 @@ id = "145fe41fcbe64585a5540688deb1f724"
 [[kv_namespaces]]
 binding = "PUBLIC_SNAPSHOT"
 id = "d7ddcd005d984ee8b3921b334662a1ee"
+
+[[durable_objects.bindings]]
+name = "HOME_VIEWS"
+class_name = "HomepageViews"
+
+[[migrations]]
+tag = "home-views-v1"
+new_sqlite_classes = ["HomepageViews"]
