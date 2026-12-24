@@ -1,8 +1,24 @@
+import {t} from '../i18n/index.js';
+import {localPage} from '../local-bridge.js';
 import {readV0,readValidationSnapshot,runValidationNow} from '../model/v0-client.js';
 import {inspectV0} from './model.js';
-const $=id=>document.getElementById(id),text=value=>value==null||value===''?'Not verified':String(value);
+// The standalone validation reader can run without the translation module.
+const copy=(key,params)=>typeof t==='function'?t(key,params):key;
+const verdict=label=>copy(({
+ 'AVAILABLE':'vAvailable','UNAVAILABLE':'vUnavailable',
+ 'CHECK AVAILABILITY IN OFFICIAL':'vCheckOfficial',
+ 'CHECK AVAILABILITY IN MONITOR':'vCheckMonitor'
+})[label]||'vNeed');
+function evidence(value){
+ const td=cell(null),details=document.createElement('details'),summary=document.createElement('summary');
+ summary.textContent=copy('vTechnical');
+ details.append(summary,document.createTextNode(text(value)));
+ td.replaceChildren(details);
+ return td;
+}
+const $=id=>document.getElementById(id),text=value=>value==null||value===''?copy('UNVERIFIED'):String(value);
 function cell(value){const td=document.createElement('td');td.textContent=text(value);return td;}
-function linkCell(value){const td=document.createElement('td');if(value){const a=document.createElement('a');a.href=value;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Official source';td.append(a);}else td.textContent='Not verified';return td;}
+function linkCell(value){const td=document.createElement('td');if(value){const a=document.createElement('a');a.href=value;a.target='_blank';a.rel='noopener noreferrer';a.textContent=copy('vSource');td.append(a);}else td.textContent=copy('UNVERIFIED');return td;}
 function row(values){const tr=document.createElement('tr');for(const value of values)tr.append(value instanceof Node?value:cell(value));return tr;}
 function renderV0(data,snapshot){
  const activeIds=new Set((snapshot?.targets||[]).map(t=>t.monitor_id).filter(Boolean));
@@ -12,7 +28,7 @@ function renderV0(data,snapshot){
  const roomTypes=data.roomTypes.filter(room=>buildingIds.has(room.building_id));
  const listings=data.listings.filter(l=>activeIds.has(l.monitor_id));
  const history=data.history.filter(e=>activeIds.has(e.monitor_id));
- $('monitors').replaceChildren(...monitors.map(m=>{const status=cell(m.status);status.className='status '+String(m.status||'').toLowerCase();return row([m.monitor_id,m.provider,status,text(m.last_checked),text(m.last_success),linkCell(m.source_url)]);}));
+ $('monitors').replaceChildren(...monitors.map(m=>{const status=cell(copy(({EXPERIMENTAL:'vExperimental',ERROR:'vError',OFFLINE:'vOffline'})[m.status]||m.status));status.className='status '+String(m.status||'').toLowerCase();return row([m.monitor_id,m.provider,status,date(m.last_checked),date(m.last_success),linkCell(m.source_url)]);}));
  $('buildings').replaceChildren(...buildings.map(b=>row([b.name,b.provider,b.building_id,b.address,linkCell(b.source_url)])));
  const buildingNames=new Map(buildings.map(b=>[b.building_id,b.name]));
  const availableRows=[];
@@ -27,18 +43,19 @@ function renderV0(data,snapshot){
   // Current available includes positive or suspected signals from either endpoint.
   // Explicitly unavailable types leave this table but remain in verification/history.
   if(!aAvailable&&!bAvailable)continue;
-  const availability=decision.label;
-  const freshness=snapshot.enabled?'Fresh check · monitoring on':'Recent check · monitoring off';
+  const availability=verdict(decision.label);
+  const freshness=copy(snapshot.enabled?'vFresh':'vStopped');
   availableRows.push(row([`${buildingNames.get(room.building_id)||room.building_id} · ${room.name}`,room.provider,room.identity_basis,availability,freshness,linkCell(plan?.bookingUrl||listing?.source_url||buildings.find(b=>b.building_id===room.building_id)?.source_url)]));
  }
  $('room-types').replaceChildren(...availableRows);
- if(!availableRows.length){const empty=row(['Neither A Monitor nor B official-page checks reported a fresh positive availability signal. Unknown, unavailable, and stale room types remain in Live room-type verification and History.']);empty.firstChild.colSpan=6;$('room-types').append(empty);}
+ if(!availableRows.length){const empty=row([copy('vNone')]);empty.firstChild.colSpan=6;$('room-types').append(empty);}
  const scoped={...data,buildings,monitorStatus:monitors,roomTypes,listings,history};
- const issues=inspectV0(scoped);$('integrity').replaceChildren(...(issues.length?issues.map(issue=>{const li=document.createElement('li');li.className='issue';li.textContent=issue;return li;}):[Object.assign(document.createElement('li'),{textContent:'No duplicate IDs or unresolved building / monitor references found.'})]));
- $('connection').textContent=`Connected to active Monitor targets · ${buildings.length} buildings · ${monitors.length} monitors · ${roomTypes.length} room types · ${listings.length} listings · ${history.length} history events`;$('connection').className='notice connected';
+ const issues=inspectV0(scoped);$('integrity').replaceChildren(...(issues.length?issues.map(issue=>{const li=document.createElement('li');li.className='issue';li.textContent=issue;return li;}):[Object.assign(document.createElement('li'),{textContent:copy('vGood')})]));
+
+ $('connection').textContent=copy('vConnected',{b:buildings.length,m:monitors.length,r:roomTypes.length,l:listings.length,h:history.length});$('connection').className='notice connected';
 }
 const norm=value=>String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const date=value=>value?new Date(value).toLocaleString(): 'Not checked';
+const date=value=>value&&Number.isFinite(new Date(value).getTime())?new Date(value).toLocaleString(document.documentElement.lang||'en',{timeZone:'Europe/Amsterdam'}):copy('vCheckMissing');
 function availabilityDecision(site,plans,type,snapshot,listing=null){
  const result=finding(site,plans,type,snapshot),matched=plans.filter(p=>planMatches(p,type)).sort((a,b)=>(Number(b.checkedAt)||0)-(Number(a.checkedAt)||0));
  const latest=matched[0],window=Math.max(180000,(snapshot?.settings?.interval||60)*2500);
@@ -107,17 +124,18 @@ function renderLive(snapshot){
   for(const type of target.room_types||[]){
    const candidates=plans.filter(p=>planMatches(p,type));for(const item of candidates)matched.add(item);
    const result=finding(site,plans,type,snapshot),decision=availabilityDecision(site,plans,type,snapshot);
-   const status=cell(decision.label);status.className='status '+(decision.label==='AVAILABLE'?'verified':decision.label==='UNAVAILABLE'?'unavailable':decision.label.startsWith('CHECK')?'partial':'unknown');
-   rows.push(row([target.name,type.name,type.provider_room_type_id,status,result.unit,result.checked,linkCell(type.source_url||target.source_url)]));
+   const status=cell(verdict(decision.label));status.className='status '+(decision.label==='AVAILABLE'?'verified':decision.label==='UNAVAILABLE'?'unavailable':decision.label.startsWith('CHECK')?'partial':'unknown');
+   rows.push(row([target.name,type.name,type.provider_room_type_id,status,evidence(result.unit),result.checked,linkCell(type.source_url||target.source_url)]));
   }
   for(const plan of plans.filter(p=>!matched.has(p))){
-   const type={name:plan.roomTypeName||plan.name,provider_room_type_id:plan.roomTypeId||plan.sourceId},result=finding(site,plans,type,snapshot),decision=availabilityDecision(site,plans,type,snapshot),status=cell(decision.label);status.className='status '+(decision.label==='AVAILABLE'?'verified':decision.label==='UNAVAILABLE'?'unavailable':decision.label.startsWith('CHECK')?'partial':'unknown');
-   rows.push(row([target.name,plan.roomTypeName||plan.name,plan.roomTypeId||plan.sourceId,status,result.unit,result.checked,linkCell(plan.bookingUrl||target.source_url)]));
+   const type={name:plan.roomTypeName||plan.name,provider_room_type_id:plan.roomTypeId||plan.sourceId},result=finding(site,plans,type,snapshot),decision=availabilityDecision(site,plans,type,snapshot),status=cell(verdict(decision.label));status.className='status '+(decision.label==='AVAILABLE'?'verified':decision.label==='UNAVAILABLE'?'unavailable':decision.label.startsWith('CHECK')?'partial':'unknown');
+   rows.push(row([target.name,plan.roomTypeName||plan.name,plan.roomTypeId||plan.sourceId,status,evidence(result.unit),result.checked,linkCell(plan.bookingUrl||target.source_url)]));
   }
  }
+ for(const tr of rows)tr.dataset.id=Array.from(tr.children).slice(0,3).map(td=>td.textContent).join('|');
  $('live-room-types').replaceChildren(...rows);
  const run=snapshot.validationRun;
- $('run-status').textContent=run?`${run.status==='running'?'Verification in progress':'Last run completed'} · ${date(run.startedAt)}${run.completedAt?' – '+date(run.completedAt):''} · ${snapshot.enabled?'monitoring remains on':'monitoring stopped'}`:`${snapshot.enabled?'Monitoring is on':'Monitoring is off'} · no explicit validation run yet.`;
+ $('run-status').textContent=run?`${copy(run.status==='running'?'vPending':'vCompleted')} · ${date(run.startedAt)}${run.completedAt?' – '+date(run.completedAt):''} · ${copy(snapshot.enabled?'vOn':'vOff')}`:`${copy(snapshot.enabled?'vOn':'vOff')} · ${copy('vNoRun')}`;
 }
 let refreshing=null;
 function refreshLive(){
@@ -125,24 +143,31 @@ function refreshLive(){
  refreshing=(async()=>{
   try{
    const [data,snapshot]=await Promise.all([readV0(),readValidationSnapshot()]);
-   renderLive(snapshot);renderV0(data,snapshot);return snapshot;
+   const expanded=new Set([...document.querySelectorAll('#live-room-types details[open]')].map(d=>d.closest('tr').dataset.id));
+   renderLive(snapshot);renderV0(data,snapshot);
+   for(const d of document.querySelectorAll('#live-room-types details'))d.open=expanded.has(d.closest('tr').dataset.id);
+   return snapshot;
   }catch(error){
    for(const id of ['monitors','buildings','room-types','integrity','live-room-types'])$(id).replaceChildren();
-   $('connection').textContent=`Live validation unavailable: ${error.message}`;$('connection').className='notice error';
-   $('run-status').textContent='Live monitor connection unavailable; availability is unknown.';return null;
+
+   $('connection').textContent=typeof t==='function'?t('vDisconnected'):'Validation unavailable';$('connection').className='notice error';
+   $('run-status').textContent=copy('vLost');return null;
   }
  })().finally(()=>{refreshing=null;});
  return refreshing;
 }
+// Standalone previews do not have permission to start a check.
+if(globalThis.location && location.protocol!=='chrome-extension:' && !localPage())$('run-verification').disabled=true;
 $('run-verification').addEventListener('click',async()=>{
- const button=$('run-verification');button.disabled=true;$('run-status').textContent='Starting an immediate validation cycle for all connected properties…';
+ const button=$('run-verification');button.disabled=true;$('run-status').textContent=copy('vStarting');
  try{
   await runValidationNow();let snapshot=await refreshLive();
   for(let attempt=0;snapshot?.validationRun?.status==='running'&&attempt<60;attempt++){
    await new Promise(resolve=>setTimeout(resolve,2000));snapshot=await refreshLive();
   }
-  if(snapshot?.validationRun?.status==='running')$('run-status').textContent='Some official pages have not responded yet. Their rows stay pending/unknown and the monitor will retry.';
- }catch(error){$('run-status').textContent=`Could not run live validation: ${error.message}`;}
+  if(snapshot?.validationRun?.status==='running')$('run-status').textContent=copy('vRetry');
+ }catch(error){$('run-status').textContent=copy('vFailed')+' · '+error.message;}
  finally{button.disabled=false;}
 });
+globalThis.addEventListener?.('languagechange',refreshLive);
 await refreshLive();setInterval(refreshLive,5000);

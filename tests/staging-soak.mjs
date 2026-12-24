@@ -84,7 +84,8 @@ try {
     try {
       const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
       for (const [route, selector, file] of [
-        ['', '.discovery-row', 'home'],
+        ['', '.building-card', 'home'],
+        ['listings', '.discovery-row', 'listings'],
         ['monitoring', '#runtime-evidence', 'monitoring'],
         ['map', '.leaflet-marker-icon', 'map'],
         ['buildings/se-minervahaven', '.room-card', 'minervahaven'],

@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const origin=process.argv.includes('--public')?'https://amsterdam-housing-intelligence.housing-watch.workers.dev':'http://127.0.0.1:4187';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
 try{
  const page=await browser.newPage({viewport:{width:1360,height:940}});
  page.setDefaultTimeout(12000);
@@ -12,7 +12,7 @@ try{
  page.on('request',req=>{if(req.url().startsWith(origin+'/api/'))api.push(req.url());});
  await page.goto(origin+'/');
  await page.waitForSelector('body[data-device-site] #get-extension');
- assert.equal(await page.locator('.directory a').count(),18);
+ assert.equal(await page.locator('.building-card').count(),18);
  const href=await page.locator('#get-extension').getAttribute('href');
  const download=await page.request.get(new URL(href,page.url()).href);
  assert.equal(download.status(),200);
@@ -31,8 +31,14 @@ try{
  await page.goto(origin+'/#/atlas');
  await page.waitForSelector('.building-card');
  assert.equal(await page.locator('.building-card').count(),18);
- const pins=await page.locator('.leaflet-marker-icon[title*="Diemen"]').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().x));
- assert.equal(pins.length,2);assert.ok(Math.abs(pins[0]-pins[1])>=22);
+ // Two Diemen addresses share an anchor. Compare visible labels in both axes.
+ await page.evaluate(()=>document.fonts.ready);
+ const pins=await page.locator('.leaflet-marker-icon[title*="Diemen"] b').evaluateAll(
+  els=>els.map(el=>el.getBoundingClientRect().toJSON()));
+ assert.equal(pins.length,2);
+ const [a,b]=pins;
+ assert.ok(pins.every(pin=>pin.width>=22&&pin.height>=22));
+ assert.ok(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top,'Overlapping Diemen markers');
  for(const width of [390,320]){
   await page.setViewportSize({width,height:840});
   for(const route of ['','monitoring','history','alerts','buildings/domain-south-east']){

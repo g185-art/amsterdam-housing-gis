@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createWebsiteClient,validateSnapshot,buildingAvailability,freshMonitor,validateSubscriptionPortal} from '../outputs/Amsterdam-Housing-Watch/model/website-client.js';
 import {messages,languages} from '../outputs/Amsterdam-Housing-Watch/website/messages.js';
 import {websiteFixture} from './helpers/website-fixture.mjs';
+import {displayState} from '../outputs/Amsterdam-Housing-Watch/website/presentation.js';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const catalog=JSON.parse(await fs.readFile(new URL('../outputs/Amsterdam-Housing-Watch/website/catalog.json',import.meta.url),'utf8'));
 const now=Date.parse('2026-10-15T12:00:00.000Z');
@@ -129,4 +130,26 @@ test('only this extension index can read local V0, with offline guard and origin
    await assert.rejects(c.readLive(),/no public V0/);
   assert.equal(calls,1);
  }finally{if(original)globalThis.chrome=original;else delete globalThis.chrome;}
+});
+
+test('Explore separates observed vacancy, explicit negatives, failures, expiry and directory coverage',()=>{
+ const now=Date.now(),snapshot=websiteFixture(now),id='domain-south-east';
+ const key=()=>displayState(snapshot,id,{},now).key;
+ assert.equal(key(),'openNow');
+ assert.equal(displayState(snapshot,id,{},now+600000).key,'expired');
+ assert.equal(displayState(null,id).key,'unlinked');
+ assert.equal(displayState(null,'se-ndsm').key,'reference');
+ assert.equal(displayState(null,'xior-brinktoren').key,'unwatched');
+ const row=snapshot.listings.find(l=>l.building_id===id);
+ Object.assign(row,{current_available:false,availability_status:'unavailable'});
+ assert.equal(key(),'noneSeen');
+ row.observation_fresh=false;
+ assert.equal(key(),'uncertain');
+ snapshot.listings=[];
+ assert.equal(key(),'uncertain');
+ const monitor=snapshot.monitorStatus.find(m=>m.building_id===id);
+ monitor.status='ERROR';
+ assert.equal(key(),'uncertain');
+ monitor.status='OFFLINE';
+ assert.equal(key(),'unlinked');
 });

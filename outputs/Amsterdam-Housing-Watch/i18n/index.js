@@ -11,8 +11,8 @@ export function initI18n(){
   for(const a of document.querySelectorAll('a[data-i18n="navHousing"]'))a.href='index.html';
   for(const a of document.querySelectorAll('a[data-i18n="navHistory"]'))a.href='index.html#/history';
  }
- let select=document.getElementById('language');if(!select){select=document.createElement('select');select.id='language';select.setAttribute('aria-label','Language');select.style.cssText='width:auto;max-width:150px;margin:8px;font-size:13px';
- for(const [value,label] of [['en','English'],['zh-CN','简体中文'],['nl','Nederlands']]){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);} (document.querySelector('header') || document.body).append(select);}
+ let select=document.getElementById('language');if(!select){select=document.createElement('select');select.id='language';select.dataset.i18nAria='displayLanguage';
+ for(const [value,label] of [['en','English'],['zh-CN','简体中文'],['nl','Nederlands']]){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);} (document.querySelector('.product-nav') || document.querySelector('header') || document.body).append(select);}
  for(const option of select.options)option.selected=option.value===getLanguage();select.onchange=()=>setLanguage(select.value);translate();globalThis.addEventListener?.('languagechange',()=>{for(const option of select.options)option.selected=option.value===getLanguage();translate();});
 }
 

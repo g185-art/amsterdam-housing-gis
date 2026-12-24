@@ -9,7 +9,18 @@ function el(tag,text,className){const n=document.createElement(tag);if(text!=nul
 function link(text,url){const n=el('a',text);n.href=url;n.target='_blank';n.rel='noopener noreferrer';return n;}
 async function send(message){if(!connected())throw Error(t('preview'));const result=localPage()?await localMonitor(message.type,message.site):await chrome.runtime.sendMessage(message);if(result?.error)throw Error(result.error);return result;}
 function error(e){$('error').hidden=false;$('error').textContent=String(e.message || e);}
-async function act(message){if(pending)return;pending=true;try{await send(message);await refresh();}catch(e){error(e);}finally{pending=false;}}
+async function act(message){
+ if(pending)return;
+ pending=true;
+ $('feedback').textContent='';
+ $('monitor').setAttribute('aria-busy','true');
+ try{
+  await send(message);
+  if(message.type==='settings')$('feedback').textContent=t('settingsSaved');
+  await refresh();
+ }catch(e){error(e);}
+ finally{pending=false;$('monitor').removeAttribute('aria-busy');}
+}
 let focusControls;
 async function loadFocus(){
  const snapshot=await send({type:'housing-data-v0'});
@@ -41,15 +52,26 @@ function render(){
  const viewState=selection&&state&&!state.enabled?{...state,settings:{...state.settings,targetIds:selection.ids()}}:state;
  const s=monitorSnapshot(viewState);$('running').textContent=t(s.status);$('running').dataset.state=s.status;
  $('summary').textContent=`${t('configuredProviders')}: ${s.providerCount} · ${t('targets')}: ${s.rows.length} · ${t('lastCheck')}: ${time(s.lastCheck)}`;
- $('connection').textContent=state?'':t('preview');$('start').disabled=!state||state.enabled;$('stop').disabled=!state||!state.enabled;$('test').disabled=!state||localPage();$('save').disabled=!state||localPage();$('clear-profile').disabled=!state||localPage();
+ $('connection').textContent=state?'':t('preview');
+ $('selection').hidden=!selection||!state;
+ $('interval').disabled=$('sound').disabled=$('focus').disabled=!state||localPage();
+ $('start').disabled=!state||state.enabled;$('stop').disabled=!state||!state.enabled;$('test').disabled=!state||localPage();$('save').disabled=!state||localPage();$('clear-profile').disabled=!state||localPage();
  if(state&&!initialized){$('interval').value=state.settings.interval;$('sound').checked=state.settings.sound;initialized=true;if(!localPage())loadFocus().catch(error);}
  $('latest-detection').textContent=s.latestDetection?`${t('latest')}: ${time(s.latestDetection.at)}`:'';
- $('latest').replaceChildren(...(s.available.length?s.available.map(p=>{const row=el('p',`${p.property} · ${p.name} · ${t('available')} · `);row.append(link(t('apply'),officialLink(p.bookingUrl,p.target)||TARGETS[p.target].applicationUrl));return row;}):[el('p',t('none'))]));
- $('cards').replaceChildren(...s.rows.map(r=>{const card=el('article',null,'card');card.append(el('h2',r.name),el('p',t(r.status),'meta'),el('p',`${t('lastCheck')}: ${time(r.lastCheck)}`,'meta'),el('p',`${t('lastSuccess')}: ${time(r.lastSuccess)}`,'meta'));
+ $('latest').replaceChildren(...(s.available.length?s.available.map(p=>{const row=el('p',`${p.property} · ${p.name} · ${t('available')} · `);row.append(link(t('apply'),officialLink(p.bookingUrl,p.target)||TARGETS[p.target].applicationUrl));return row;}):[el('p',t(s.status==='RUNNING'?'none':'monitorUnknown'))]));
+ const openCards=new Set([...$('cards').querySelectorAll('details[open]')].map(d=>d.dataset.monitor));
+ $('cards').replaceChildren(...s.rows.map(r=>{const card=el('article',null,'card');card.append(el('h3',r.name),el('p',t(r.status),'state '+r.status),el('p',`${t('lastCheck')}: ${time(r.lastCheck)}`,'meta'),el('p',`${t('lastSuccess')}: ${time(r.lastSuccess)}`,'meta'));
  for(const hint of r.hints)card.append(link(t('reviewOpening')+' · '+hint.name,hint.url));
  if(r.pageOnly)card.append(el('p',t(r.pageSignal==='noticeOnly'?'pageOnly':r.pageSignal||'pageOnly'),'important'));
  if(r.paused||r.errorType)card.append(el('p',issueLabel(r.errorType,r.restriction),'important'));
  if(TARGETS[r.id]?.status==='experimental')card.append(el('p',t('experimental'),'important'));
+ if(r.detail){
+  const diagnostics=el('details');
+  diagnostics.dataset.monitor=r.id;
+  diagnostics.open=openCards.has(r.id);
+  diagnostics.append(el('summary',t('system')),el('p',r.detail,'meta'));
+  card.append(diagnostics);
+ }
  for(const p of r.plans){const row=el('p',`${p.name} · ${r.status==='healthy'?t(TARGETS[r.id]?.status==='experimental'?'experimentShort':p.status):t('stale')} · ${p.rent || t('unknown')}`);card.append(row);}
  const official=link(t('siteLink'),r.applicationUrl);
  if(!localPage()&&r.provider==='xior'&&r.paused&&r.errorType==='verification'){
@@ -61,7 +83,7 @@ function render(){
  $('browser-status').textContent=t('browser')+' · '+(!state?t('disconnected'):state.noticeError?t('degraded'):t('unknown'));
  if(state&&!localPage())chrome.notifications?.getPermissionLevel().then(level=>{$('browser-status').textContent=t('browser')+' · '+t(level==='granted'?'enabled':'disabled')+(state.enabled?'':' · '+t('stopped'));}).catch(error);
 }
-async function refresh(){if(!connected()){state=null;render();return;}try{state=await send({type:'get-state'});$('error').hidden=!state.noticeError;$('error').textContent=state.noticeError || '';render();}catch(e){state=null;render();error(e);}}
+async function refresh(){if(!connected()){state=null;render();return;}try{state=await send({type:'get-state'});$('error').hidden=!state.noticeError;$('error').textContent=state.noticeError || '';render();}catch(e){state=null;render();if(!localPage())error(e);}}
 if(selection)$('choices').onchange=()=>{if($('error').textContent===t('chooseFirst'))$('error').hidden=true;render();};
 initI18n();globalThis.addEventListener('languagechange',render);
 $('start').onclick=()=>{
@@ -70,5 +92,17 @@ $('start').onclick=()=>{
  };$('stop').onclick=()=>act({type:'stop'});$('test').onclick=()=>act({type:'test'});
 $('settings').onsubmit=e=>{e.preventDefault();act({type:'settings',value:{focus:readFocus(),interval:Number($('interval').value),sound:$('sound').checked,campusMode:state?.settings.campusMode || 'single'}});};
 $('clear-profile').onclick=()=>{if(confirm(t('confirmClear')))act({type:'clear-profile'});};
-if(localPage())try{await connectLocalMonitor();}catch(e){error(e);}
+function markSection(){
+ const alerts=location.hash==='#alerts';
+ for(const a of document.querySelectorAll('.product-nav a')){
+  if(a.dataset.i18n===(alerts?'navAlerts':'navMonitor'))a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current');
+ }
+}
+markSection();addEventListener('hashchange',markSection);
+$('settings').oninput=()=>{$('feedback').textContent='';};
+if(localPage()){
+ render();
+ try{await connectLocalMonitor();}catch{ /* The preview remains usable without a local extension. */ }
+}
 await refresh();setInterval(refresh,5000);

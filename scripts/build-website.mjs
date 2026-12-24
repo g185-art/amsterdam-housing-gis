@@ -39,7 +39,7 @@ if(process.argv.includes('--check')){
  if(stat?.isSymbolicLink())throw Error('Refusing to build into a symlink');
  await fs.rm(destination,{recursive:true,force:true});
  await fs.mkdir(destination,{recursive:true});
- for(const file of ['index.html','navigation.css','gis/budget.js','gis/spatial.js','model/campuses.js','model/room-planner.js','model/watch-mode.js',...['ahi-social-v1.png','app.js','application-info.js','assistant-state.js','assistant-view.js','catalog.json','config.json','map.js','messages.js','site.css','property-photos.js'].map(f=>'website/'+f),'vendor/leaflet',...Object.values(propertyPhotos).flat().map(photo=>'website/photos/'+photo.file),'model/website-client.js','model/data-contract-v0.js']){
+ for(const file of ['index.html','navigation.css','gis/budget.js','gis/spatial.js','model/campuses.js','model/room-planner.js','model/watch-mode.js',...['presentation.js','inter-license.txt','inter.woff2','illustrations.jpg','amsterdam-base.png','ahi-social-v1.png','app.js','application-info.js','assistant-state.js','assistant-view.js','catalog.json','config.json','map.js','messages.js','site.css','property-photos.js'].map(f=>'website/'+f),'vendor/leaflet',...Object.values(propertyPhotos).flat().map(photo=>'website/photos/'+photo.file),'model/website-client.js','model/data-contract-v0.js']){
   const to=path.join(destination,file);await fs.mkdir(path.dirname(to),{recursive:true});await fs.cp(path.join(source,file),to,{recursive:true});
  }
  await packageExtension(source,path.join(destination,'website/ahi-extension.zip'));
