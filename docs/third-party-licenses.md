@@ -1,6 +1,6 @@
 # Third-party credits
 
-No proposed software licence overrides third-party rights. Keep notices with redistributed copies. This list covers shipped website and extension assets. See [pnpm-lock.yaml](../pnpm-lock.yaml) for development and service dependency versions.
+The AHI software licence does not override third-party rights. Keep notices with redistributed copies. This list covers shipped website and extension assets. See [pnpm-lock.yaml](../pnpm-lock.yaml) for development and service dependency versions.
 
 | Component | Source and terms |
 | --- | --- |

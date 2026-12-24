@@ -8,7 +8,7 @@ Baseline: main 52e848e, 101 main commits. Read-only snapshot of 37 remote branch
 | Reviewed | The 2,105-byte Xior fixture in 216d307 is a structural reconstruction with stubs, despite its filename. No deletion requested on the separate catalog branch. Existing historical copies of the September captures remain reachable. |
 | Review | An unreviewed Word report with embedded media and the obsolete illustration sheet were excluded. Four retired photo files no longer in the build are excluded too. Confirm provenance of the remaining project artwork, promotional card and curated housing facts before wider redistribution. |
 | Review | Pattern scan for private key markers, common token formats, bearer strings, credentials in connection URLs, secret assignments, email and Dutch IBAN patterns. Hits include local connection examples, environment variable references, test strings and provider contacts. No confirmed active credential found. No credential was tested. A negative scan cannot establish absence. |
-| Review | Other authors and tool-labelled commits need the [rights confirmation](licensing/consent.md). This branch grants no new rights. Supplier permissions remain separate. |
+| Review | See the [team confirmation](licensing/consent.md). History is retained for attribution. Removed material is excluded from this release and its licence. Supplier permissions remain separate. |
 
 ## Historical copies
 

@@ -2,9 +2,7 @@ Amsterdam Housing Intelligence (AHI)
 Independent non-commercial student project
 
 Copyright in original contributions remains with the respective rights holders.
-Public access to this repository does not grant a project-wide software licence.
-Rights under applicable law, GitHub's terms and existing third-party licences
-are unaffected. The PolyForm text under docs/licensing/ is a proposal only.
+Original AHI code is licensed under PolyForm Noncommercial 1.0.0 (see LICENSE).
 
 Software dependencies, maps, fonts, provider material, media, datasets,
 names and marks have separate terms. See docs/third-party-licenses.md and

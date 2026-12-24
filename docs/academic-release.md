@@ -1,8 +1,8 @@
 # Amsterdam Housing Intelligence — Academic Portfolio Release
 
-**Candidate for review.** [Public website](https://amsterdam-housing-intelligence.housing-watch.workers.dev/) · [Project repository](https://github.com/g185-art/amsterdam-housing-gis)
+**Academic portfolio v1.** [Public website](https://amsterdam-housing-intelligence.housing-watch.workers.dev/) · [Project repository](https://github.com/g185-art/amsterdam-housing-gis)
 
-AHI helps students compare accommodation costs and locations across Amsterdam. This edition presents 18 directory entries in three languages. It excludes automatic provider access, the downloadable extension and the local monitoring feed. The independently deployed public website can differ from this candidate.
+AHI helps students compare accommodation costs and locations across Amsterdam. This edition presents 18 directory entries in three languages. It excludes automatic provider access, the downloadable extension and the local monitoring feed. The independently deployed public website can differ from this edition.
 
 ## Walkthrough
 
@@ -22,4 +22,4 @@ Build the portfolio **after** test suites that regenerate the website. With the 
 
 ## Publication status
 
-The [proposed licence](licensing/consent.md) awaits consent. Resolve remaining rights and historical-material questions before publishing or attaching a distributable archive. A draft is not a public release.
+Original code is available under [PolyForm Noncommercial 1.0.0](../LICENSE). See the [scope of consent](licensing/consent.md) and [asset credits](third-party-licenses.md).

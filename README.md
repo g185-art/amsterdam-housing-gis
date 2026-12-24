@@ -8,7 +8,7 @@ Students looking for a room in Amsterdam often have to compare a monthly rent on
 
 The site works without an account. The optional Chromium extension uses provider-specific parsers, a local history store and browser notifications. It distinguishes room listings from announcements and keeps failed or stale checks separate from confirmed availability. The directory contains 17 mapped locations and one entry without a verified point. The map does not guarantee a vacancy.
 
-**Independent student project.** Free to use. No affiliation with providers, universities or Amsterdam city government. The team is considering PolyForm Noncommercial 1.0.0 for original code. No project-wide licence has been granted yet. See [NOTICE](NOTICE), [privacy](docs/privacy-policy.md), [disclaimer](docs/disclaimer.md) and [limitations](docs/limitations.md).
+**Independent student project.** Free to use. No affiliation with providers, universities or Amsterdam city government. Original AHI code is source-available under [PolyForm Noncommercial 1.0.0](LICENSE). Third-party assets and data have separate terms. See [NOTICE](NOTICE), [privacy](docs/privacy-policy.md), [disclaimer](docs/disclaimer.md) and [limitations](docs/limitations.md).
 
 ## Try the academic build
 

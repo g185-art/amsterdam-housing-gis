@@ -9,4 +9,4 @@ Evidence uses the original Git author labels at main commit 52e848e. Authorship 
 | RainyKyx | 145b647 | Housing validation. Catalog work such as 216d307 is on a separate branch and is not counted as shipped here. |
 | Codex | 29addc1, b6536fe | Tool-labelled cloud changes. The responsible human and rights basis still need confirmation. |
 
-Winston maintains the current project. Contributions may be described individually in portfolios with accurate attribution. The proposed permission record is in [licensing](licensing/consent.md).
+Winston maintains the current project. Contributions may be described individually in portfolios with accurate attribution. The contributor permission record is in [licensing](licensing/consent.md).
