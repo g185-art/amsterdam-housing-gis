@@ -19,8 +19,14 @@ const bool=v=>v===true?t('yes'):v===false?t('no'):t('unknown');
 const link=(url,label,css='source-link')=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return '';return `<a class="${css}" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span></a>`;}catch{return '';}};
 const photosFor=id=>Object.hasOwn(propertyPhotos,id)?propertyPhotos[id]:[];
 function propertyPhoto(photo,{className='',priority=false}={}){
- const image=`<img width="800" height="560" src="website/photos/${esc(photo.file)}" alt="${esc(photo.subject)}" ${priority?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
- return `<figure class="property-photo ${className}">${image}<figcaption>${className?'<details><summary>© '+esc(photo.author)+'</summary>':''}${esc(photo.subject)} · ${photo.year} · ${link(photo.source,photo.author)} · ${link(photo.licenseUrl,photo.license)} · ${esc(t('photoAdaptation'))}${className?'</details>':''}</figcaption></figure>`;
+ const illustration=photo.kind==='aiView';
+ const label=illustration?t('aiView'):photo.kind?t(photo.kind)+' · '+photo.year:'© '+photo.author;
+ const subject=photo.kind?t(photo.kind)+' · '+photo.subject:photo.subject;
+ const image=`<img width="800" height="560" src="website/photos/${esc(photo.file)}" alt="${esc(subject)}" ${priority?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
+ const credit=illustration
+  ? esc(t('aiReference'))+' '+link(photo.source,photo.author)+' ('+photo.year+') · '+link(photo.licenseUrl,photo.license)
+  : photo.year+' · '+link(photo.source,photo.author)+' · '+link(photo.licenseUrl,photo.license)+(photo.original?'':' · '+esc(t(photo.panorama?'panoramaView':'photoAdaptation')));
+ return `<figure class="property-photo ${className}">${image}<figcaption>${className?'<details><summary>'+esc(label)+'</summary>':''}${esc(subject)} · ${credit}${className?'</details>':''}</figcaption></figure>`;
 }
 const routeFor=id=>'#/buildings/'+encodeURIComponent(id);
 const buildings=()=>websiteBuildings(catalog,snapshot);
@@ -258,11 +264,10 @@ function roomSize(r){
 }
 function card(b,index){
  const id=b.building_id,photo=photosFor(id)[0],room=b.representative;
- const art=`<div class="art art-${index%3}" title="${esc(t('photoMissing'))}"><span>${esc(t('artwork'))}</span></div>`;
  const roomLine=[room?.name||t('noRoom'),roomSize(room)].filter(Boolean).join(' · ');
  const priceLine=Number.isFinite(b.shownRent)?`${esc(t('rentFrom'))} <strong>${esc(amount(b.shownRent))}</strong> ${esc(t('perMonth'))} <small>${esc(t(!b.offer&&id==='xior-karspeldreef'?'trust.conflict':b.costKind))}</small>`:esc(t('noPrice'));
  return `<article class="building-card" data-building="${esc(id)}" data-selected="${selectedId===id}">
- ${photo?propertyPhoto(photo,{className:'card-photo',priority:index<3}):art}
+ ${photo?propertyPhoto(photo,{className:'card-photo',priority:index<3}):`<div class="art"><span>${esc(t('photoMissing'))}</span></div>`}
  <div class="card-content">
  <h3><a href="${routeFor(id)}" translate="no">${esc(b.name)}${icon('arrow')}</a></h3>
  <p class="address">${icon('place')}${esc(b.address||b.city||t('unknown'))}</p>
