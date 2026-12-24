@@ -103,12 +103,12 @@ website/assistant-state.js
 website/assistant-view.js
 website/catalog.json
 website/config.json
-website/photos/campus-diemen-front.jpg
+website/photos/campus-diemen-illustration.jpg
 website/photos/domain-diemen-front.jpg
 website/photos/h2s-7even-front.jpg
 website/photos/h2s-europahuis-front.jpg
-website/photos/h2s-java-front.jpg
-website/photos/h2s-sloten-front.jpg
+website/photos/h2s-java-illustration.jpg
+website/photos/h2s-sloten-illustration.jpg
 website/photos/h2s-twin-front.jpg
 website/photos/h2s-wfc-front.jpg
 website/photos/se-amstel-front.jpg
@@ -136,7 +136,7 @@ website/inter-license.txt
 website/inter.woff2
 website/map.js
 website/messages.js
-website/photos/brinktoren.jpg
+website/photos/xior-brinktoren-illustration.jpg
 website/photos/east.jpg
 website/photos/ourdomain-north.jpg
 website/photos/social-city.jpg

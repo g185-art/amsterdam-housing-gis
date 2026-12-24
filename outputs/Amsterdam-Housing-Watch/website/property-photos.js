@@ -10,8 +10,8 @@ function aerial(id,subject,kind='areaPhoto'){
 
 const attribution = {license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/'};
 const streetViews = {
- 'campus-diemen': {file:'campus-diemen-front.jpg',subject:'Dalsteindreef 6002',kind:'streetContext',
-  year:2025,author:'kkbbxym · Panoramax',source:'https://panoramax.openstreetmap.fr/derivates/d3/2b/d6/65/f49f-448b-ba11-50342d4a3d6f/sd.jpg',
+ 'campus-diemen': {file:'campus-diemen-front.jpg',subject:'Canvas Diemen',kind:'streetContext',
+  year:2025,author:'kkbbxym · Panoramax',source:'https://panoramax.openstreetmap.fr/derivates/26/dd/7f/e4/f36c-4bcb-b492-421a2062db3b/sd.jpg',
   original:true, ...shareAlike},
  'domain-diemen': {file:'domain-diemen-front.jpg',subject:'Dalsteindreef 6002',kind:'streetPhoto',
   year:2025,author:'kkbbxym · Panoramax',source:'https://panoramax.openstreetmap.fr/derivates/27/e5/58/06/e134-4235-bc4f-2e54fd5430bf/sd.jpg',
@@ -31,8 +31,8 @@ const streetViews = {
  'h2s-twin': {file:'h2s-twin-front.jpg',subject:'Jan van Zutphenstraat 369',kind:'streetPhoto',
   year:2025,author:'Gemeente Amsterdam',source:'https://t1.data.amsterdam.nl/panorama/2025/360geo/2025_09_23_10_31_55_00331/equirectangular/panorama_4000.jpg',
   panorama:true, ...attribution},
- 'h2s-wfc': {file:'h2s-wfc-front.jpg',subject:'Koningin Wilhelminaplein 29 F19',kind:'streetContext',
-  year:2025,author:'Gemeente Amsterdam',source:'https://t1.data.amsterdam.nl/panorama/2025/360geo/2025_10_01_07_20_50_00841/equirectangular/panorama_4000.jpg',
+ 'h2s-wfc': {file:'h2s-wfc-front.jpg',subject:'Koningin Wilhelminaplein 29 F19',kind:'streetPhoto',
+  year:2025,author:'Gemeente Amsterdam',source:'https://t1.data.amsterdam.nl/panorama/2025/360geo/2025_10_01_07_20_50_00849/equirectangular/panorama_4000.jpg',
   panorama:true, ...attribution},
  'se-amstel': {file:'se-amstel-front.jpg',subject:'Joan Muyskenweg 15-16-17',kind:'streetPhoto',
   year:2025,author:'City of Amsterdam · Panoramax',source:'https://nl.panoramax.xyz/images/91/bf/1d/2c/25fa-4523-998b-832534c6e8ee.jpg',
@@ -49,12 +49,12 @@ const streetViews = {
  'social-west': {file:'social-west-front.jpg',subject:'Van de Sande Bakhuijzenstraat 4',kind:'streetPhoto',
   year:2025,author:'City of Amsterdam · Panoramax',source:'https://nl.panoramax.xyz/api/pictures/5507eae8-2cfb-4772-b51b-5fa03bafbde8/hd.jpg',
   panorama:true, ...shareAlike},
- 'xior-karspeldreef': {file:'xior-karspeldreef-front.jpg',subject:'Karspeldreef 15',kind:'streetContext',
-  year:2024,author:'Gemeente Amsterdam',source:'https://t1.data.amsterdam.nl/panorama/2024/360geo/recording_2024-10-24_07-57-43_01840/equirectangular/panorama_4000.jpg',
+ 'xior-karspeldreef': {file:'xior-karspeldreef-front.jpg',subject:'Karspeldreef 15',kind:'streetPhoto',
+  year:2025,author:'Gemeente Amsterdam',source:'https://t1.data.amsterdam.nl/panorama/2025/360geo/recording_2025-09-01_10-03-07_01241/equirectangular/panorama_4000.jpg',
   panorama:true, ...attribution},
- 'xior-naritaweg': {file:'xior-naritaweg-front.jpg',subject:'Naritaweg 139-157 / Barajasweg 60-66',kind:'streetContext',
-  year:2025,author:'City of Amsterdam · Panoramax',source:'https://nl.panoramax.xyz/images/21/7b/1e/79/59a2-4ffe-a726-4549f9b04adb.jpg',
-  panorama:true, ...shareAlike},
+ 'xior-naritaweg': {file:'xior-naritaweg-front.jpg',subject:'Naritaweg 139-157 / Barajasweg 60-66',kind:'streetPhoto',
+  year:2025,author:'Gemeente Amsterdam',source:'https://t1.data.amsterdam.nl/panorama/2025/360geo/recording_2025-07-01_08-47-56_00068/equirectangular/panorama_4000.jpg',
+  panorama:true, ...attribution},
 };
 
 const additionalViews = {
@@ -94,6 +94,15 @@ const additionalViews = {
  ]
 };
 
+// For illustrations author, year and license identify the reference photograph.
+const illustrated = new Set(['campus-diemen','h2s-java','h2s-sloten','xior-brinktoren']);
 export const propertyPhotos = Object.fromEntries(
- Object.entries(additionalViews).map(([id,photos])=>[id,streetViews[id]?[streetViews[id],...photos]:photos])
+ Object.entries(additionalViews).map(([id,photos])=>{
+  if(illustrated.has(id)){
+   const reference=streetViews[id]||photos[0];
+   const hero={...reference,kind:'aiView',file:id+'-illustration.jpg'};
+   return [id,[hero,...photos.filter(p=>p!==reference)]];
+  }
+  return [id,streetViews[id]?[streetViews[id],...photos]:photos];
+ })
 );

@@ -19,10 +19,11 @@ try{
   })));
   assert.equal(rows.length,expected);
   assert.equal(new Set(rows.map(([,path])=>path)).size,expected);
-  for(const [id] of rows)assert.ok(!['areaPhoto','sharedPhoto','facadePhoto'].includes(propertyPhotos[id][0].kind));
+  for(const [id] of rows)assert.ok(!['areaPhoto','sharedPhoto','facadePhoto','streetContext','constructionPhoto'].includes(propertyPhotos[id][0].kind));
   for(const [id,path] of rows)assert.equal(path,'website/photos/'+propertyPhotos[id][0].file);
  }
  await checkCards(18);
+ assert.equal(await page.locator(".card-photo summary").filter({hasText:"AI illustration"}).count(),4);
  await page.screenshot({path:'work/photo-directory.png'});
  await page.selectOption('#order','rentOrder');
  await checkCards(18);
