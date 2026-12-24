@@ -22,7 +22,7 @@ function propertyPhoto(photo,{className='',priority=false}={}){
  const label=photo.kind?t(photo.kind)+' · '+photo.year:'© '+photo.author;
  const subject=photo.kind?t(photo.kind)+' · '+photo.subject:photo.subject;
  const image=`<img width="800" height="560" src="website/photos/${esc(photo.file)}" alt="${esc(subject)}" ${priority?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
- return `<figure class="property-photo ${className}">${image}<figcaption>${className?'<details><summary>'+esc(label)+'</summary>':''}${esc(subject)} · ${photo.year} · ${link(photo.source,photo.author)} · ${link(photo.licenseUrl,photo.license)} · ${esc(t('photoAdaptation'))}${className?'</details>':''}</figcaption></figure>`;
+ return `<figure class="property-photo ${className}">${image}<figcaption>${className?'<details><summary>'+esc(label)+'</summary>':''}${esc(subject)} · ${photo.year} · ${link(photo.source,photo.author)} · ${link(photo.licenseUrl,photo.license)}${photo.original?'':' · '+esc(t(photo.panorama?'panoramaView':'photoAdaptation'))}${className?'</details>':''}</figcaption></figure>`;
 }
 const routeFor=id=>'#/buildings/'+encodeURIComponent(id);
 const buildings=()=>websiteBuildings(catalog,snapshot);

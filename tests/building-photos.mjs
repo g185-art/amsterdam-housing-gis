@@ -14,9 +14,12 @@ try{
    const image=card.querySelector('.card-photo img');
    image.loading='eager';
    await image.decode();
+   if(getComputedStyle(image).objectFit!=='contain')throw Error('Cropped photo '+card.dataset.building);
    return [card.dataset.building,image.getAttribute('src')];
   })));
   assert.equal(rows.length,expected);
+  assert.equal(new Set(rows.map(([,path])=>path)).size,expected);
+  for(const [id] of rows)assert.ok(!['areaPhoto','sharedPhoto','facadePhoto'].includes(propertyPhotos[id][0].kind));
   for(const [id,path] of rows)assert.equal(path,'website/photos/'+propertyPhotos[id][0].file);
  }
  await checkCards(18);
