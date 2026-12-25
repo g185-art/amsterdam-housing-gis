@@ -8,6 +8,7 @@ import {createWebsiteClient,buildingAvailability,freshMonitor,websiteBuildings} 
 import {t,getLanguage,setLanguage,date,price,money} from './messages.js';
 import {createAtlasMap} from './map.js';
 const portfolio=document.body.dataset.portfolio==='true';
+const linkedPortfolio=portfolio&&document.body.dataset.localStatus==='true';
 const deviceSite=document.body.dataset.deviceSite==='true';
 const extensionPage=location.protocol==='chrome-extension:';
 const client=createWebsiteClient(),main=document.getElementById('main');
@@ -84,7 +85,13 @@ function samplePanel(id){
  return '<section class="local-access"><div><h2>'+esc(t('localSamples'))+'</h2><p>'+esc(t('sampleNote'))+'</p>'+
   (samples.some(r=>r.historyError)?'<p class="warning">'+esc(t('archiveIssue'))+'</p>':'')+panels+'</div></section>';
 }
-let pairing=null,pairTimer,phaseTimer;
+let pairing=null,pairTimer,phaseTimer,wasRunning=false;
+function linkedState(){
+ if(!pairing)return 'localDisconnected';
+ if(!pairing.linked)return 'localDisabled';
+ if(!pairing.enabled)return wasRunning?'localStoppedHere':'localIdle';
+ return 'watchEnabled';
+}
 let downloaded=false,returnAfter=0;
 try{downloaded=sessionStorage.getItem('ahi-download')==='1.5.7';}catch{}
 const pairLabels=new Set(['watchChecking','watchPaused','watchWaiting','watchChecked','watchFailed','watchPartial','noticeReview','noticeClosed','pageWatch','watchReview','noOpeningSeen']);
@@ -111,6 +118,7 @@ function checkTimes(id){
    (row.lastCheck&&row.lastCheck!==row.lastSuccess?'<br>'+renderTime('lastCheck',row.lastCheck):'')+'</small>';
 }
 function deviceHint(id){
+ if(linkedPortfolio)return t(pairing?.enabled?'notSelected':linkedState());
  if(portfolio)return t('portfolioOnly');
  if(!supported(id))return t('staticOnly');
  return t(!pairing?'installMissing':!pairing.linked?'watchReady':!pairing.enabled?'watchIdle':'notSelected');
@@ -128,17 +136,21 @@ function localLabel(id,roomId){
 }
 function updatePairing(next){
  const changed=JSON.stringify(pairing)!==JSON.stringify(next);
+ if(next?.enabled)wasRunning=true;
+ if(!next?.linked)wasRunning=false;
  pairing=next;
  clearTimeout(phaseTimer);
  const now=Date.now(),expiry=next?.rows?.map(r=>r.until).filter(t=>Number.isSafeInteger(t)&&t>now&&t-now<=3600000);
  if(expiry?.length)phaseTimer=setTimeout(()=>{if(catalog)renderPreservingView();},Math.min(...expiry)-now+1);
  if(changed&&catalog)renderPreservingView();
 }
-if(!portfolio&&document.body.dataset.publicSite){
+if((!portfolio||linkedPortfolio)&&document.body.dataset.publicSite){
  window.addEventListener('message',e=>{
   const data=e.data;
   if(e.source!==window||e.origin!==location.origin||data?.channel!=='ahi-site-status-1'||typeof data.linked!=='boolean')return;
-  if(data.linked&&(!Array.isArray(data.rows)||data.rows.length>18||data.rows.some(r=>!r||!pairLabels.has(r.status))))return;
+  if(data.linked&&(typeof data.enabled!=='boolean'||!Array.isArray(data.rows)||data.rows.length>18||
+    data.rows.some(r=>!r||!Object.hasOwn(watchModes,r.id)||!pairLabels.has(r.status))||
+    new Set(data.rows.map(r=>r.id)).size!==data.rows.length))return;
   clearTimeout(pairTimer);
   pairTimer=setTimeout(()=>updatePairing(null),16000);
   returnAfter=0;
@@ -192,6 +204,7 @@ function navigation(){
  }
  if(legacyPage&&connection==='connected'&&!samples.length)label='archiveOnly';
  if(deviceSite)label=!pairing?'catalogReady':!pairing.linked?'watchReady':pairing.enabled?'watchEnabled':'watchIdle';
+ if(linkedPortfolio)label=linkedState();
  if(!catalog)label=catalogFailed?'catalogError':'catalogLoading';
  status.className='connection '+(deviceSite&&catalog?(pairing?.linked?'connected':'checking'):connection);
  status.innerHTML=`<span class="connection-dot" aria-hidden="true"></span><span>${esc(t(label))}</span><button type="button" id="retry" ${loading||catalogBusy?'disabled':''}>${esc(t('retry'))}</button>`;
@@ -252,6 +265,11 @@ const amount=v=>new Intl.NumberFormat(getLanguage(),{style:'currency',currency:'
 function propertySignal(id,state=stateFor(id)){
  const {key,last}=state;
  const time=last?`<time datetime="${new Date(last).toISOString()}" title="${esc(date(new Date(last).toISOString()))}">${esc(t('checkAge',{time:ageLabel(last)}))}</time>`:esc(t('neverChecked'));
+ if(linkedPortfolio){
+  const row=deviceRow(id);
+  const glyph=!row?pairing?.linked?'unwatched':'unlinked':row.status==='watchPaused'?'unwatched':key==='expired'?'expired':'pulse';
+  return `<div class="signal"><strong class="${glyph}">${icon(glyph)}${esc(localLabel(id)||deviceHint(id))}</strong> ${row&&last?time:''}</div>`;
+ }
  const extra=localLabel(id);
  return `<div class="signal"><strong class="${key}">${icon(key)}${esc(t(key))}</strong> ${time}</div>${extra?`<small class="local-signal">${esc(extra)}</small>`:''}`;
 }
@@ -551,6 +569,7 @@ function localNotices(){
  }).join('');
 }
 function localAccess(){
+ if(linkedPortfolio)return `<section class="local-access${pairing?.linked?' paired':''}"><div><h2>${esc(t(linkedState()))}</h2><p>${esc(t(pairing?.enabled?'checkHelp':'localReadOnly'))}</p></div></section>`;
  if(portfolio)return '<p class="local-access">'+esc(t('portfolioOnly'))+'</p>';
  if(legacyPage)return samplePanel();
  if(extensionPage)return `<p class="local-access"><a class="button" href="dashboard.html#monitor">${esc(t('localManage'))}</a></p>${localNotices()}`;

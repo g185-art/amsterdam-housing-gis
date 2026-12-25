@@ -3,6 +3,11 @@ export const messages={
  homeViews:['Homepage views · {count}','首页累计访问 {count} 次','Paginabezoeken · {count}'],
  noticeTitle:['Independent student project','独立学生项目声明','Onafhankelijk studentenproject'],
  noticeClose:['Close','关闭','Sluiten'],
+ localDisconnected:['Extension not connected','未连接插件','Extensie niet verbonden'],
+ localDisabled:['Website sharing off','插件未开启网站显示','Delen met website uit'],
+ localIdle:['Monitoring not started','监测未启动','Monitoring niet gestart'],
+ localStoppedHere:['Monitoring stopped','监测已停止','Monitoring gestopt'],
+ localReadOnly:['Enable website sharing in the AHI extension in this browser profile. Only the local status summary is displayed.','请在同一浏览器配置的 AHI 插件中开启网站显示。此页仅读取本机监测摘要。','Zet delen aan in de AHI-extensie in dit browserprofiel. Alleen de lokale status wordt getoond.'],
  portfolioOnly:['Portfolio demo · monitoring off','作品集演示 · 监测已关闭','Portfolio · monitoring uit'],
  noticeProject:[
   'AHI is a free, non-commercial student project for education and portfolio use. No housing provider, university or the Municipality of Amsterdam operates, sponsors or endorses it.',
